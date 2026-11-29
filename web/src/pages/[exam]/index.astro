@@ -96,11 +96,11 @@ const tiles: { name: { en: string; hi: string }; note: { en: string; hi: string 
   </section>
 
   <section class="container block" id="syllabus" aria-labelledby="syl-h">
-    <h2 id="syl-h"><L en="Syllabus and pattern" hi="पाठ्यक्रम एवं पैटर्न" /></h2>
-    <div class="panel">
+    <details class="panel syl">
+      <summary><h2 id="syl-h"><L en="Syllabus and pattern" hi="पाठ्यक्रम एवं पैटर्न" /></h2></summary>
       <Syllabus exam={exam} />
       <p class="muted small syl-foot"><L en="Summarised from published syllabi. The official notification is final." hi="प्रकाशित पाठ्यक्रम का सार। आधिकारिक अधिसूचना ही अंतिम है।" /></p>
-    </div>
+    </details>
   </section>
   <section class="container block" id="compare" aria-label="Compare packs">
     <Checklist exam={exam} />
@@ -139,6 +139,34 @@ const tiles: { name: { en: string; hi: string }; note: { en: string; hi: string 
     color: var(--muted);
   }
   .meta dd {
+    margin: 0;
+  }
+  /* Closed by default, so the comparison is one short scroll below the papers. */
+  .syl summary {
+    cursor: pointer;
+    min-height: var(--tap);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    list-style: none;
+  }
+  .syl summary::-webkit-details-marker {
+    display: none;
+  }
+  .syl summary::after {
+    content: '+';
+    font-size: 1.6rem;
+    line-height: 1;
+    color: var(--accent);
+  }
+  .syl[open] summary::after {
+    content: '\2212';
+  }
+  .syl[open] summary {
+    margin-bottom: 1rem;
+  }
+  .syl h2 {
     margin: 0;
   }
   .syl-foot {
