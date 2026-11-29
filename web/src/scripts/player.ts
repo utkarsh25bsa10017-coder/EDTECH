@@ -1,5 +1,6 @@
 // Entry point for every paper view. Free papers: static page with embedded
 // JSON. Paid papers: /play/?exam=&paper=&mode= fetches from the API.
+import { dashHref, ownsExam } from './api.ts';
 import { config } from './config.ts';
 import { BASE, loadErrorHtml, loadPaper, PaperLoadError, tr } from './paper.ts';
 import { initPrefs } from './prefs.ts';
@@ -27,7 +28,13 @@ export async function startPlayer() {
   }
 
   const link = (m: Mode) => (embedded ? `${BASE}/${paper.exam}/${paper.id}/${m}/` : `${BASE}/play/?exam=${paper.exam}&paper=${encodeURIComponent(paper.id)}&mode=${m}`);
-  const examHref = `${BASE}/${paper.exam}/`;
+  const examHref = !ownsExam(paper.exam)
+    ? `${BASE}/${paper.exam}/`
+    : paper.kind === 'mock'
+      ? dashHref(paper.exam, 'mocks')
+      : paper.free
+        ? dashHref(paper.exam)
+        : dashHref(paper.exam, 'papers', { sub: paper.kind });
   const examName = config().exams[paper.exam] ?? tr(paper.exam, paper.exam);
   document.title = `${paper.title.en} · ${examName.en} | Prashnottar`;
   if (embedded && (mode === 'practice' || mode === 'test' || mode === 'omr') && (await needsChoice(paper))) {

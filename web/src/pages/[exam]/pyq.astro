@@ -13,7 +13,7 @@ const exam = Astro.params.exam as Exam;
 const info = EXAM_INFO[exam];
 const label = pyqLabel(exam);
 ---
-<Base title={`${info.short.en}: ${label.en.toLowerCase()}`} description={`${info.name.en}: original previous-year papers with official answer keys where available.`} exam={exam}>
+<Base title={`${info.short.en}: ${label.en.toLowerCase()}`} description={`${info.name.en}: original previous-year papers with official answer keys where available.`} exam={exam} buyerTab="papers">
   <div class="container narrow">
     <Breadcrumbs items={[{ label: info.short, href: examUrl(exam) }, { label, href: '' }]} />
   </div>

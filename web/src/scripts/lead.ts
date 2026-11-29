@@ -1,6 +1,6 @@
 // Shown after a free set: one large Buy tile built from the student's own result,
 // and a one-line WhatsApp link that opens a form (POST /api/leads with source "landing").
-import { api, ApiError } from './api.ts';
+import { api, ApiError, ownsExam } from './api.ts';
 import { config, type TierId } from './config.ts';
 import { bi, esc, tr, type Bi } from './paper.ts';
 import { track, wireBuyButtons } from './track.ts';
@@ -22,6 +22,7 @@ export interface Result {
 }
 
 export function leadHtml(exam: string, idSuffix = 'r', r?: Result): string {
+  if (ownsExam(exam)) return ''; // already a buyer
   const c = config();
   const examName = c.exams[exam] ?? { en: exam, hi: exam };
   const id = (s: string) => `lead-${s}-${idSuffix}`;

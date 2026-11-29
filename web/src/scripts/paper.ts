@@ -1,7 +1,7 @@
 // Shared client helpers for practice, mock test, OMR and booklet views.
 // Free papers are embedded as <script type="application/json" id="paper-data">;
 // paid papers are fetched from GET /api/papers/{exam}/{id}.
-import { api, ApiError } from './api.ts';
+import { api, ApiError, dashHref, ownsExam } from './api.ts';
 
 export interface Bi {
   en: string;
@@ -155,12 +155,13 @@ export function loadErrorHtml(kind: LoadError, exam: string, base: string): stri
     offline: tr('Could not reach the server. Check your connection and try again.', 'सर्वर से संपर्क नहीं हो सका। इंटरनेट जांचकर फिर कोशिश करें।'),
     bad: tr('Something went wrong loading this paper. Please try again.', 'प्रश्नपत्र लोड करने में समस्या हुई। कृपया फिर कोशिश करें।'),
   };
-  const examLink = /^[a-z0-9-]+$/.test(exam) ? `${base}/${exam}/` : `${base}/`;
+  const owner = ownsExam(exam);
+  const examLink = owner ? dashHref(exam) : /^[a-z0-9-]+$/.test(exam) ? `${base}/${exam}/` : `${base}/`;
   const actions: string[] = [];
   if (kind === 'signin') actions.push(`<a class="btn btn-primary" href="${base}/account/?next=${encodeURIComponent(location.pathname + location.search)}">${bi(tr('Sign in', 'साइन इन करें'))}</a>`);
-  if (kind === 'nopass' || kind === 'signin') actions.push(`<a class="btn" href="${examLink}#pricing">${bi(tr('See packs', 'पैक देखें'))}</a>`);
+  if (!owner && (kind === 'nopass' || kind === 'signin')) actions.push(`<a class="btn" href="${examLink}#pricing">${bi(tr('See packs', 'पैक देखें'))}</a>`);
   if (kind === 'offline' || kind === 'bad') actions.push(`<button class="btn btn-primary" type="button" onclick="location.reload()">${bi(tr('Try again', 'फिर कोशिश करें'))}</button>`);
-  actions.push(`<a class="btn btn-quiet" href="${examLink}">${bi(tr('Back to the exam page', 'परीक्षा पेज पर लौटें'))}</a>`);
+  actions.push(`<a class="btn btn-quiet" href="${examLink}">${bi(owner ? tr('Back to my dashboard', 'मेरे डैशबोर्ड पर लौटें') : tr('Back to the exam page', 'परीक्षा पेज पर लौटें'))}</a>`);
   return `<div class="panel load-error" role="alert"><p>${bi(msg[kind])}</p><div class="row-actions">${actions.join('')}</div></div>`;
 }
 

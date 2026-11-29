@@ -1,6 +1,6 @@
 // /buy/?exam=&tier=: sign in first (account page, then back here), one Pay
 // button, Razorpay Checkout. The server sets the amount and grants the pack.
-import { api, ApiError, me, needsRegister, owns, type Me } from './api.ts';
+import { api, ApiError, dashHref, me, needsRegister, owns, type Me } from './api.ts';
 import { config, type TierId } from './config.ts';
 import { bi, tr, type Bi } from './paper.ts';
 import { track } from './track.ts';
@@ -125,7 +125,7 @@ export async function initCheckout() {
   function done(paid: boolean) {
     const p = $(paid ? '[data-success]' : '[data-pending]');
     const go = p.querySelector<HTMLAnchorElement>('[data-go]');
-    if (go) go.href = `${BASE}/${exam}/mocks/`;
+    if (go) go.href = dashHref(exam);
     $('[data-form]').hidden = true;
     p.hidden = false;
     p.querySelector<HTMLElement>('h1')?.focus();

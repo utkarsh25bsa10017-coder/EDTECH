@@ -23,7 +23,7 @@ const chips = [
     </div>
     <div class="chat-chips" data-chat-chips>
       {chips.map((c) => (
-        <button type="button" class="chip" data-q-en={c.en} data-q-hi={c.hi}><L t={c} /></button>
+        <button type="button" class:list={['chip', { 'no-buyer': c.en.startsWith('Which pack') }]} data-q-en={c.en} data-q-hi={c.hi}><L t={c} /></button>
       ))}
     </div>
     <form class="chat-form" data-chat-form>

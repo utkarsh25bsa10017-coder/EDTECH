@@ -1,5 +1,5 @@
 // Login / register (phone + password) and the account page with passes.
-import { api, ApiError, clearSession, me, rememberUser, saveSession, type Session } from './api.ts';
+import { api, ApiError, clearSession, dashHref, me, rememberUser, saveSession, type Session } from './api.ts';
 import { config, type TierId } from './config.ts';
 import { normalisePhone } from './lead.ts';
 import { pendingPurchase } from './checkout.ts';
@@ -45,7 +45,16 @@ export async function initAccount() {
     if (isApp()) {
       a.nextElementSibling?.remove();
       a.remove();
-    } else a.href = `/api/auth/google/start?next=${encodeURIComponent(safeNext() ?? '/account/')}`;
+    } else {
+      a.href = `/api/auth/google/start?next=${encodeURIComponent(safeNext() ?? '/account/')}`;
+      a.addEventListener('click', () => {
+        try {
+          sessionStorage.setItem('pq-signing-in', '1');
+        } catch {
+          /* ignore */
+        }
+      });
+    }
   });
   const phoneForm = root.querySelector<HTMLFormElement>('[data-phone-form]')!;
   phoneForm.addEventListener('submit', async (e) => {
@@ -59,7 +68,7 @@ export async function initAccount() {
     if (!phone) return show(bi('Enter a valid 10-digit mobile number.', 'सही 10 अंकों का मोबाइल नंबर लिखें।'));
     try {
       await api('/api/auth/phone', { body: { phone } });
-      await showMe();
+      await showMe(true);
     } catch (x) {
       show(x instanceof ApiError && x.status === 409 ? bi('This number already has an account. Sign out and sign in with that number and its password.', 'इस नंबर से खाता पहले से है। साइन आउट करके उसी नंबर और पासवर्ड से साइन इन करें।') : errText(x));
     }
@@ -67,7 +76,7 @@ export async function initAccount() {
   const order = pendingPurchase(safeNext());
   if (order) root.querySelectorAll<HTMLElement>('[data-order]').forEach((el) => (el.innerHTML = order));
 
-  async function showMe() {
+  async function showMe(fresh = false) {
     const m = await me();
     loading.hidden = true;
     if (!m) {
@@ -87,6 +96,18 @@ export async function initAccount() {
       location.href = next;
       return;
     }
+    let arrived = fresh;
+    try {
+      arrived ||= sessionStorage.getItem('pq-signing-in') === '1';
+      sessionStorage.removeItem('pq-signing-in');
+    } catch {
+      /* ignore */
+    }
+    // Just signed in: buyers go straight to their material.
+    if (arrived && m.role !== 'admin' && m.packs?.length) {
+      location.replace(dashHref());
+      return;
+    }
     authEl.hidden = true;
     meEl.hidden = false;
     const exams = config().exams;
@@ -99,12 +120,16 @@ export async function initAccount() {
           .map((p) => {
             const n = exams[p.exam] ?? { en: p.exam, hi: p.exam };
             const t = tiers[p.tier as TierId]?.name ?? { en: p.tier, hi: p.tier };
-            return `<li><a class="pass-item" href="${BASE}/${esc(p.exam)}/mocks/"><span>${bi(`${esc(n.en)} · ${esc(t.en)}`, `${esc(n.hi)} · ${esc(t.hi)}`)}</span><span class="tag tag-ok">${bi('Active', 'सक्रिय')}</span></a></li>`;
+            return `<li><a class="pass-item" href="${esc(dashHref(p.exam))}"><span>${bi(`${esc(n.en)} · ${esc(t.en)}`, `${esc(n.hi)} · ${esc(t.hi)}`)}</span><span class="tag tag-ok">${bi('Active', 'सक्रिय')}</span></a></li>`;
           })
           .join('')
       : `<li class="muted">${bi('No packs yet. Your purchases appear here once the payment is confirmed.', 'अभी कोई पैक नहीं। भुगतान की पुष्टि होते ही आपकी खरीद यहां दिखेगी।')}</li>`;
     const admin = meEl.querySelector<HTMLElement>('[data-me-admin]');
-    if (admin) admin.hidden = m.role !== 'admin';
+    // Removed, not just hidden: students never get an admin link in the page.
+    if (m.role !== 'admin') admin?.remove();
+    else if (admin) admin.hidden = false;
+    const dash = meEl.querySelector<HTMLElement>('[data-me-dash]');
+    if (dash) dash.hidden = !(passes.length || m.role === 'admin');
   }
 
   // Sign in <-> create account
@@ -161,7 +186,7 @@ export async function initAccount() {
         if (s?.token) saveSession(s);
         loading.hidden = false;
         authEl.hidden = true;
-        await showMe();
+        await showMe(true);
       } catch (e2) {
         fail(errText(e2));
       } finally {
@@ -185,7 +210,8 @@ export async function initAccount() {
       /* sign out locally anyway */
     }
     clearSession();
-    location.reload();
+    delete document.documentElement.dataset.buyer;
+    location.href = `${BASE}/account/`;
   });
 
   await showMe();

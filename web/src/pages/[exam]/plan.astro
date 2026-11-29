@@ -11,7 +11,7 @@ export function getStaticPaths() {
 const exam = Astro.params.exam as Exam;
 const info = EXAM_INFO[exam];
 ---
-<Base title={`${info.short.en}: study plan`} exam={exam} noindex>
+<Base title={`${info.short.en}: study plan`} exam={exam} noindex buyerTab="plan">
   <div class="container narrow">
     <Breadcrumbs items={[{ label: info.short, href: examUrl(exam) }, { label: { en: 'Study plan', hi: 'अध्ययन योजना' }, href: '' }]} />
   </div>

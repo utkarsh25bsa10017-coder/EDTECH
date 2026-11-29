@@ -18,7 +18,7 @@ const year = new Date().getFullYear();
         />
       </p>
     </div>
-    <nav aria-label="Exams">
+    <nav aria-label="Exams" class="no-buyer">
       <p class="foot-h"><L en="Exams" hi="परीक्षाएं" /></p>
       <ul>
         {EXAMS.map((e) => <li><a href={examUrl(e)}><L t={EXAM_INFO[e].short} /></a></li>)}
@@ -27,7 +27,7 @@ const year = new Date().getFullYear();
     <nav aria-label="Help">
       <p class="foot-h"><L en="Help" hi="सहायता" /></p>
       <ul>
-        <li><a href={pricingUrl()}><L en="Pricing" hi="कीमत" /></a></li>
+        <li class="no-buyer"><a href={pricingUrl()}><L en="Pricing" hi="कीमत" /></a></li>
         <li><a href={accountUrl()}><L en="Your account" hi="आपका खाता" /></a></li>
         <li><a href={href('/contact/')}><L en="Contact" hi="संपर्क" /></a></li>
         {wa && <li><a href={wa} target="_blank" rel="noopener"><L en="WhatsApp us" hi="व्हाट्सऐप करें" /></a></li>}

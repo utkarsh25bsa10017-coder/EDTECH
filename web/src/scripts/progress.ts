@@ -1,6 +1,6 @@
 // /progress/: the signed-in student's attempts (GET /api/me/attempts):
 // per-exam score trend (inline SVG), weak topics and recent attempts.
-import { me } from './api.ts';
+import { me, unlocks } from './api.ts';
 import { initPrefs } from './prefs.ts';
 import { dailyHtml, paceHtml, timed, topicTimeHtml, totals, wireQuestions, wireTips } from './progressdetail.ts';
 import { secs } from './qtimer.ts';
@@ -72,8 +72,8 @@ function trendSvg(list: MyAttempt[], name: (a: MyAttempt) => Bi): string {
   return `<svg class="trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="Score trend, ${pts.length} attempts">${grid}${line}${dots}${axis}</svg>`;
 }
 
-export async function initProgress() {
-  const box = document.querySelector<HTMLElement>('[data-progress-page]');
+/** `only`: one exam (the dashboard); otherwise every exam with attempts. */
+export async function initProgress(box = document.querySelector<HTMLElement>('[data-progress-page]'), only?: string) {
   if (!box) return;
   const done = () => initPrefs(box);
 
@@ -89,17 +89,17 @@ export async function initProgress() {
 
   let list: MyAttempt[];
   try {
-    list = (await myAttempts(undefined, 1000, true)) ?? [];
+    list = (await myAttempts(only, 1000, true)) ?? [];
   } catch (e) {
     box.innerHTML = errorPanel(e);
     return done();
   }
-  const hello = `<p class="muted">${bi(tr(`Signed in as ${user.name}`, `${user.name} के रूप में साइन इन`))}</p>`;
+  const hello = only ? '' : `<p class="muted">${bi(tr(`Signed in as ${user.name}`, `${user.name} के रूप में साइन इन`))}</p>`;
   if (!list.length) {
     box.innerHTML = `${hello}<div class="panel">
       <h2 class="h-sm">${bi(tr('Nothing here yet', 'अभी यहां कुछ नहीं है'))}</h2>
-      <p class="muted">${bi(tr('Finish a free set, a mock test or a round of topic practice while signed in, and your scores will show up here.', 'साइन इन रहते हुए कोई मुफ़्त सेट, मॉक टेस्ट या विषयवार अभ्यास पूरा करें, आपके स्कोर यहां दिखेंगे।'))}</p>
-      <div class="row-actions"><a class="btn btn-primary" href="${BASE}/">${bi(tr('Choose your exam', 'अपनी परीक्षा चुनें'))}</a></div>
+      <p class="muted">${bi(tr('Finish a paper or a practice round while signed in, and your scores will show up here.', 'साइन इन रहते हुए कोई प्रश्नपत्र या अभ्यास पूरा करें, आपके स्कोर यहां दिखेंगे।'))}</p>
+      <div class="row-actions" ${only ? 'hidden' : ''}><a class="btn btn-primary" href="${BASE}/">${bi(tr('Choose your exam', 'अपनी परीक्षा चुनें'))}</a></div>
     </div>`;
     return done();
   }
@@ -169,7 +169,7 @@ export async function initProgress() {
         : '';
       return `<article class="panel trend-card">
         <header class="trend-h">
-          <h3 class="h-sm"><a href="${BASE}/${e}/">${bi(examName(e))}</a></h3>
+          <h3 class="h-sm">${only ? bi(examName(e)) : `<a href="${BASE}/${e}/">${bi(examName(e))}</a>`}</h3>
           <p class="muted small">${bi(
             tr(
               `${mine.length} ${mine.length === 1 ? 'attempt' : 'attempts'} · last ${Math.round(share(last))}% · best ${Math.round(share(best))}%`,
@@ -179,7 +179,7 @@ export async function initProgress() {
         </header>
         ${trendSvg(mine, name)}
         ${legend}
-        <p class="trend-links small"><a href="${BASE}/${e}/mocks/">${bi(tr('Mock tests', 'मॉक टेस्ट'))}</a><a href="${pickerHref(e)}">${bi(tr('Topic practice', 'विषयवार अभ्यास'))}</a></p>
+        <p class="trend-links small" ${only ? 'hidden' : ''}><a href="${BASE}/${e}/mocks/">${bi(tr('Mock tests', 'मॉक टेस्ट'))}</a><a href="${pickerHref(e)}">${bi(tr('Topic practice', 'विषयवार अभ्यास'))}</a></p>
       </article>`;
     })
     .join('');
@@ -197,7 +197,7 @@ export async function initProgress() {
     .map((w) => {
       const info = topicInfo.get(`${w.exam}/${w.topic}`);
       const p = pct(w.r, w.t);
-      const action = info
+      const action = only && !unlocks(user, w.exam, 'practice') ? '' : info
         ? `<a class="btn btn-quiet" href="${sessionHref(w.exam, { subject: info.subject, topic: w.topic })}">${bi(tr('Practise', 'अभ्यास करें'))}</a>`
         : `<a class="btn btn-quiet" href="${pickerHref(w.exam)}">${bi(tr('Topics', 'टॉपिक'))}</a>`;
       return `<li class="weak-row">

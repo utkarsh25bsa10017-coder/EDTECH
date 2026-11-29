@@ -25,13 +25,28 @@ interface Props {
   /** Fire the Meta Pixel ViewContent event (exam pages). */
   viewContent?: boolean;
   ogType?: 'website' | 'article';
+  /** Shop or standalone page a buyer of `exam` (or of anything, on the home page) sees in the dashboard instead. */
+  buyerTab?: 'home' | 'papers' | 'mocks' | 'practice' | 'plan' | 'progress';
 }
 
-const { title, description = DESCRIPTION, jsonLd, noindex, exam, page, bare, chat = !bare, viewContent, ogType = 'website' } = Astro.props;
+const { title, description = DESCRIPTION, jsonLd, noindex, exam, page, bare, chat = !bare, viewContent, ogType = 'website', buyerTab } = Astro.props;
 const fullTitle = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
 const site = Astro.site;
 const canonical = site && !noindex ? new URL(Astro.url.pathname, site).href : undefined;
 const ld = (jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []).map((d) => JSON.stringify(d).replace(/</g, '\\u003c'));
+
+const buyerScript = `(function(){try{
+var p=JSON.parse(localStorage.getItem('pq-packs')||'[]');
+if(!p.length)return;
+document.documentElement.dataset.buyer='1';
+var tab=${JSON.stringify(buyerTab ?? null)},exam=${JSON.stringify(exam ?? null)};
+if(!tab||(exam&&!p.some(function(x){return x.exam===exam})))return;
+var q=new URLSearchParams();
+if(exam)q.set('exam',exam);
+if(tab!=='home'){q.set('tab',tab);var s=new URLSearchParams(location.search).get('subject');if(s)q.set('subject',s)}
+var t=q.toString();
+location.replace(${JSON.stringify(href('/dashboard/'))}+(t?'?'+t:''));
+}catch(e){}})();`;
 
 const tiers = Object.fromEntries([
   ...TIERS.map((t) => [t, { price: TIER_INFO[t].price, name: TIER_INFO[t].name, includes: TIER_INFO[t].includes }] as const),
@@ -80,6 +95,7 @@ const clientConfig = JSON.stringify({
         } catch (e) {}
       })();
     </script>
+    <script is:inline set:html={buyerScript} />
     <script type="application/json" id="pq-config" set:html={clientConfig} />
     <Pixel />
     {ld.map((json) => <script type="application/ld+json" set:html={json} />)}
@@ -98,7 +114,9 @@ const clientConfig = JSON.stringify({
       import { initPrefs } from '../scripts/prefs.ts';
       import { initChat } from '../scripts/chat.ts';
       import { track, wireBuyButtons } from '../scripts/track.ts';
-      import { flushAttempts } from '../scripts/api.ts';
+      import { cachedUser, flushAttempts, me, packsKnown } from '../scripts/api.ts';
+      // Signed in before packs were remembered on this device: look them up once.
+      if (cachedUser() && !packsKnown()) void me().then((m) => m?.packs?.length && m.role !== 'admin' && location.reload());
       initNative();
       initPrefs();
       initChat();

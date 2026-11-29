@@ -30,8 +30,7 @@ const table = (s: { name: string; answers: Record<string, string> }) =>
     .map(([q, a]) => `<li><span class="muted">${esc(q)}</span> <strong>${esc(a)}</strong></li>`)
     .join('')}</ol>`;
 
-export async function initPyq() {
-  const box = document.querySelector<HTMLElement>('[data-pyq]');
+export async function initPyq(box = document.querySelector<HTMLElement>('[data-pyq]')) {
   if (!box) return;
   const exam = box.dataset.exam!;
   let data: { locked: boolean; papers: Pyq[] };

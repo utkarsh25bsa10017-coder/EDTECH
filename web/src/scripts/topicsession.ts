@@ -3,7 +3,7 @@
 // (practice.ts). Finishing saves an attempt with paper "topic:<subject>[:<topic>]".
 import type { PaperData, Question } from './paper.ts';
 import { initPrefs } from './prefs.ts';
-import { cachedUser } from './api.ts';
+import { cachedUser, ownsExam } from './api.ts';
 import {
   api,
   ApiError,
@@ -35,7 +35,9 @@ interface QuestionsResponse {
   items: BankQuestion[];
 }
 
-function unlockPanel(total: number, free: number): string {
+function unlockPanel(total: number, free: number, owner: boolean): string {
+  // A buyer whose pack has no full topic practice: say it is done, don't sell.
+  if (owner) return `<div class="panel"><p class="unlock-h">${bi(tr('You have finished the questions for this topic in your pack.', 'आपके पैक में इस टॉपिक के प्रश्न पूरे हुए।'))}</p></div>`;
   const signedIn = !!cachedUser();
   return `<div class="panel unlock-note">
     <div>
@@ -62,6 +64,7 @@ export async function startTopicPractice() {
   const subject = qs.get('subject')?.trim() || null;
   const topic = qs.get('topic')?.trim() || null;
   const offset = Math.max(0, Math.floor(Number(qs.get('offset')) || 0));
+  const owner = ownsExam(exam);
   const back = pickerHref(exam, subject);
   const backBtn = `<a class="btn btn-quiet" href="${back}">${bi(tr('Back to topics', 'टॉपिक सूची पर लौटें'))}</a>`;
   if (!subject && !topic) {
@@ -82,7 +85,7 @@ export async function startTopicPractice() {
 
   const items = data.items.filter((x) => x && Array.isArray(x.options) && typeof x.answer === 'number' && x.text);
   if (!items.length) {
-    if (data.locked && offset >= data.available) message(root, unlockPanel(data.total, data.available) + `<div class="row-actions">${backBtn}</div>`);
+    if (data.locked && offset >= data.available) message(root, unlockPanel(data.total, data.available, owner) + `<div class="row-actions">${backBtn}</div>`);
     else
       message(
         root,
@@ -113,7 +116,7 @@ export async function startTopicPractice() {
     : '';
   const finishHtml =
     !more && data.locked
-      ? unlockPanel(data.total, data.available)
+      ? unlockPanel(data.total, data.available, owner)
       : !more
         ? `<div class="panel"><p class="unlock-h">${bi(tr(`That was every question in ${name.en}.`, `${name.hi} के सभी प्रश्न पूरे हुए।`))}</p><div class="row-actions">${backBtn}</div></div>`
         : '';

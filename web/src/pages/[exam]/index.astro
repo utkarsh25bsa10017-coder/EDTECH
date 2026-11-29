@@ -4,10 +4,10 @@ import L from '../../components/L.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Syllabus from '../../components/Syllabus.astro';
 import PricingLadder from '../../components/PricingLadder.astro';
-import EmptyState from '../../components/EmptyState.astro';
-import { durationLabel, EXAMS, EXAM_INFO, KIND_LABEL, papersFor, questionCount, TENTATIVE, type Exam } from '../../lib/exams.ts';
-import { href, modeUrl, paperUrl } from '../../lib/url.ts';
-import { TIER_INFO, buyUrl, leadTier, pyqLabel, rupees } from '../../lib/pricing.ts';
+import Checklist from '../../components/Checklist.astro';
+import { EXAMS, EXAM_INFO, papersFor, questionCount, TENTATIVE, type Exam } from '../../lib/exams.ts';
+import { modeUrl } from '../../lib/url.ts';
+import { MOCKS, NO_PROBABLE, SAMPLES, TIER_INFO, buyUrl, leadTier, pyqLabel, rupees, type Tier } from '../../lib/pricing.ts';
 
 export function getStaticPaths() {
   return EXAMS.map((exam) => ({ params: { exam } }));
@@ -18,12 +18,27 @@ const info = EXAM_INFO[exam];
 const free = papersFor(exam);
 const first = free[0];
 const lead = TIER_INFO[leadTier(exam)];
+const b = (en: string, hi: string) => ({ en, hi });
+// What's inside, described in place: these don't open pages. Buyers get the real thing in /dashboard/.
+const feats = [
+  { name: b('Topic-wise practice', 'विषयवार अभ्यास'), text: b('Ten questions at a time on any topic, with an explanation after each answer.', 'किसी भी टॉपिक पर एक बार में दस प्रश्न, हर उत्तर के बाद व्याख्या के साथ।') },
+  { name: b('Mock tests', 'मॉक टेस्ट'), text: b('Full-length timed papers for this exam, with your best and last score.', 'इस परीक्षा के पूरे समयबद्ध प्रश्नपत्र, आपके सर्वश्रेष्ठ और पिछले स्कोर के साथ।') },
+  { name: pyqLabel(exam), text: b('Original papers from earlier years, with the official answer key where available.', 'पिछले वर्षों के मूल प्रश्नपत्र, जहां उपलब्ध हो वहां आधिकारिक उत्तर कुंजी के साथ।') },
+  { name: b('Study plan', 'अध्ययन योजना'), text: b('A day-by-day plan for 2 or 3 months, with a tick list.', '2 या 3 महीने की रोज़ की योजना, टिक सूची के साथ।') },
+];
+const tiles: { name: { en: string; hi: string }; note: { en: string; hi: string }; free?: string; tier?: Tier }[] = [
+  ...(first ? [{ name: b('Free set', 'मुफ़्त सेट'), note: b(`${questionCount(first)} questions`, `${questionCount(first)} प्रश्न`), free: first.id }] : []),
+  { name: b('Full mocks', 'फ़ुल मॉक'), note: b(`${MOCKS} timed papers`, `${MOCKS} समयबद्ध प्रश्नपत्र`), tier: 'fast2' as const },
+  { name: b('Sample papers', 'सैंपल पेपर'), note: b(`${SAMPLES} papers`, `${SAMPLES} प्रश्नपत्र`), tier: 'pass' as const },
+  ...(NO_PROBABLE.includes(exam) ? [] : [{ name: b('Most-probable set', 'संभावित प्रश्न सेट'), note: b('1 full paper, solved', '1 पूरा हल प्रश्नपत्र'), tier: 'probable' as const }]),
+];
 ---
 <Base
   title={`${info.short.en}: free practice questions, mock tests and syllabus`}
   description={`${info.name.en}: free practice questions in Hindi and English, timed mock tests, syllabus and exam timing. Independent practice platform.`}
   exam={exam}
   viewContent
+  buyerTab="home"
 >
   <div class="container">
     <Breadcrumbs items={[{ label: info.short, href: '' }]} />
@@ -38,85 +53,46 @@ const lead = TIER_INFO[leadTier(exam)];
         <div><dt><L en="Expected exam" hi="संभावित परीक्षा" /></dt><dd data-live-status={exam}><L t={info.timing} /> <span class="muted small">(<L t={TENTATIVE} />)</span></dd></div>
         {info.website && <div><dt><L en="Official website" hi="आधिकारिक वेबसाइट" /></dt><dd><a href={info.website} target="_blank" rel="noopener">{info.website.replace(/^https?:\/\//, '')}</a></dd></div>}
       </dl>
+      <ul class="feats">
+        {feats.map((f) => (
+          <li><strong><L t={f.name} /></strong><span class="muted small"><L t={f.text} /></span></li>
+        ))}
+      </ul>
       <div class="row-actions">
         <a class="btn btn-primary btn-lg" href={buyUrl(exam, lead.id)} data-buy={lead.id} data-exam={exam} data-price={lead.price}><L en={`Buy now · ${rupees(lead.price)}`} hi={`अभी खरीदें · ${rupees(lead.price)}`} /></a>
         {first && <a class="btn btn-lg" href={modeUrl(exam, first.id, 'test')}><L en="Take a free mock" hi="मुफ़्त मॉक दें" /></a>}
-        <a class="btn btn-lg btn-quiet" href="#pricing"><L en="See all packs" hi="सभी पैक देखें" /></a>
+        <a class="btn btn-lg" href="#pricing"><L en="See all packs" hi="सभी पैक देखें" /></a>
       </div>
       <p class="muted small"><L en="No sign-up needed for the free questions." hi="मुफ़्त प्रश्नों के लिए साइन-अप ज़रूरी नहीं।" /></p>
     </div>
   </section>
 
-  <section class="container block" aria-label="Practice">
-    <div class="grid-2 study-links">
-      <a class="panel card-link study-link" href={href(`/${exam}/practice/`)}>
-        <span class="study-text">
-          <span class="h-sm study-title"><L en="Topic-wise practice" hi="विषयवार अभ्यास" /></span>
-          <span class="muted small"><L en="Pick a topic and practise ten questions at a time, with an explanation after each answer." hi="टॉपिक चुनें और एक बार में दस प्रश्न हल करें, हर उत्तर के बाद व्याख्या के साथ।" /></span>
-        </span>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-      </a>
-      <a class="panel card-link study-link" href={href(`/${exam}/mocks/`)}>
-        <span class="study-text">
-          <span class="h-sm study-title"><L en="Mock tests" hi="मॉक टेस्ट" /></span>
-          <span class="muted small"><L en="Every full-length paper for this exam, with your best and last score." hi="इस परीक्षा के सभी पूरे प्रश्नपत्र, आपके सर्वश्रेष्ठ और पिछले स्कोर के साथ।" /></span>
-        </span>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-      </a>
-      <a class="panel card-link study-link" href={href(`/${exam}/pyq/`)}>
-        <span class="study-text">
-          <span class="h-sm study-title"><L t={pyqLabel(exam)} /></span>
-          <span class="muted small"><L en="Original papers from earlier years, with the official answer key where available." hi="पिछले वर्षों के मूल प्रश्नपत्र, जहां उपलब्ध हो वहां आधिकारिक उत्तर कुंजी के साथ।" /></span>
-        </span>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-      </a>
-      <a class="panel card-link study-link" href={href(`/${exam}/plan/`)}>
-        <span class="study-text">
-          <span class="h-sm study-title"><L en="Study plan" hi="अध्ययन योजना" /></span>
-          <span class="muted small"><L en="A day-by-day plan for 2 or 3 months, with a tick list." hi="2 या 3 महीने की रोज़ की योजना, टिक सूची के साथ।" /></span>
-        </span>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-      </a>
-    </div>
+  <section class="container block" id="pricing" aria-labelledby="pricing-h">
+    <h2 id="pricing-h"><L en="Packs" hi="पैक" /></h2>
+    <PricingLadder exam={exam} compare={false} />
   </section>
 
   <section class="container block" id="papers" aria-labelledby="papers-h">
     <h2 id="papers-h"><L en="Papers" hi="प्रश्नपत्र" /></h2>
-    <div class="panel">
-      <h3 class="h-sm"><L en="Free" hi="मुफ़्त" /></h3>
-      {free.length ? (
-        <ul class="paper-list">
-          {free.map((p) => (
-            <li class="paper-item">
-              <div class="paper-meta">
-                <span class="tag tag-ok"><L t={KIND_LABEL.free} /></span>
-                {p.status === 'draft' && <span class="tag"><L en="Draft" hi="ड्राफ़्ट" /></span>}
-                <h3 class="h-sm"><a href={paperUrl(exam, p.id)}><L t={p.title} /></a></h3>
-                <p class="muted small"><L t={{ en: `${questionCount(p)} questions · ${durationLabel(p.duration_minutes).en}`, hi: `${questionCount(p)} प्रश्न · ${durationLabel(p.duration_minutes).hi}` }} /></p>
-              </div>
-              <div class="row-actions">
-                <a class="btn btn-primary" href={modeUrl(exam, p.id, 'practice')}><L en="Practice" hi="अभ्यास" /></a>
-                <a class="btn" href={modeUrl(exam, p.id, 'test')}><L en="Mock test" hi="मॉक टेस्ट" /></a>
-                <a class="btn btn-quiet" href={paperUrl(exam, p.id)}><L en="More" hi="और" /></a>
-              </div>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <EmptyState title={{ en: 'The free set for this exam is being prepared.', hi: 'इस परीक्षा का मुफ़्त सेट तैयार हो रहा है।' }}>
-          <p class="muted small"><L en="Questions are checked before they go live. Meanwhile, try a free set from another exam: general studies and pedagogy overlap a lot." hi="प्रश्न जांच के बाद ही उपलब्ध होते हैं। तब तक किसी अन्य परीक्षा का मुफ़्त सेट आज़माएं: सामान्य अध्ययन और शिक्षाशास्त्र काफ़ी मिलते हैं।" /></p>
-        </EmptyState>
-      )}
-      <h3 class="h-sm paid-h"><L en="Mocks and most-probable sets" hi="मॉक और संभावित प्रश्न सेट" /></h3>
-      <div data-paid-papers data-exam={exam} data-static={free.map((p) => p.id).join(',')}>
-        <p class="muted small"><L en="Loading…" hi="लोड हो रहा है…" /></p>
-      </div>
+    <div class="panel papers-box">
+      <ul class="ptiles">
+        {tiles.map((t) => (
+          <li class="ptile">
+            <span class="ptile-n"><L t={t.name} /></span>
+            <span class="muted small"><L t={t.note} /></span>
+            {t.free
+              ? <a class="btn" href={modeUrl(exam, t.free, 'test')}><L en="Start free" hi="मुफ़्त शुरू करें" /></a>
+              : <a class="btn" href={buyUrl(exam, t.tier!)} data-buy={t.tier} data-exam={exam} data-price={TIER_INFO[t.tier!].price}><L en={`Unlock ${rupees(TIER_INFO[t.tier!].price)}`} hi={`${rupees(TIER_INFO[t.tier!].price)} में खोलें`} /></a>}
+          </li>
+        ))}
+      </ul>
+      <details class="all-papers">
+        <summary><L en="See every paper" hi="सभी प्रश्नपत्र देखें" /></summary>
+        <div data-paid-papers data-exam={exam} data-static={free.map((p) => p.id).join(',')}>
+          <p class="muted small"><L en="Loading…" hi="लोड हो रहा है…" /></p>
+        </div>
+      </details>
     </div>
-  </section>
-
-  <section class="container block" id="pricing" aria-labelledby="pricing-h">
-    <h2 id="pricing-h"><L en="Packs" hi="पैक" /></h2>
-    <PricingLadder exam={exam} />
   </section>
 
   <section class="container block" id="syllabus" aria-labelledby="syl-h">
@@ -125,6 +101,9 @@ const lead = TIER_INFO[leadTier(exam)];
       <Syllabus exam={exam} />
       <p class="muted small syl-foot"><L en="Summarised from published syllabi. The official notification is final." hi="प्रकाशित पाठ्यक्रम का सार। आधिकारिक अधिसूचना ही अंतिम है।" /></p>
     </div>
+  </section>
+  <section class="container block" id="compare" aria-label="Compare packs">
+    <Checklist exam={exam} />
   </section>
 </Base>
 
@@ -162,35 +141,69 @@ const lead = TIER_INFO[leadTier(exam)];
   .meta dd {
     margin: 0;
   }
-  .paid-h {
-    margin-top: 1.5rem;
-  }
   .syl-foot {
     margin: 1rem 0 0;
   }
-  .study-link {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    color: var(--ink);
+  .feats {
+    list-style: none;
+    padding: 1rem 0 0;
+    margin: 1rem 0 1.1rem;
+    border-top: 1px solid var(--line);
+    display: grid;
+    gap: 0.75rem 2rem;
   }
-  .study-link svg {
-    flex: none;
-    color: var(--muted);
+  .feats li {
+    display: grid;
+    gap: 0.1rem;
   }
-  .study-link:hover svg {
-    color: var(--accent);
+  @media (min-width: 640px) {
+    .feats {
+      grid-template-columns: 1fr 1fr;
+    }
   }
-  .study-text {
+  .ptiles {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.6rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.6rem), 1fr));
+  }
+  .ptile {
     display: flex;
     flex-direction: column;
-    gap: 0.2rem;
+    padding: 0.7rem 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--panel-2);
   }
-  .study-title {
+  .ptile-n {
     font-weight: 700;
+    line-height: 1.3;
   }
-  .study-links .panel + .panel {
-    margin-top: 0;
+  .ptile .btn {
+    margin-top: auto;
+    padding-inline: 0.5rem;
+    font-size: 0.95rem;
+  }
+  .ptile .muted {
+    margin-bottom: 0.5rem;
+  }
+  .all-papers {
+    margin-top: 0.6rem;
+  }
+  .all-papers summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--accent);
+    min-height: var(--tap);
+    display: flex;
+    align-items: center;
+  }
+  /* Opens in place and scrolls inside, so the page stays short. */
+  .all-papers > div {
+    max-height: 16rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 </style>

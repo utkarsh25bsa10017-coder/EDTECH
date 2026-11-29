@@ -6,9 +6,12 @@ import { BUNDLES, BUNDLE_INFO, BUNDLE_SAVING, TIER_INFO, includesFor, leadTier, 
 
 interface Props {
   exam: Exam;
+  /** The exam page shows the comparison itself, at the end. */
+  compare?: boolean;
 }
-const { exam } = Astro.props;
-const related = BUNDLES.filter((b) => BUNDLE_INFO[b].exams.includes(exam));
+const { exam, compare = true } = Astro.props;
+// Owner, 29 Nov 2026: no bundle cards under BPSC TRE. They stay on the CTET and STET sides.
+const related = exam === 'bpsc-tre' ? [] : BUNDLES.filter((b) => BUNDLE_INFO[b].exams.includes(exam));
 ---
 <div class="ladder">
   {tiersFor(exam).map((t) => {
@@ -46,7 +49,7 @@ const related = BUNDLES.filter((b) => BUNDLE_INFO[b].exams.includes(exam));
     })}
   </div>
 )}
-<Checklist exam={exam} />
+{compare && <Checklist exam={exam} />}
 <p class="muted small ladder-note">
   <L en="One-time payment. Access is linked to your phone number. 7-day refund policy." hi="एक बार भुगतान। एक्सेस आपके फ़ोन नंबर से जुड़ा रहेगा। 7 दिन की रिफ़ंड नीति।" />
 </p>

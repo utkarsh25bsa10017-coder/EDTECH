@@ -1,7 +1,7 @@
 // CBT-style mock test, plus the "paper + OMR" timed mode.
 // Rendered entirely on the client from a PaperData, so the same code runs for
 // free papers (embedded JSON) and paid papers (fetched from the API).
-import { postAttempt } from './api.ts';
+import { ownsExam, postAttempt } from './api.ts';
 import { leadHtml, wireLead } from './lead.ts';
 import { bi, both, esc, fmtTime, forget, items, LETTERS, load, save, tr, type Item, type PaperData } from './paper.ts';
 import { detailOf, QTimer } from './qtimer.ts';
@@ -515,7 +515,7 @@ export function mountCbt(root: HTMLElement, paper: PaperData, opts: CbtOptions) 
         <div class="row-actions">
           <button class="btn" type="button" data-retake>${bi(tr('Take it again', 'फिर से दें'))}</button>
           ${opts.practiceHref ? `<a class="btn btn-quiet" href="${esc(opts.practiceHref)}">${bi(tr('Practice mode', 'अभ्यास मोड'))}</a>` : ''}
-          <a class="btn btn-quiet" href="${esc(opts.examHref)}">${bi(tr('Exam page', 'परीक्षा पेज'))}</a>
+          <a class="btn btn-quiet" href="${esc(opts.examHref)}">${bi(ownsExam(paper.exam) ? tr('Back to my dashboard', 'मेरे डैशबोर्ड पर लौटें') : tr('Exam page', 'परीक्षा पेज'))}</a>
         </div>
       </div>
       ${paper.free ? `<div data-lead-slot>${leadHtml(paper.exam, 'r', o)}</div>` : ''}

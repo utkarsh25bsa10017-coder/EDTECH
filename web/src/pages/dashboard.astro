@@ -1,0 +1,170 @@
+---
+// After sign-in: one place with everything the student has bought, and nothing else.
+// The exams are one dropdown; the sections come from the packs (scripts/dashboard.ts).
+import Base from '../layouts/Base.astro';
+import L from '../components/L.astro';
+---
+<Base title="My dashboard" page="dashboard" noindex>
+  <section class="container dash block" data-dash>
+    <div class="dash-head panel" data-dash-head hidden>
+      <div class="dash-who">
+        <p class="eyebrow"><L en="Welcome" hi="नमस्ते" />, <span data-dash-name></span></p>
+        <label class="dash-pick">
+          <span class="sr-only"><L en="Your exam" hi="आपकी परीक्षा" /></span>
+          <select data-dash-exam></select>
+        </label>
+      </div>
+      <p class="dash-packs" data-dash-packs></p>
+    </div>
+    <div class="dash-body" data-dash-body hidden>
+      <div class="dash-tabs panel" role="tablist" aria-label="Sections" data-dash-tabs></div>
+      <div class="dash-pane" role="tabpanel" id="dash-pane" tabindex="-1" data-dash-pane></div>
+    </div>
+    <div data-dash-state><p class="muted"><L en="Opening your dashboard…" hi="आपका डैशबोर्ड खुल रहा है…" /></p></div>
+    <noscript><p>Please turn on JavaScript to use this page. / कृपया इस पेज के लिए जावास्क्रिप्ट चालू करें।</p></noscript>
+  </section>
+</Base>
+
+<script>
+  import { initDashboard } from '../scripts/dashboard.ts';
+  void initDashboard();
+</script>
+
+<style is:global>
+  .dash-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.6rem 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .dash-pick select {
+    appearance: none;
+    -webkit-appearance: none;
+    min-height: 48px;
+    max-width: 100%;
+    padding: 0.3rem 2.6rem 0.3rem 0.9rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 14px;
+    background: var(--glass-strong)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%237a8494' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+      no-repeat right 0.75rem center;
+    color: var(--ink);
+    font: inherit;
+    font-size: 1.25rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .dash-pick option {
+    background: var(--panel-solid);
+    color: var(--ink);
+  }
+  .dash-packs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin: 0;
+  }
+  .dash-tabs {
+    display: flex;
+    gap: 0.25rem;
+    padding: 0.4rem;
+    flex-wrap: wrap;
+    align-self: start;
+  }
+  .dash-tab {
+    flex: 1 1 auto;
+    min-height: var(--tap);
+    padding: 0 0.8rem;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    color: var(--ink-2);
+    font: inherit;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .dash-tab:hover {
+    background: var(--panel-2);
+  }
+  .dash-tab[aria-selected='true'] {
+    background: var(--btn-fill);
+    color: var(--accent-ink);
+  }
+  .dash-body {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dash-pane {
+    min-width: 0;
+    min-height: 40vh;
+    outline: none;
+  }
+  .dash-pane .trend {
+    max-width: 520px;
+  }
+  .dash-pane > h1 {
+    font-size: 1.35rem;
+    margin: 0 0 0.6rem;
+  }
+  .dash-pane .seg {
+    margin-bottom: 0.9rem;
+    max-width: 100%;
+  }
+  .dash-pane .seg-b[aria-pressed='true'] {
+    background: var(--glass-strong);
+  }
+  @media (max-width: 480px) {
+    .dash-pane .seg {
+      display: flex;
+      flex-wrap: nowrap;
+    }
+    .dash-pane .seg-b {
+      flex: 1 1 auto;
+      padding: 0 0.4rem;
+    }
+  }
+  .dash-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.7rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  }
+  .dash-list > li.panel {
+    display: flex;
+    flex-direction: column;
+    padding: 0.9rem 1rem;
+    margin: 0;
+  }
+  .dash-list h2 {
+    font-size: 1.05rem;
+    margin: 0 0 0.15rem;
+  }
+  .dash-list p {
+    margin: 0;
+  }
+  .dash-list .row-actions {
+    margin-top: auto;
+    padding-top: 0.7rem;
+  }
+  @media (min-width: 900px) {
+    .dash-body {
+      grid-template-columns: 12.5rem minmax(0, 1fr);
+    }
+    .dash-tabs {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      position: sticky;
+      top: 76px;
+    }
+    .dash-tab {
+      flex: none;
+      text-align: left;
+    }
+  }
+</style>

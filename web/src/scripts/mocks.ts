@@ -14,8 +14,8 @@ import {
   esc,
   KIND,
   myAttempts,
-  num,
   pricingHref,
+  scoreLine,
   signInHref,
   tr,
   type ListedPaper,
@@ -68,19 +68,7 @@ export async function initMocks() {
   const play = (id: string, m: string) => `${BASE}/play/?exam=${exam}&paper=${encodeURIComponent(id)}&mode=${m}`;
   const url = (p: ListedPaper, m: 'test' | 'practice') => (p.free && staticIds.has(p.id) ? `${BASE}/${exam}/${p.id}/${m}/` : play(p.id, m));
 
-  function scores(id: string): string {
-    if (!user) return '';
-    const mine = attempts.filter((a) => a.paper === id);
-    if (!mine.length) return `<p class="muted small score-line">${bi(tr('Not attempted yet', 'अभी तक नहीं दिया'))}</p>`;
-    const last = mine[0];
-    const best = mine.reduce((b, a) => (a.score / (a.total || 1) > b.score / (b.total || 1) ? a : b), mine[0]);
-    return `<p class="small score-line">${bi(
-      tr(
-        `Best ${num(best.score)}/${num(best.total)} · Last ${num(last.score)}/${num(last.total)} · ${mine.length} ${mine.length === 1 ? 'attempt' : 'attempts'}`,
-        `सर्वश्रेष्ठ ${num(best.score)}/${num(best.total)} · पिछला ${num(last.score)}/${num(last.total)} · ${mine.length} प्रयास`,
-      ),
-    )}</p>`;
-  }
+  const scores = (id: string) => (user ? scoreLine(attempts, id) : '');
 
   function item(p: ListedPaper): string {
     const open = p.free || unlocks(user, exam, p.kind);

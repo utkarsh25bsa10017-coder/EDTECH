@@ -101,6 +101,8 @@ Auth: an HttpOnly cookie `pr_session` **or** `Authorization: Bearer <token>` (th
 
 Topic practice serves only the question statuses in `PRACTICE_STATUSES` (comma list of `reviewed` / `draft`, default `reviewed`); `rejected` is never served. Topic-practice sessions are saved through `POST /api/attempts` with `paper` = `topic:<subject-slug>[:<topic-slug>]` (at most 64 chars) and `topics` filled, so they appear on `/progress/`.
 
+Buyers: `/dashboard/?exam=&tab=&sub=` is the student's one place after sign-in. The exam dropdown lists only exams they hold a pack for, and the sections (Papers: PYQ / sample / most-probable, Mock tests, Topic practice, Study plan, Progress) follow `unlocks`. `/`, `/<exam>/` and the standalone student pages send buyers there before first paint (`pq-packs` in localStorage, refreshed by every `/api/auth/me`; display only, the server still decides what opens). Elements with `.no-buyer` are hidden for buyers.
+
 Student pages: `/<exam>/practice/` (topic picker), `/<exam>/practice/topic/?subject=&topic=&offset=` (one round of ten), `/<exam>/mocks/` (every paper with lock state and best/last score), `/progress/` (signed in: score trend per exam, weak topics, recent attempts).
 
 The web reads the API base from `PUBLIC_API_BASE` (empty = same origin).

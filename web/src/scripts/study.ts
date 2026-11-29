@@ -1,5 +1,5 @@
 // Shared bits for topic practice, the mock hub and the progress page.
-import { api, ApiError } from './api.ts';
+import { api, ApiError, dashHref, ownsExam } from './api.ts';
 import { BASE, bi, esc, tr, type Bi } from './paper.ts';
 
 export { BASE, bi, esc, tr, api, ApiError };
@@ -66,6 +66,7 @@ export function topicPaperId(subject: string | null, topic: string | null): stri
 export const isTopicPaper = (paper: string) => paper.startsWith('topic:');
 
 export function pickerHref(exam: string, subject?: string | null): string {
+  if (ownsExam(exam)) return dashHref(exam, 'practice', subject ? { subject } : {});
   return `${BASE}/${exam}/practice/${subject ? `?subject=${encodeURIComponent(subject)}` : ''}`;
 }
 
@@ -135,6 +136,20 @@ export async function myAttempts(exam?: string, limit = 500, detail = false): Pr
     if (e instanceof ApiError && e.status === 401) return null;
     throw e;
   }
+}
+
+/** Best and last score on one paper (attempts newest first). */
+export function scoreLine(attempts: MyAttempt[], id: string): string {
+  const mine = attempts.filter((a) => a.paper === id);
+  if (!mine.length) return `<p class="muted small score-line">${bi(tr('Not attempted yet', 'अभी तक नहीं दिया'))}</p>`;
+  const last = mine[0];
+  const best = mine.reduce((b, a) => (a.score / (a.total || 1) > b.score / (b.total || 1) ? a : b), mine[0]);
+  return `<p class="small score-line">${bi(
+    tr(
+      `Best ${num(best.score)}/${num(best.total)} · Last ${num(last.score)}/${num(last.total)} · ${mine.length} ${mine.length === 1 ? 'attempt' : 'attempts'}`,
+      `सर्वश्रेष्ठ ${num(best.score)}/${num(best.total)} · पिछला ${num(last.score)}/${num(last.total)} · ${mine.length} प्रयास`,
+    ),
+  )}</p>`;
 }
 
 /** Per-topic [right, total] summed over attempts. */

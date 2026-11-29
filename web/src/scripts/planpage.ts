@@ -1,5 +1,6 @@
 // /<exam>/plan/: day-by-day study plan from GET /api/plan/{exam}; ticks and the
 // start date are saved to the account.
+import { dashHref } from './api.ts';
 import { config } from './config.ts';
 import { initPrefs } from './prefs.ts';
 import { api, ApiError, BASE, bi, errorPanel, esc, sessionHref, signInHref, tr, type Bi } from './study.ts';
@@ -31,8 +32,7 @@ const day = (start: string, n: number) => {
   return new Date(y, m - 1, d + n);
 };
 
-export async function initPlan() {
-  const box = document.querySelector<HTMLElement>('[data-plan]');
+export async function initPlan(box = document.querySelector<HTMLElement>('[data-plan]')) {
   if (!box) return;
   const exam = box.dataset.exam!;
   let p: Plan;
@@ -83,11 +83,11 @@ export async function initPlan() {
     if (t.kind === 'pyq')
       return {
         text: { en: `${t.solved ? 'Solved past paper' : 'Past paper'}: ${t.title!.en}`, hi: `${t.solved ? 'हल पिछला प्रश्नपत्र' : 'पिछला प्रश्नपत्र'}: ${t.title!.hi}` },
-        href: `${BASE}/${exam}/pyq/`,
+        href: dashHref(exam, 'papers', { sub: 'pyq' }),
       };
     return t.kind === 'review'
-      ? { text: tr('Review the week: redo every wrong answer', 'हफ़्ते की समीक्षा: हर गलत उत्तर दोबारा करें'), href: `${BASE}/progress/` }
-      : { text: tr('Revise your weak topics', 'अपने कमज़ोर टॉपिक दोहराएं'), href: `${BASE}/progress/` };
+      ? { text: tr('Review the week: redo every wrong answer', 'हफ़्ते की समीक्षा: हर गलत उत्तर दोबारा करें'), href: dashHref(exam, 'progress') }
+      : { text: tr('Revise your weak topics', 'अपने कमज़ोर टॉपिक दोहराएं'), href: dashHref(exam, 'progress') };
   }
 
   const pctDone = () => Math.round((all.filter((t) => done.has(t.key)).length / (all.length || 1)) * 100);

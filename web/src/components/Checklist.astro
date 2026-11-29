@@ -2,19 +2,15 @@
 // What each pack gives and doesn't give, for one exam.
 import L from './L.astro';
 import type { Exam } from '../lib/exams.ts';
-import { BUNDLES, BUNDLE_INFO, PYQ_COUNTS, TIER_INFO, features, rupees, tiersFor, type Tier } from '../lib/pricing.ts';
+import { PYQ_COUNTS, TIER_INFO, features, rupees, tiersFor, type Tier } from '../lib/pricing.ts';
 
 interface Props {
   exam: Exam;
 }
 const { exam } = Astro.props;
-const bundles = BUNDLES.filter((b) => BUNDLE_INFO[b].exams.includes(exam)).map((b) => BUNDLE_INFO[b]);
 const TIERS = tiersFor(exam);
-const cols: { key: Tier | 'bundle'; name: (typeof TIER_INFO)[Tier]['name']; price: number }[] = [
-  ...TIERS.map((t) => ({ key: t, name: TIER_INFO[t].name, price: TIER_INFO[t].price })),
-  ...bundles.map((b) => ({ key: 'bundle' as const, name: b.name, price: b.price })),
-];
-const rows = features(exam).filter((f) => bundles.length || !(f.has.bundle === true && !TIERS.some((t) => f.has[t])));
+const cols: { key: Tier; name: (typeof TIER_INFO)[Tier]['name']; price: number }[] = TIERS.map((t) => ({ key: t, name: TIER_INFO[t].name, price: TIER_INFO[t].price }));
+const rows = features(exam).filter((f) => TIERS.some((t) => f.has[t]));
 const n = PYQ_COUNTS[exam];
 ---
 <div class="panel checklist">
@@ -88,8 +84,16 @@ const n = PYQ_COUNTS[exam];
     position: sticky;
     left: 0;
     background: var(--panel-solid);
+    background: color-mix(in srgb, var(--panel-solid) 45%, var(--bg));
     min-width: 132px;
     z-index: 1;
+  }
+  /* Everything fits from here up, so the column doesn't need a backing. */
+  @media (min-width: 760px) {
+    th[scope='row'],
+    thead th:first-child {
+      background: transparent;
+    }
   }
   .yes,
   .no {

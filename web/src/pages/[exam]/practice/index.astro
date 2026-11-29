@@ -17,6 +17,7 @@ const info = EXAM_INFO[exam];
   title={`${info.short.en}: topic-wise practice questions`}
   description={`${info.name.en}: practise question by question, topic by topic, in Hindi and English, with an explanation after every answer.`}
   exam={exam}
+  buyerTab="practice"
 >
   <div class="container narrow">
     <Breadcrumbs items={[{ label: info.short, href: examUrl(exam) }, { label: { en: 'Topic practice', hi: 'विषयवार अभ्यास' }, href: '' }]} />

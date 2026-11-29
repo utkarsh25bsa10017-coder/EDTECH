@@ -11,6 +11,7 @@ declare global {
 
 const TOKEN = 'pq-token';
 const USER = 'pq-user';
+const PACKS = 'pq-packs';
 
 export function apiBase(): string {
   let base = '';
@@ -61,6 +62,7 @@ export function clearSession() {
   try {
     localStorage.removeItem(TOKEN);
     localStorage.removeItem(USER);
+    localStorage.removeItem(PACKS);
   } catch {
     /* ignore */
   }
@@ -131,6 +133,43 @@ export interface Me {
   packs?: { exam: string; tier: string }[];
 }
 
+/** Packs from the last sign-in check: only for what to show. The server decides what opens. */
+export function cachedPacks(): { exam: string; tier: string }[] {
+  try {
+    const p = JSON.parse(localStorage.getItem(PACKS) || '[]');
+    return Array.isArray(p) ? p : [];
+  } catch {
+    return [];
+  }
+}
+export const ownsExam = (exam: string) => cachedPacks().some((p) => p.exam === exam);
+/** False until a sign-in check has saved the packs on this device. */
+export function packsKnown(): boolean {
+  try {
+    return localStorage.getItem(PACKS) !== null;
+  } catch {
+    return true;
+  }
+}
+
+function rememberPacks(m: Me) {
+  const packs = m.role === 'admin' ? [] : (m.packs ?? []);
+  try {
+    localStorage.setItem(PACKS, JSON.stringify(packs));
+  } catch {
+    /* private mode */
+  }
+  if (packs.length) document.documentElement.dataset.buyer = '1';
+  else delete document.documentElement.dataset.buyer;
+}
+
+/** Where a student's material lives: the dashboard, on one exam and tab. */
+export type DashTab = 'papers' | 'mocks' | 'practice' | 'plan' | 'progress';
+export function dashHref(exam?: string, tab?: DashTab, more: Record<string, string> = {}): string {
+  const q = new URLSearchParams({ ...(exam ? { exam } : {}), ...(tab ? { tab } : {}), ...more }).toString();
+  return `${import.meta.env.BASE_URL.replace(/\/+$/, '')}/dashboard/${q ? `?${q}` : ''}`;
+}
+
 /** Packs that open everything for an exam. */
 const FULL = ['complete', 'tre-ctet', 'tre-stet'];
 
@@ -166,13 +205,20 @@ export function needsRegister(): boolean {
   }
 }
 
-export async function me(): Promise<Me | null> {
+/** The signed-in user; throws ApiError (401 = signed out, 0 = offline). */
+export async function fetchMe(): Promise<Me> {
   try {
-    return await api<Me>('/api/auth/me');
+    const m = await api<Me>('/api/auth/me');
+    rememberPacks(m);
+    return m;
   } catch (e) {
     if (e instanceof ApiError && (e.status === 401 || e.status === 403)) clearSession();
-    return null;
+    throw e;
   }
+}
+
+export async function me(): Promise<Me | null> {
+  return fetchMe().catch(() => null);
 }
 
 /* ------------------------------------------------- attempts (offline queue) */

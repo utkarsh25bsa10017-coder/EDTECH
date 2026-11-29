@@ -23,7 +23,7 @@ const { exam, page } = Astro.props;
       </span>
     </a>
     <div class="actions">
-      {page !== 'pricing' && <a class="btn btn-primary head-buy" href={exam ? buyUrl(exam, leadTier(exam)) : pricingUrl()}><L en="Buy now" hi="खरीदें" /></a>}
+      {page !== 'pricing' && <a class="btn btn-primary head-buy no-buyer" href={exam ? buyUrl(exam, leadTier(exam)) : pricingUrl()}><L en="Buy now" hi="खरीदें" /></a>}
       <button class="chip lang-btn" type="button" data-lang-toggle>
         <span class="l-en" lang="hi">हिन्दी</span>
         <span class="l-hi" lang="en">English</span>
@@ -44,7 +44,7 @@ const { exam, page } = Astro.props;
       </button>
     </div>
   </div>
-  <nav class="exam-nav" aria-label="Exams">
+  <nav class="exam-nav no-buyer" aria-label="Exams">
     <div class="container exam-row">
       {EXAMS.map((e) => (
         <a href={examUrl(e)} aria-current={exam === e ? 'page' : undefined}>
