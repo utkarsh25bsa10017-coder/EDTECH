@@ -4,6 +4,7 @@
 import { postAttempt } from './api.ts';
 import { leadHtml, wireLead } from './lead.ts';
 import { bi, both, esc, fmtTime, forget, items, LETTERS, load, save, tr, type Item, type PaperData } from './paper.ts';
+import { detailOf, QTimer } from './qtimer.ts';
 import { attemptBody, score, sectionTable, solutionsHtml, summaryHtml, topicTable, wireSolutionFilter } from './result.ts';
 
 type Status = 'nv' | 'na' | 'a' | 'm' | 'am';
@@ -15,6 +16,8 @@ interface Run {
   pos: number;
   startedAt: number;
   endsAt: number;
+  /** Time on each question (mock test only: in OMR mode every question is on screen). */
+  ms?: number[];
 }
 
 export interface CbtOptions {
@@ -112,6 +115,7 @@ export function mountCbt(root: HTMLElement, paper: PaperData, opts: CbtOptions) 
   const dialog = $<HTMLDialogElement>('[data-confirm]');
 
   let run: Run | null = null;
+  let timer: QTimer | null = null;
   let tick = 0;
   let warned5 = false;
   let warned1 = false;
@@ -148,6 +152,7 @@ export function mountCbt(root: HTMLElement, paper: PaperData, opts: CbtOptions) 
 
   function begin(r: Run) {
     run = r;
+    if (!omr) timer = new QTimer(r.ms?.length === N ? r.ms : Array(N).fill(0));
     intro.hidden = true;
     main.hidden = false;
     timerEl.hidden = false;
@@ -168,7 +173,9 @@ export function mountCbt(root: HTMLElement, paper: PaperData, opts: CbtOptions) 
   }
 
   function persist() {
-    if (run) save(KEY, run);
+    if (!run) return;
+    if (timer) run.ms = timer.flush();
+    save(KEY, run);
   }
 
   function onTick() {
@@ -320,6 +327,7 @@ export function mountCbt(root: HTMLElement, paper: PaperData, opts: CbtOptions) 
   function show(i: number, keepFocus = false) {
     const r = run!;
     r.pos = i;
+    timer?.start(i);
     r.visited[i] = true;
     const it = list[i];
     const chosen = r.answers[i];
@@ -492,7 +500,8 @@ export function mountCbt(root: HTMLElement, paper: PaperData, opts: CbtOptions) 
     const seconds = Math.min((Math.min(Date.now(), r.endsAt) - r.startedAt) / 1000, paper.duration_minutes * 60);
     const o = score(paper, list, r.answers);
     save(LAST, { score: o.score, max: o.max, at: Date.now() });
-    void postAttempt(attemptBody(paper, list, r.answers, o));
+    const ms = omr ? null : (timer?.end() ?? r.ms ?? null);
+    void postAttempt(attemptBody(paper, list, r.answers, o, detailOf(paper, list, r.answers, omr ? 'omr' : 'test', ms, seconds)));
 
     intro.hidden = true;
     main.hidden = true;
@@ -509,9 +518,9 @@ export function mountCbt(root: HTMLElement, paper: PaperData, opts: CbtOptions) 
           <a class="btn btn-quiet" href="${esc(opts.examHref)}">${bi(tr('Exam page', 'परीक्षा पेज'))}</a>
         </div>
       </div>
-      ${paper.free ? `<div data-lead-slot>${leadHtml(paper.exam)}</div>` : ''}
+      ${paper.free ? `<div data-lead-slot>${leadHtml(paper.exam, 'r', o)}</div>` : ''}
       <div class="panel">${sectionTable(o)}${topicTable(o)}</div>
-      <div class="panel">${solutionsHtml(list, r.answers, omr ? undefined : r.marked)}</div>`;
+      <div class="panel">${solutionsHtml(list, r.answers, omr ? undefined : r.marked, ms ?? undefined)}</div>`;
     wireSolutionFilter(resultEl);
     const slot = resultEl.querySelector<HTMLElement>('[data-lead-slot]');
     if (slot) wireLead(slot, { exam: paper.exam, score: o.score, total: o.max });

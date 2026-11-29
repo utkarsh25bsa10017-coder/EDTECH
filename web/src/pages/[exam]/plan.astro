@@ -1,0 +1,26 @@
+---
+import Base from '../../layouts/Base.astro';
+import L from '../../components/L.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { EXAMS, EXAM_INFO, type Exam } from '../../lib/exams.ts';
+import { examUrl } from '../../lib/url.ts';
+
+export function getStaticPaths() {
+  return EXAMS.map((exam) => ({ params: { exam } }));
+}
+const exam = Astro.params.exam as Exam;
+const info = EXAM_INFO[exam];
+---
+<Base title={`${info.short.en}: study plan`} exam={exam} noindex>
+  <div class="container narrow">
+    <Breadcrumbs items={[{ label: info.short, href: examUrl(exam) }, { label: { en: 'Study plan', hi: 'अध्ययन योजना' }, href: '' }]} />
+  </div>
+  <section class="container narrow block">
+    <h1><L en="Study plan" hi="अध्ययन योजना" /></h1>
+    <div data-plan data-exam={exam}><p class="muted"><L en="Loading…" hi="लोड हो रहा है…" /></p></div>
+  </section>
+</Base>
+<script>
+  import { initPlan } from '../../scripts/planpage.ts';
+  void initPlan();
+</script>

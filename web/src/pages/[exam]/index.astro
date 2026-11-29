@@ -7,7 +7,7 @@ import PricingLadder from '../../components/PricingLadder.astro';
 import EmptyState from '../../components/EmptyState.astro';
 import { durationLabel, EXAMS, EXAM_INFO, KIND_LABEL, papersFor, questionCount, TENTATIVE, type Exam } from '../../lib/exams.ts';
 import { href, modeUrl, paperUrl } from '../../lib/url.ts';
-import { whatsappUrl } from '../../config.ts';
+import { TIER_INFO, buyUrl, leadTier, pyqLabel, rupees } from '../../lib/pricing.ts';
 
 export function getStaticPaths() {
   return EXAMS.map((exam) => ({ params: { exam } }));
@@ -17,7 +17,7 @@ const exam = Astro.params.exam as Exam;
 const info = EXAM_INFO[exam];
 const free = papersFor(exam);
 const first = free[0];
-const wa = whatsappUrl(`Hi, please send me the free ${info.short.en} practice set.`);
+const lead = TIER_INFO[leadTier(exam)];
 ---
 <Base
   title={`${info.short.en}: free practice questions, mock tests and syllabus`}
@@ -35,16 +35,13 @@ const wa = whatsappUrl(`Hi, please send me the free ${info.short.en} practice se
       <h1><L t={info.name} /></h1>
       <p class="lead"><L t={info.blurb} /></p>
       <dl class="meta">
-        <div><dt><L en="Expected exam" hi="संभावित परीक्षा" /></dt><dd><L t={info.timing} /> <span class="muted small">(<L t={TENTATIVE} />)</span></dd></div>
+        <div><dt><L en="Expected exam" hi="संभावित परीक्षा" /></dt><dd data-live-status={exam}><L t={info.timing} /> <span class="muted small">(<L t={TENTATIVE} />)</span></dd></div>
         {info.website && <div><dt><L en="Official website" hi="आधिकारिक वेबसाइट" /></dt><dd><a href={info.website} target="_blank" rel="noopener">{info.website.replace(/^https?:\/\//, '')}</a></dd></div>}
       </dl>
       <div class="row-actions">
-        {first ? (
-          <a class="btn btn-primary btn-lg" href={modeUrl(exam, first.id, 'practice')}><L en="Start free questions" hi="मुफ़्त प्रश्न शुरू करें" /></a>
-        ) : wa ? (
-          <a class="btn btn-primary btn-lg" href={wa} target="_blank" rel="noopener"><L en="Get the free set on WhatsApp" hi="मुफ़्त सेट व्हाट्सऐप पर पाएं" /></a>
-        ) : null}
-        <a class="btn btn-lg" href="#pricing"><L en="See packs" hi="पैक देखें" /></a>
+        <a class="btn btn-primary btn-lg" href={buyUrl(exam, lead.id)} data-buy={lead.id} data-exam={exam} data-price={lead.price}><L en={`Buy now · ${rupees(lead.price)}`} hi={`अभी खरीदें · ${rupees(lead.price)}`} /></a>
+        {first && <a class="btn btn-lg" href={modeUrl(exam, first.id, 'test')}><L en="Take a free mock" hi="मुफ़्त मॉक दें" /></a>}
+        <a class="btn btn-lg btn-quiet" href="#pricing"><L en="See all packs" hi="सभी पैक देखें" /></a>
       </div>
       <p class="muted small"><L en="No sign-up needed for the free questions." hi="मुफ़्त प्रश्नों के लिए साइन-अप ज़रूरी नहीं।" /></p>
     </div>
@@ -63,6 +60,20 @@ const wa = whatsappUrl(`Hi, please send me the free ${info.short.en} practice se
         <span class="study-text">
           <span class="h-sm study-title"><L en="Mock tests" hi="मॉक टेस्ट" /></span>
           <span class="muted small"><L en="Every full-length paper for this exam, with your best and last score." hi="इस परीक्षा के सभी पूरे प्रश्नपत्र, आपके सर्वश्रेष्ठ और पिछले स्कोर के साथ।" /></span>
+        </span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </a>
+      <a class="panel card-link study-link" href={href(`/${exam}/pyq/`)}>
+        <span class="study-text">
+          <span class="h-sm study-title"><L t={pyqLabel(exam)} /></span>
+          <span class="muted small"><L en="Original papers from earlier years, with the official answer key where available." hi="पिछले वर्षों के मूल प्रश्नपत्र, जहां उपलब्ध हो वहां आधिकारिक उत्तर कुंजी के साथ।" /></span>
+        </span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </a>
+      <a class="panel card-link study-link" href={href(`/${exam}/plan/`)}>
+        <span class="study-text">
+          <span class="h-sm study-title"><L en="Study plan" hi="अध्ययन योजना" /></span>
+          <span class="muted small"><L en="A day-by-day plan for 2 or 3 months, with a tick list." hi="2 या 3 महीने की रोज़ की योजना, टिक सूची के साथ।" /></span>
         </span>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
       </a>
@@ -119,7 +130,9 @@ const wa = whatsappUrl(`Hi, please send me the free ${info.short.en} practice se
 
 <script>
   import { initPaidPapers } from '../../scripts/papers.ts';
+  import { initLiveStatus } from '../../scripts/livestatus.ts';
   void initPaidPapers();
+  void initLiveStatus();
 </script>
 
 <style>

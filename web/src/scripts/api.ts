@@ -40,9 +40,20 @@ export interface Session {
 export function saveSession(s: Session) {
   try {
     localStorage.setItem(TOKEN, s.token);
+    localStorage.setItem('pq-known', '1');
     localStorage.setItem(USER, JSON.stringify({ role: s.role, name: s.name }));
   } catch {
     /* private mode: the cookie still works on the same origin */
+  }
+}
+
+/** Google sign-in sets only the cookie: keep the name and role for the header. */
+export function rememberUser(m: { role: string; name: string }) {
+  try {
+    localStorage.setItem('pq-known', '1');
+    localStorage.setItem(USER, JSON.stringify({ role: m.role, name: m.name }));
+  } catch {
+    /* ignore */
   }
 }
 
@@ -115,7 +126,44 @@ export interface Me {
   role: 'admin' | 'student';
   name: string;
   phone: string;
+  /** Exams with at least one active pack. */
   passes: string[];
+  packs?: { exam: string; tier: string }[];
+}
+
+/** Packs that open everything for an exam. */
+const FULL = ['complete', 'tre-ctet', 'tre-stet'];
+
+/* Same rules as server/src/checkout.rs, for labels only: the server enforces them. */
+export function unlocks(m: Me | null, exam: string, kind: string): boolean {
+  if (!m) return false;
+  if (m.role === 'admin') return true;
+  return (m.packs ?? []).some(
+    (p) =>
+      p.exam === exam &&
+      (FULL.includes(p.tier) ||
+        kind === 'pyq' ||
+        (p.tier === 'pass' && kind !== 'probable') ||
+        (p.tier === 'fast2' && kind === 'mock') ||
+        (p.tier === 'probable' && kind === 'probable')),
+  );
+}
+
+/** Already has this pack, or one that includes it, for every exam it covers. */
+export function owns(m: Me, exams: string[], tier: string): boolean {
+  return exams.every((e) => (m.packs ?? []).some((p) => p.exam === e && (p.tier === tier || FULL.includes(p.tier) || (p.tier === 'pass' && tier === 'fast2'))));
+}
+
+/** Cheapest pack that opens a paper of this kind. */
+export const tierFor = (kind: string) => (kind === 'probable' ? 'probable' : kind === 'mock' ? 'fast2' : 'pass');
+
+/** True if nobody has signed in on this device, so "Create account" should come first. */
+export function needsRegister(): boolean {
+  try {
+    return !localStorage.getItem('pq-known');
+  } catch {
+    return false;
+  }
 }
 
 export async function me(): Promise<Me | null> {
@@ -138,6 +186,8 @@ export interface Attempt {
   score: number;
   total: number;
   topics: Record<string, [number, number]>;
+  /** Per-question result and time (qtimer.ts Detail). */
+  detail?: unknown;
 }
 
 function readQueue(): Attempt[] {

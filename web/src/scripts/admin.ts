@@ -6,6 +6,7 @@ import { api, ApiError, clearSession, me, saveSession, type Session } from './ap
 import { bindPhoneInput, loginPhone } from './phone.ts';
 import { questionTotals, type Ctx, type Mount, type PageHandle, type Stats } from './admin/ctx.ts';
 import { mountHome } from './admin/home.ts';
+import { mountExamInfo } from './admin/examinfo.ts';
 import { mountAttempts, mountLeads } from './admin/leads.ts';
 import { mountQuestions } from './admin/questions.ts';
 import { asList, errMsg, num, setExamNames } from './admin/util.ts';
@@ -15,6 +16,7 @@ const PAGES: Record<string, { title: string; mount: Mount }> = {
   leads: { title: 'Leads', mount: mountLeads },
   questions: { title: 'Questions', mount: mountQuestions },
   attempts: { title: 'Attempts', mount: mountAttempts },
+  examinfo: { title: 'Exam info', mount: mountExamInfo },
 };
 
 const TTL = 60_000;

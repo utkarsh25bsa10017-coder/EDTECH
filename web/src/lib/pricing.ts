@@ -1,73 +1,107 @@
+import counts from '../data/pyq-counts.json';
 import type { Bi, Exam } from './exams.ts';
 import { href } from './url.ts';
 
 /**
- * Price ladder, the same for every exam, plus two bundles. Checkout links come
- * from PUBLIC_CHECKOUT_URL_<EXAM>_<TIER> (e.g. PUBLIC_CHECKOUT_URL_BPSC_TRE_PROBABLE)
- * or PUBLIC_CHECKOUT_URL for all. With neither, buy buttons open /buy/, which
- * says payments open soon.
+ * The four packs for one exam, in the order they are shown, plus two two-exam
+ * bundles. Prices and what each pack opens are enforced by
+ * server/src/checkout.rs (PACKS, unlocks, plan_weeks): change both together.
  */
-export const TIERS = ['probable', 'fast2', 'pass'] as const;
+export const TIERS = ['fast2', 'pass', 'probable', 'complete'] as const;
 export type Tier = (typeof TIERS)[number];
+export const BUNDLES = ['tre-ctet', 'tre-stet'] as const;
+export type Bundle = (typeof BUNDLES)[number];
+export type Pack = Tier | Bundle;
 
-export interface TierInfo {
-  id: Tier;
+/** Full mocks and sample papers in every exam (pipeline/assemble.py). */
+export const MOCKS = 5;
+export const SAMPLES = 10;
+/** No most-probable set is sold for these (server/src/checkout.rs refuses it too). */
+export const NO_PROBABLE: readonly Exam[] = ['ctet', 'bihar-stet'];
+export const tiersFor = (exam: Exam): Tier[] => TIERS.filter((t) => t !== 'probable' || !NO_PROBABLE.includes(exam));
+/** What to lead with on an exam's buy buttons. */
+export const leadTier = (exam: Exam): Tier => (NO_PROBABLE.includes(exam) ? 'pass' : 'complete');
+
+export interface PackInfo {
+  id: Pack;
   price: number;
   name: Bi;
   summary: Bi;
   includes: Bi[];
 }
+export interface BundleInfo extends PackInfo {
+  exams: Exam[];
+}
 
 const b = (en: string, hi: string): Bi => ({ en, hi });
 
-export const TIER_INFO: Record<Tier, TierInfo> = {
-  probable: {
-    id: 'probable',
-    price: 249,
-    name: b('Most-probable set', 'संभावित प्रश्न सेट'),
-    summary: b('The questions most likely to come, from past-paper trends.', 'पिछले प्रश्नपत्रों के रुझान से सबसे संभावित प्रश्न।'),
-    includes: [
-      b('Most-probable question set with full solutions', 'संभावित प्रश्न सेट, पूरे हल के साथ'),
-      b('Topic-wise weak-area report', 'विषयवार कमज़ोर क्षेत्र रिपोर्ट'),
-      b('Printable paper and OMR sheet', 'प्रिंट करने योग्य प्रश्नपत्र और ओएमआर शीट'),
-    ],
-  },
+/** Must be shown wherever the most-probable set is sold (adscript.md rule 5). */
+export const PROBABLE_BASIS = b(
+  'Based on analysis of past papers. Actual exam questions may differ.',
+  'पिछले वर्षों के प्रश्नपत्रों के विश्लेषण पर आधारित। असली पेपर के सवाल अलग हो सकते हैं।',
+);
+
+/** Solved = original paper with the commission's own answer key. */
+export const PYQ_COUNTS = counts as Record<Exam, { solved: number; unsolved: number }>;
+
+export const pyqLabel = (exam: Exam): Bi =>
+  PYQ_COUNTS[exam].solved ? b('Previous-year solved papers', 'पिछले वर्षों के हल प्रश्नपत्र') : b('Previous-year papers', 'पिछले वर्षों के प्रश्नपत्र');
+
+const PYQ = b('Previous-year papers', 'पिछले वर्षों के प्रश्नपत्र');
+const REPORT = b('Section and topic-wise score report', 'खण्ड और विषयवार स्कोर रिपोर्ट');
+const PRINT = b('Printable paper and OMR sheet', 'प्रिंट करने योग्य प्रश्नपत्र और ओएमआर शीट');
+const PLAN2 = b('2-month study plan', '2 महीने की अध्ययन योजना');
+const PLAN3 = b('3-month study plan', '3 महीने की अध्ययन योजना');
+
+export const TIER_INFO: Record<Tier, PackInfo> = {
   fast2: {
     id: 'fast2',
     price: 499,
     name: b('2-month fast-track', '2 महीने का फ़ास्ट-ट्रैक'),
     summary: b('A focused plan for the last two months.', 'अंतिम दो महीनों के लिए केंद्रित योजना।'),
-    includes: [
-      b('Everything in the most-probable set', 'संभावित प्रश्न सेट की हर चीज़'),
-      b('Timed full mocks in the exam pattern', 'परीक्षा पैटर्न में समयबद्ध फ़ुल मॉक'),
-      b('Solved past papers', 'हल किए गए पिछले प्रश्नपत्र'),
-      b('Two-month study plan', 'दो महीने की अध्ययन योजना'),
-    ],
+    includes: [b(`${MOCKS} full timed mocks in the exam pattern`, `परीक्षा पैटर्न में ${MOCKS} समयबद्ध फ़ुल मॉक`), PYQ, PLAN2, REPORT, PRINT],
   },
   pass: {
     id: 'pass',
     price: 999,
-    name: b('3-month fast-track (full Pass)', '3 महीने का फ़ास्ट-ट्रैक (पूरा पास)'),
-    summary: b('Everything for this exam, for this exam cycle.', 'इस परीक्षा की हर सामग्री, इस परीक्षा चक्र के लिए।'),
+    name: b('3-month fast-track', '3 महीने का फ़ास्ट-ट्रैक'),
+    summary: b('Mocks plus topic-by-topic practice.', 'मॉक के साथ विषयवार अभ्यास।'),
     includes: [
-      b('Everything in the 2-month plan', '2 महीने की योजना की हर चीज़'),
-      b('All mocks, sample papers and topic practice', 'सभी मॉक, सैंपल पेपर और विषयवार अभ्यास'),
-      b('Three-month study plan', 'तीन महीने की अध्ययन योजना'),
-      b('Every subject in the syllabus', 'पाठ्यक्रम के सभी विषय'),
+      b('Everything in the 2-month fast-track', '2 महीने के फ़ास्ट-ट्रैक की हर चीज़'),
+      b(`${SAMPLES} sample papers`, `${SAMPLES} सैंपल पेपर`),
+      b('All topic-wise practice questions', 'सभी विषयवार अभ्यास प्रश्न'),
+      PLAN3,
+    ],
+  },
+  probable: {
+    id: 'probable',
+    price: 699,
+    name: b('Most-probable set', 'संभावित प्रश्न सेट'),
+    summary: PROBABLE_BASIS,
+    includes: [b('Full-length most-probable paper with solutions', 'पूरा संभावित प्रश्नपत्र, हल के साथ'), PYQ, REPORT, PRINT],
+  },
+  complete: {
+    id: 'complete',
+    price: 1499,
+    name: b('Complete bundle', 'कम्प्लीट बंडल'),
+    summary: b('Everything for this exam, in one payment.', 'इस परीक्षा की हर चीज़, एक ही भुगतान में।'),
+    includes: [
+      b('Most-probable set with solutions', 'संभावित प्रश्न सेट, हल के साथ'),
+      b(`${MOCKS} full mocks and ${SAMPLES} sample papers`, `${MOCKS} फ़ुल मॉक और ${SAMPLES} सैंपल पेपर`),
+      b('All topic-wise practice questions', 'सभी विषयवार अभ्यास प्रश्न'),
+      PYQ,
+      PLAN3,
     ],
   },
 };
 
-export const BUNDLES = ['tre-ctet', 'tre-stet'] as const;
-export type Bundle = (typeof BUNDLES)[number];
-
-export interface BundleInfo {
-  id: Bundle;
-  price: number;
-  exams: Exam[];
-  name: Bi;
-  summary: Bi;
-}
+const BOTH = [
+  b('Full Pass for both exams', 'दोनों परीक्षाओं का पूरा पास'),
+  b(`${MOCKS} mocks and ${SAMPLES} sample papers per exam, all topic practice`, `हर परीक्षा के ${MOCKS} मॉक और ${SAMPLES} सैंपल पेपर, सारा विषयवार अभ्यास`),
+  b('Most-probable set for BPSC TRE', 'बीपीएससी टीआरई का संभावित प्रश्न सेट'),
+  PYQ,
+  PLAN3,
+];
 
 export const BUNDLE_INFO: Record<Bundle, BundleInfo> = {
   'tre-ctet': {
@@ -76,6 +110,7 @@ export const BUNDLE_INFO: Record<Bundle, BundleInfo> = {
     exams: ['bpsc-tre', 'ctet'],
     name: b('TRE + CTET bundle', 'टीआरई + सीटीईटी बंडल'),
     summary: b('Full Pass for BPSC TRE 4.0 and CTET. Child development and pedagogy overlap.', 'बीपीएससी टीआरई 4.0 और सीटीईटी का पूरा पास। बाल विकास एवं शिक्षाशास्त्र दोनों में।'),
+    includes: BOTH,
   },
   'tre-stet': {
     id: 'tre-stet',
@@ -83,54 +118,38 @@ export const BUNDLE_INFO: Record<Bundle, BundleInfo> = {
     exams: ['bpsc-tre', 'bihar-stet'],
     name: b('TRE + STET bundle', 'टीआरई + एसटीईटी बंडल'),
     summary: b('Full Pass for BPSC TRE 4.0 and Bihar STET. Subject paper and pedagogy overlap.', 'बीपीएससी टीआरई 4.0 और बिहार एसटीईटी का पूरा पास। विषय पत्र एवं शिक्षाशास्त्र दोनों में।'),
+    includes: BOTH,
   },
 };
 
-const env = import.meta.env;
+/** Pack contents as sold for one exam. */
+export const includesFor = (exam: Exam, t: Tier): Bi[] => TIER_INFO[t].includes.filter((i) => !(t === 'complete' && NO_PROBABLE.includes(exam) && i.en.startsWith('Most-probable')));
 
-/* Vite only replaces static import.meta.env.X references, so every name is spelled out. */
-const CHECKOUT: Record<string, string | undefined> = {
-  'bpsc-tre:probable': env.PUBLIC_CHECKOUT_URL_BPSC_TRE_PROBABLE,
-  'bpsc-tre:fast2': env.PUBLIC_CHECKOUT_URL_BPSC_TRE_FAST2,
-  'bpsc-tre:pass': env.PUBLIC_CHECKOUT_URL_BPSC_TRE_PASS,
-  'bpsc-cce:probable': env.PUBLIC_CHECKOUT_URL_BPSC_CCE_PROBABLE,
-  'bpsc-cce:fast2': env.PUBLIC_CHECKOUT_URL_BPSC_CCE_FAST2,
-  'bpsc-cce:pass': env.PUBLIC_CHECKOUT_URL_BPSC_CCE_PASS,
-  'mppsc:probable': env.PUBLIC_CHECKOUT_URL_MPPSC_PROBABLE,
-  'mppsc:fast2': env.PUBLIC_CHECKOUT_URL_MPPSC_FAST2,
-  'mppsc:pass': env.PUBLIC_CHECKOUT_URL_MPPSC_PASS,
-  'ras:probable': env.PUBLIC_CHECKOUT_URL_RAS_PROBABLE,
-  'ras:fast2': env.PUBLIC_CHECKOUT_URL_RAS_FAST2,
-  'ras:pass': env.PUBLIC_CHECKOUT_URL_RAS_PASS,
-  'bihar-stet:probable': env.PUBLIC_CHECKOUT_URL_BIHAR_STET_PROBABLE,
-  'bihar-stet:fast2': env.PUBLIC_CHECKOUT_URL_BIHAR_STET_FAST2,
-  'bihar-stet:pass': env.PUBLIC_CHECKOUT_URL_BIHAR_STET_PASS,
-  'ctet:probable': env.PUBLIC_CHECKOUT_URL_CTET_PROBABLE,
-  'ctet:fast2': env.PUBLIC_CHECKOUT_URL_CTET_FAST2,
-  'ctet:pass': env.PUBLIC_CHECKOUT_URL_CTET_PASS,
-  'cg-tet:probable': env.PUBLIC_CHECKOUT_URL_CG_TET_PROBABLE,
-  'cg-tet:fast2': env.PUBLIC_CHECKOUT_URL_CG_TET_FAST2,
-  'cg-tet:pass': env.PUBLIC_CHECKOUT_URL_CG_TET_PASS,
-  'bundle:tre-ctet': env.PUBLIC_CHECKOUT_URL_BUNDLE_TRE_CTET,
-  'bundle:tre-stet': env.PUBLIC_CHECKOUT_URL_BUNDLE_TRE_STET,
-};
+export const packInfo = (p: Pack): PackInfo => (p in TIER_INFO ? TIER_INFO[p as Tier] : BUNDLE_INFO[p as Bundle]);
 
-const FALLBACK: string | undefined = env.PUBLIC_CHECKOUT_URL || undefined;
-
-export interface BuyLink {
-  href: string;
-  /** true = a real payment page; false = the "payments opening soon" note. */
-  live: boolean;
+/** Checklist under the packs: true = included, false = not, text = included with a limit. */
+export interface Feature {
+  name: Bi;
+  has: Record<Tier | 'bundle', boolean | Bi>;
 }
+const all = { fast2: true, pass: true, probable: true, complete: true, bundle: true } as const;
+const M2 = b('2 months', '2 महीने');
+const M3 = b('3 months', '3 महीने');
+export const features = (exam: Exam): Feature[] => [
+  { name: pyqLabel(exam), has: all },
+  { name: b(`${MOCKS} full timed mock tests`, `${MOCKS} समयबद्ध फ़ुल मॉक टेस्ट`), has: { ...all, probable: false } },
+  { name: b('Study plan', 'अध्ययन योजना'), has: { fast2: M2, pass: M3, probable: false, complete: M3, bundle: M3 } },
+  { name: b(`${SAMPLES} sample papers`, `${SAMPLES} सैंपल पेपर`), has: { ...all, fast2: false, probable: false } },
+  { name: b('All topic-wise practice questions', 'सभी विषयवार अभ्यास प्रश्न'), has: { ...all, fast2: false, probable: false } },
+  ...(NO_PROBABLE.includes(exam) ? [] : [{ name: b('Most-probable set with solutions', 'संभावित प्रश्न सेट, हल के साथ'), has: { fast2: false, pass: false, probable: true, complete: true, bundle: true } as const }]),
+  { name: b('Score report and time per question', 'स्कोर रिपोर्ट और प्रति प्रश्न समय'), has: all },
+  { name: b('Printable papers and OMR sheet', 'प्रिंट योग्य प्रश्नपत्र और ओएमआर शीट'), has: all },
+  { name: b('Second exam included', 'दूसरी परीक्षा भी शामिल'), has: { fast2: false, pass: false, probable: false, complete: false, bundle: true } },
+];
 
-export function tierLink(exam: Exam, tier: Tier): BuyLink {
-  const url = CHECKOUT[`${exam}:${tier}`] || FALLBACK;
-  return url ? { href: url, live: true } : { href: href(`/buy/?exam=${exam}&tier=${tier}`), live: false };
-}
+/** Real saving against buying the two packs inside the bundle separately. */
+export const BUNDLE_SAVING = TIER_INFO.pass.price + TIER_INFO.probable.price - TIER_INFO.complete.price;
 
-export function bundleLink(bundle: Bundle): BuyLink {
-  const url = CHECKOUT[`bundle:${bundle}`] || FALLBACK;
-  return url ? { href: url, live: true } : { href: href(`/buy/?bundle=${bundle}`), live: false };
-}
+export const buyUrl = (exam: Exam, tier: Pack) => href(`/buy/?exam=${exam}&tier=${tier}`);
 
 export const rupees = (n: number) => `₹${n.toLocaleString('en-IN')}`;

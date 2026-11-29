@@ -54,7 +54,7 @@ export const EXAM_INFO: Record<Exam, ExamInfo> = {
       b('Child Development & Pedagogy', 'बाल विकास एवं शिक्षाशास्त्र'),
       b('Subject paper (by class level)', 'विषय पत्र (कक्षा स्तर अनुसार)'),
     ],
-    timing: b('About July 2027', 'लगभग जुलाई 2027'),
+    timing: b('Date not announced yet', 'तारीख़ अभी घोषित नहीं'),
     track: 'core',
   },
   'bpsc-cce': {
@@ -77,7 +77,7 @@ export const EXAM_INFO: Record<Exam, ExamInfo> = {
       b('Bihar Special', 'बिहार विशेष'),
       b('Mental Ability', 'मानसिक योग्यता'),
     ],
-    timing: b('Late 2027 (73rd CCE)', '2027 के अंत में (73वीं सीसीई)'),
+    timing: b('72nd CCE prelims: 17 January 2027', '72वीं सीसीई प्रारंभिक: 17 जनवरी 2027'),
     track: 'core',
   },
   mppsc: {
@@ -123,7 +123,7 @@ export const EXAM_INFO: Record<Exam, ExamInfo> = {
       b('Science & Technology', 'विज्ञान एवं प्रौद्योगिकी'),
       b('Reasoning & Current Affairs', 'तर्कशक्ति एवं समसामयिकी'),
     ],
-    timing: b('Late 2027', '2027 के अंत में'),
+    timing: b('Prelims: 6 December 2026', 'प्रारंभिक: 6 दिसंबर 2026'),
     track: 'core',
   },
   'bihar-stet': {
@@ -141,7 +141,7 @@ export const EXAM_INFO: Record<Exam, ExamInfo> = {
       b('Teaching Aptitude', 'शिक्षण अभिरुचि'),
       b('Pedagogy', 'शिक्षाशास्त्र'),
     ],
-    timing: b('Possibly mid-2027', 'संभवतः 2027 के मध्य में'),
+    timing: b('Next date not announced', 'अगली तारीख़ घोषित नहीं'),
     track: 'filler',
   },
   ctet: {
@@ -162,7 +162,7 @@ export const EXAM_INFO: Record<Exam, ExamInfo> = {
       b('Environmental Studies', 'पर्यावरण अध्ययन'),
       b('Science / Social Studies', 'विज्ञान / सामाजिक अध्ययन'),
     ],
-    timing: b('Usually twice a year', 'आम तौर पर साल में दो बार'),
+    timing: b('12 and 13 December 2026', '12 और 13 दिसंबर 2026'),
     track: 'filler',
   },
   'cg-tet': {

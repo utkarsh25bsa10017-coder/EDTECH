@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import L from '../components/L.astro';
 import { EXAMS, EXAM_INFO, papersFor, questionCount } from '../lib/exams.ts';
 import { examUrl, href, modeUrl, pricingUrl } from '../lib/url.ts';
-import { BUNDLE_INFO, TIER_INFO, rupees } from '../lib/pricing.ts';
+import { BUNDLE_INFO, MOCKS, SAMPLES, TIER_INFO, buyUrl, leadTier, rupees } from '../lib/pricing.ts';
 import { DESCRIPTION, SITE_NAME } from '../config.ts';
 
 const cards = EXAMS.map((e) => {
@@ -27,31 +27,25 @@ const faq = [
 <Base title={`${SITE_NAME}: free practice questions and mock tests in Hindi and English`} description={DESCRIPTION}>
   <section class="container hero">
     <h1>
-      <L en="Practise for your exam. Free, in Hindi and English." hi="अपनी परीक्षा का अभ्यास करें। मुफ़्त, हिन्दी और अंग्रेज़ी में।" />
+      <L en="Walk into your exam having already sat it." hi="परीक्षा में ऐसे जाएं, जैसे पहले दे चुके हों।" />
     </h1>
     <p class="sub">
-      <L en="Pick your exam and start answering right away. Each question comes with an explanation. No sign-up." hi="अपनी परीक्षा चुनें और तुरंत शुरू करें। हर प्रश्न के साथ व्याख्या। साइन-अप नहीं।" />
+      <L en={`${MOCKS} full mocks and ${SAMPLES} sample papers for every exam, in Hindi and English, with every answer explained. One payment, 7-day refund policy.`} hi={`हर परीक्षा के ${MOCKS} फ़ुल मॉक और ${SAMPLES} सैंपल पेपर, हिन्दी और अंग्रेज़ी में, हर उत्तर की व्याख्या के साथ। एक भुगतान, 7 दिन की रिफ़ंड नीति।`} />
     </p>
 
     <h2 class="sr-only"><L en="Choose your exam" hi="अपनी परीक्षा चुनें" /></h2>
     <ul class="exam-grid">
       {cards.map((c) => (
-        <li>
-          <a class="panel card-link exam-card" href={c.start}>
+        <li class="panel exam-card">
+          <a class="exam-link" href={examUrl(c.exam)}>
             <span class="exam-top">
               <span class="exam-name"><L t={c.info.short} /></span>
               <span class="muted small"><L t={c.info.state} /></span>
             </span>
             <span class="muted small exam-when"><L t={c.info.timing} /></span>
-            <span class="exam-go">
-              {c.count ? (
-                <L en={`Start ${c.count} free questions`} hi={`${c.count} मुफ़्त प्रश्न शुरू करें`} />
-              ) : (
-                <L en="See syllabus and packs" hi="पाठ्यक्रम और पैक देखें" />
-              )}
-              <span aria-hidden="true">→</span>
-            </span>
           </a>
+          <a class="btn btn-primary btn-block buy-cta" href={buyUrl(c.exam, leadTier(c.exam))} data-buy={leadTier(c.exam)} data-exam={c.exam} data-price={TIER_INFO[leadTier(c.exam)].price}><L en={`Buy now · ${rupees(TIER_INFO[leadTier(c.exam)].price)}`} hi={`अभी खरीदें · ${rupees(TIER_INFO[leadTier(c.exam)].price)}`} /></a>
+          <a class="exam-free small" href={c.start}><L en="or try 20 questions free" hi="या 20 प्रश्न मुफ़्त आज़माएं" /></a>
         </li>
       ))}
     </ul>
@@ -82,8 +76,8 @@ const faq = [
         <h2 id="price-h" class="h-md"><L en="Simple prices" hi="सरल कीमतें" /></h2>
         <p class="muted">
           <L
-            en={`Most-probable set ${rupees(TIER_INFO.probable.price)}, 2-month fast-track ${rupees(TIER_INFO.fast2.price)}, full Pass ${rupees(TIER_INFO.pass.price)}. TRE + CTET or TRE + STET bundle ${rupees(BUNDLE_INFO['tre-ctet'].price)}.`}
-            hi={`संभावित प्रश्न सेट ${rupees(TIER_INFO.probable.price)}, 2 महीने का फ़ास्ट-ट्रैक ${rupees(TIER_INFO.fast2.price)}, पूरा पास ${rupees(TIER_INFO.pass.price)}। टीआरई + सीटीईटी या टीआरई + एसटीईटी बंडल ${rupees(BUNDLE_INFO['tre-ctet'].price)}।`}
+            en={`2-month fast-track ${rupees(TIER_INFO.fast2.price)}, 3-month fast-track ${rupees(TIER_INFO.pass.price)}, most-probable set ${rupees(TIER_INFO.probable.price)}, Complete bundle ${rupees(TIER_INFO.complete.price)}. Per exam, one-time. TRE + CTET or TRE + STET bundle ${rupees(BUNDLE_INFO['tre-ctet'].price)}.`}
+            hi={`2 महीने का फ़ास्ट-ट्रैक ${rupees(TIER_INFO.fast2.price)}, 3 महीने का ${rupees(TIER_INFO.pass.price)}, संभावित प्रश्न सेट ${rupees(TIER_INFO.probable.price)}, कम्प्लीट बंडल ${rupees(TIER_INFO.complete.price)}। प्रति परीक्षा, एक बार भुगतान। टीआरई + सीटीईटी या टीआरई + एसटीईटी बंडल ${rupees(BUNDLE_INFO['tre-ctet'].price)}।`}
           />
         </p>
       </div>
@@ -129,12 +123,25 @@ const faq = [
   .exam-card {
     display: flex;
     flex-direction: column;
-    gap: 0.15rem;
-    padding: 1rem 1.1rem;
-    min-height: 120px;
+    gap: 0.6rem;
+    padding: 1rem 1.1rem 0.8rem;
   }
-  .exam-card:hover {
-    border-color: var(--accent);
+  .exam-grid .panel + .panel {
+    margin-top: 0;
+  }
+  .exam-link {
+    display: block;
+    flex: 1;
+    color: inherit;
+    text-decoration: none;
+  }
+  .exam-link:hover .exam-name {
+    color: var(--accent);
+  }
+  .exam-free {
+    display: block;
+    text-align: center;
+    padding: 0.35rem;
   }
   .exam-top {
     display: flex;
@@ -145,14 +152,6 @@ const faq = [
   .exam-name {
     font-weight: 700;
     font-size: 1.15rem;
-  }
-  .exam-go {
-    margin-top: auto;
-    padding-top: 0.5rem;
-    color: var(--accent);
-    font-weight: 600;
-    display: flex;
-    gap: 0.4rem;
   }
   .steps {
     list-style: none;

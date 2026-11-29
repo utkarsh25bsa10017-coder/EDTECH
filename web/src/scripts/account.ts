@@ -1,7 +1,9 @@
 // Login / register (phone + password) and the account page with passes.
-import { api, ApiError, clearSession, me, saveSession, type Session } from './api.ts';
-import { config } from './config.ts';
+import { api, ApiError, clearSession, me, rememberUser, saveSession, type Session } from './api.ts';
+import { config, type TierId } from './config.ts';
 import { normalisePhone } from './lead.ts';
+import { pendingPurchase } from './checkout.ts';
+import { isApp } from './native.ts';
 import { bindPhoneInput, loginPhone } from './phone.ts';
 
 const BASE = import.meta.env.BASE_URL.replace(/\/+$/, '');
@@ -10,7 +12,8 @@ const esc = (s: string) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&
 
 function safeNext(): string | null {
   const n = new URLSearchParams(location.search).get('next');
-  return n && n.startsWith('/') && !n.startsWith('//') ? n : null;
+  // A path on this site only: no host, scheme or backslash tricks.
+  return n && /^\/(?![/\\])[\x21-\x5b\x5d-\x7e]*$/.test(n) ? n : null;
 }
 
 function errText(e: unknown): string {
@@ -30,6 +33,40 @@ export async function initAccount() {
   const meEl = root.querySelector<HTMLElement>('[data-me]')!;
   const loading = root.querySelector<HTMLElement>('[data-loading]')!;
 
+  const needPhone = root.querySelector<HTMLElement>('[data-need-phone]')!;
+  const google = new URLSearchParams(location.search).get('google');
+  if (google) {
+    const el = root.querySelector<HTMLElement>('[data-google-msg]')!;
+    el.hidden = false;
+    el.innerHTML = google === 'unavailable' ? bi('Google sign-in is not available yet. Please use your mobile number.', 'Google साइन-इन अभी उपलब्ध नहीं है। कृपया मोबाइल नंबर से साइन इन करें।') : bi('Google sign-in did not finish. Please try again.', 'Google साइन-इन पूरा नहीं हुआ। फिर कोशिश करें।');
+  }
+  root.querySelectorAll<HTMLAnchorElement>('[data-google]').forEach((a) => {
+    // The apps run in a webview, where Google doesn't allow sign-in.
+    if (isApp()) {
+      a.nextElementSibling?.remove();
+      a.remove();
+    } else a.href = `/api/auth/google/start?next=${encodeURIComponent(safeNext() ?? '/account/')}`;
+  });
+  const phoneForm = root.querySelector<HTMLFormElement>('[data-phone-form]')!;
+  phoneForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const err = phoneForm.querySelector<HTMLElement>('.form-err')!;
+    const phone = normalisePhone(String(new FormData(phoneForm).get('phone') ?? ''));
+    const show = (t: string) => {
+      err.innerHTML = t;
+      err.hidden = false;
+    };
+    if (!phone) return show(bi('Enter a valid 10-digit mobile number.', 'सही 10 अंकों का मोबाइल नंबर लिखें।'));
+    try {
+      await api('/api/auth/phone', { body: { phone } });
+      await showMe();
+    } catch (x) {
+      show(x instanceof ApiError && x.status === 409 ? bi('This number already has an account. Sign out and sign in with that number and its password.', 'इस नंबर से खाता पहले से है। साइन आउट करके उसी नंबर और पासवर्ड से साइन इन करें।') : errText(x));
+    }
+  });
+  const order = pendingPurchase(safeNext());
+  if (order) root.querySelectorAll<HTMLElement>('[data-order]').forEach((el) => (el.innerHTML = order));
+
   async function showMe() {
     const m = await me();
     loading.hidden = true;
@@ -38,7 +75,14 @@ export async function initAccount() {
       meEl.hidden = true;
       return;
     }
+    rememberUser(m);
     const next = safeNext();
+    if (!m.phone) {
+      authEl.hidden = true;
+      needPhone.hidden = false;
+      return;
+    }
+    needPhone.hidden = true;
     if (next) {
       location.href = next;
       return;
@@ -46,14 +90,16 @@ export async function initAccount() {
     authEl.hidden = true;
     meEl.hidden = false;
     const exams = config().exams;
-    const passes = (m.passes ?? []).filter(Boolean);
+    const passes = m.packs ?? [];
+    const tiers = config().tiers;
     meEl.querySelector('[data-me-name]')!.textContent = m.name || '';
     meEl.querySelector('[data-me-phone]')!.textContent = m.phone || '';
     meEl.querySelector('[data-me-passes]')!.innerHTML = passes.length
       ? passes
           .map((p) => {
-            const n = exams[p] ?? { en: p, hi: p };
-            return `<li><a class="pass-item" href="${BASE}/${esc(p)}/"><span>${bi(esc(n.en), esc(n.hi))}</span><span class="tag tag-ok">${bi('Active', 'सक्रिय')}</span></a></li>`;
+            const n = exams[p.exam] ?? { en: p.exam, hi: p.exam };
+            const t = tiers[p.tier as TierId]?.name ?? { en: p.tier, hi: p.tier };
+            return `<li><a class="pass-item" href="${BASE}/${esc(p.exam)}/mocks/"><span>${bi(`${esc(n.en)} · ${esc(t.en)}`, `${esc(n.hi)} · ${esc(t.hi)}`)}</span><span class="tag tag-ok">${bi('Active', 'सक्रिय')}</span></a></li>`;
           })
           .join('')
       : `<li class="muted">${bi('No packs yet. Your purchases appear here once the payment is confirmed.', 'अभी कोई पैक नहीं। भुगतान की पुष्टि होते ही आपकी खरीद यहां दिखेगी।')}</li>`;
@@ -68,7 +114,7 @@ export async function initAccount() {
     views.forEach((v) => (v.hidden = v.dataset.view !== name));
     forms.forEach((f) => f.querySelector<HTMLElement>('.form-err')!.hidden = true);
     root.querySelector<HTMLInputElement>(`[data-view="${name}"] input`)?.focus();
-    history.replaceState(null, '', name === 'register' ? '#register' : location.pathname + location.search);
+    history.replaceState(null, '', location.pathname + location.search + (name === 'register' ? '#register' : ''));
   };
   root.querySelectorAll<HTMLButtonElement>('[data-go]').forEach((b) => b.addEventListener('click', () => pick(b.dataset.go!)));
   if (location.hash === '#register') views.forEach((v) => (v.hidden = v.dataset.view !== 'register'));

@@ -1,16 +1,25 @@
-# Builds the native app for Android, Windows and iOS.
-# Runs on demand (Actions tab -> "App builds" -> Run workflow) or on tags app-v*.
-# Set the repository variable PUBLIC_API_BASE (e.g. https://api.your-domain.in)
-# so the app talks to the live server.
+# Builds the native app for Android, Windows and macOS, then installs and starts
+# every build on real systems: Windows Server 2022/2025 and Windows 11 ARM, macOS
+# 14/15/26 and Android 7 to 15. Runs on demand, on tags app-v*, and when the app,
+# the site or this file changes on a branch other than main.
 name: App builds
 
 on:
   workflow_dispatch:
   push:
     tags: ["app-v*"]
+    branches: ["launch"]
+    paths: ["app/**", "web/**", ".github/workflows/app.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
-  PUBLIC_API_BASE: ${{ vars.PUBLIC_API_BASE }}
+  PUBLIC_API_BASE: ${{ vars.PUBLIC_API_BASE || 'https://api.161-97-97-207.sslip.io' }}
 
 jobs:
   web:
@@ -18,18 +27,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: web/package-lock.json
+        with: { node-version: 24, cache: npm, cache-dependency-path: web/package-lock.json }
       - run: npm ci
         working-directory: web
       - run: npm run build
         working-directory: web
       - uses: actions/upload-artifact@v4
-        with:
-          name: web-dist
-          path: web/dist
+        with: { name: web-dist, path: web/dist }
 
   android:
     needs: web
@@ -37,97 +41,149 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with:
-          name: web-dist
-          path: web/dist
+        with: { name: web-dist, path: web/dist }
       - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
+        with: { distribution: temurin, java-version: 17 }
       - uses: android-actions/setup-android@v3
-        with:
-          # The default list includes the removed legacy 'tools' package, which fails.
-          packages: platform-tools
-      - name: Install NDK
-        run: sdkmanager --install "ndk;27.0.12077973"
+        with: { packages: platform-tools }
+      - run: sdkmanager --install "ndk;27.0.12077973" "build-tools;35.0.0" "platforms;android-36"
       - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android,i686-linux-android
+        with: { targets: "aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android,i686-linux-android" }
       - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - run: npm install
+        with: { node-version: 24 }
+      - name: Build (all four processor types in one APK, plus the Play Store bundle)
         working-directory: app
-      - run: npx tauri icon app-icon.svg
-        working-directory: app
-      - run: npx tauri android init --ci
-        working-directory: app
-        env:
-          NDK_HOME: ${{ env.ANDROID_SDK_ROOT }}/ndk/27.0.12077973
-      # Debug APK for testing on phones. A Play Store release needs a signing
-      # keystore stored as repository secrets (see app/README.md).
-      - run: npx tauri android build --apk --debug
-        working-directory: app
-        env:
-          NDK_HOME: ${{ env.ANDROID_SDK_ROOT }}/ndk/27.0.12077973
+        run: |
+          export NDK_HOME="$ANDROID_SDK_ROOT/ndk/27.0.12077973"
+          npm install
+          npx tauri icon app-icon.svg
+          npx tauri android init --ci
+          npx tauri android build --apk --aab
+      - name: Collect, and sign a copy with a throwaway key for the emulator tests
+        run: |
+          mkdir -p out test
+          cp app/src-tauri/gen/android/app/build/outputs/apk/universal/release/*.apk out/Prashnottar-1.0.0-unsigned.apk
+          cp app/src-tauri/gen/android/app/build/outputs/bundle/universalRelease/*.aab out/Prashnottar-1.0.0-unsigned.aab
+          BT="$ANDROID_SDK_ROOT/build-tools/35.0.0"
+          keytool -genkeypair -keystore t.jks -storepass testtest -alias t -keyalg RSA -validity 30 -dname CN=test
+          "$BT/zipalign" -p -f 4 out/Prashnottar-1.0.0-unsigned.apk test/app.apk
+          "$BT/apksigner" sign --ks t.jks --ks-pass pass:testtest test/app.apk
+          "$BT/aapt2" dump badging test/app.apk | grep -E "^package|sdkVersion|targetSdk|native-code|uses-permission"
       - uses: actions/upload-artifact@v4
+        with: { name: prashnottar-android-unsigned, path: out }
+      - uses: actions/upload-artifact@v4
+        with: { name: android-test, path: test }
+
+  android-test:
+    needs: android
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [24, 26, 28, 30, 31, 33, 34, 35]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: android-test, path: test }
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
         with:
-          name: prashnottar-android
-          path: app/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+          api-level: ${{ matrix.api }}
+          arch: ${{ matrix.api < 28 && 'x86' || 'x86_64' }}
+          target: ${{ matrix.api >= 30 && 'google_apis' || 'default' }}
+          disable-animations: true
+          script: bash app/test/android.sh test/app.apk
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "shots-android-${{ matrix.api }}", path: shots }
 
   windows:
     needs: web
     runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: x86_64-pc-windows-msvc, name: x64 }
+          - { target: i686-pc-windows-msvc, name: x86 }
+          - { target: aarch64-pc-windows-msvc, name: arm64 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with:
-          name: web-dist
-          path: web/dist
+        with: { name: web-dist, path: web/dist }
       - uses: dtolnay/rust-toolchain@stable
+        with: { targets: "${{ matrix.target }}" }
       - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - run: npm install
-        working-directory: app
-      - run: npx tauri icon app-icon.svg
-        working-directory: app
-      - run: npx tauri build
-        working-directory: app
+        with: { node-version: 24 }
+      - working-directory: app
+        shell: bash
+        run: |
+          npm install
+          npx tauri icon app-icon.svg
+          npx tauri build --target ${{ matrix.target }} --bundles nsis
+          mkdir -p ../out
+          cp src-tauri/target/${{ matrix.target }}/release/bundle/nsis/*.exe ../out/Prashnottar-1.0.0-windows-${{ matrix.name }}-setup.exe
       - uses: actions/upload-artifact@v4
-        with:
-          name: prashnottar-windows
-          path: |
-            app/src-tauri/target/release/bundle/nsis/*.exe
-            app/src-tauri/target/release/bundle/msi/*.msi
+        with: { name: "prashnottar-windows-${{ matrix.name }}", path: out }
 
-  ios:
+  windows-test:
+    needs: windows
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-2022, name: x64 }
+          - { os: windows-2022, name: x86 }
+          - { os: windows-2025, name: x64 }
+          - { os: windows-2025, name: x86 }
+          - { os: windows-11-arm, name: arm64 }
+          - { os: windows-11-arm, name: x64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: "prashnottar-windows-${{ matrix.name }}", path: out }
+      - shell: powershell
+        run: app/test/windows.ps1
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "shots-${{ matrix.os }}-${{ matrix.name }}", path: shots }
+
+  macos:
     needs: web
     runs-on: macos-latest
-    # A device / App Store build needs an Apple Developer account and signing
-    # secrets; until then this produces a simulator build only.
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with:
-          name: web-dist
-          path: web/dist
+        with: { name: web-dist, path: web/dist }
       - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: aarch64-apple-ios,aarch64-apple-ios-sim,x86_64-apple-ios
+        with: { targets: "aarch64-apple-darwin,x86_64-apple-darwin" }
       - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - run: npm install
-        working-directory: app
-      - run: npx tauri icon app-icon.svg
-        working-directory: app
-      - run: npx tauri ios init --ci
-        working-directory: app
-      - run: npx tauri ios build --debug --target aarch64-sim
-        working-directory: app
+        with: { node-version: 24 }
+      - working-directory: app
+        run: |
+          npm install
+          npx tauri icon app-icon.svg
+          npx tauri build --target universal-apple-darwin --bundles app,dmg
+          mkdir -p ../out
+          cp src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg ../out/Prashnottar-1.0.0-mac-universal.dmg
       - uses: actions/upload-artifact@v4
-        with:
-          name: prashnottar-ios-simulator
-          path: app/src-tauri/gen/apple/build/**/*.app
+        with: { name: prashnottar-macos, path: out }
+
+  macos-test:
+    needs: macos
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-14, macos-15, macos-15-intel, macos-26]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: prashnottar-macos, path: out }
+      - run: bash app/test/macos.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "shots-${{ matrix.os }}", path: shots }

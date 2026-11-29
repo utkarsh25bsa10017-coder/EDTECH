@@ -1485,3 +1485,33 @@
     animation: none;
   }
 }
+
+[data-admin] .a-ei {
+  padding: 1rem 1.1rem;
+  margin-bottom: 1rem;
+}
+[data-admin] .a-ei details {
+  border-top: 1px solid var(--line);
+  padding: 0.6rem 0;
+}
+[data-admin] .a-ei summary {
+  cursor: pointer;
+}
+[data-admin] .a-ei form {
+  margin-top: 0.7rem;
+  max-width: 640px;
+}
+[data-admin] .a-ei-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+[data-admin] .a-ei-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}

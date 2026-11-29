@@ -1,62 +1,54 @@
 ---
+import Checklist from './Checklist.astro';
 import L from './L.astro';
 import { EXAM_INFO, type Exam } from '../lib/exams.ts';
-import { BUNDLES, BUNDLE_INFO, TIERS, TIER_INFO, bundleLink, rupees, tierLink } from '../lib/pricing.ts';
+import { BUNDLES, BUNDLE_INFO, BUNDLE_SAVING, TIER_INFO, includesFor, leadTier, tiersFor, buyUrl, rupees } from '../lib/pricing.ts';
 
 interface Props {
   exam: Exam;
-  /** Show the bundles that include this exam. */
-  bundles?: boolean;
 }
-const { exam, bundles = true } = Astro.props;
+const { exam } = Astro.props;
 const related = BUNDLES.filter((b) => BUNDLE_INFO[b].exams.includes(exam));
-const anyLive = TIERS.some((t) => tierLink(exam, t).live);
 ---
 <div class="ladder">
-  {TIERS.map((t) => {
+  {tiersFor(exam).map((t) => {
     const info = TIER_INFO[t];
-    const link = tierLink(exam, t);
     return (
-      <article class:list={['panel', 'tier', { featured: t === 'probable' }]}>
+      <article class:list={['panel', 'tier', { featured: t === leadTier(exam) }]}>
         <p class="eyebrow"><L t={EXAM_INFO[exam].short} /></p>
         <h3 class="tier-name"><L t={info.name} /></h3>
         <p class="tier-price"><span class="price">{rupees(info.price)}</span> <span class="muted small"><L en="one-time" hi="एक बार" /></span></p>
-        <p class="muted"><L t={info.summary} /></p>
+        {t === 'complete' && leadTier(exam) === 'complete' && <p class="tier-save"><L en={`${rupees(BUNDLE_SAVING)} less than 3-month + most-probable set`} hi={`3 महीने के पैक + संभावित सेट से ${rupees(BUNDLE_SAVING)} कम`} /></p>}
+        <p class="muted small"><L t={info.summary} /></p>
         <ul class="list-check">
-          {info.includes.map((i) => <li><L t={i} /></li>)}
+          {includesFor(exam, t).map((i) => <li><L t={i} /></li>)}
         </ul>
-        <a class:list={['btn', 'btn-block', { 'btn-primary': t === 'probable' }]} href={link.href} data-buy={t} data-exam={exam} data-price={info.price} rel={link.live ? 'noopener' : undefined}>
-          <L en={`Buy for ${rupees(info.price)}`} hi={`${rupees(info.price)} में खरीदें`} />
+        <a class="btn btn-block btn-lg btn-primary buy-cta" href={buyUrl(exam, t)} data-buy={t} data-exam={exam} data-price={info.price}>
+          <L en="Buy now" hi="अभी खरीदें" />
         </a>
       </article>
     );
   })}
 </div>
-{bundles && related.length > 0 && (
+{related.length > 0 && (
   <div class="bundles">
     {related.map((b) => {
       const info = BUNDLE_INFO[b];
-      const link = bundleLink(b);
       return (
         <article class="panel bundle">
           <div>
             <h3 class="h-sm"><L t={info.name} /> <span class="price">{rupees(info.price)}</span></h3>
             <p class="muted small"><L t={info.summary} /></p>
           </div>
-          <a class="btn" href={link.href} data-buy={`bundle-${b}`} data-exam={exam} data-price={info.price}>
-            <L en="Buy bundle" hi="बंडल खरीदें" />
-          </a>
+          <a class="btn btn-lg btn-primary" href={buyUrl(exam, b)} data-buy={`bundle-${b}`} data-exam={info.exams.join('+')} data-price={info.price}><L en="Buy now" hi="अभी खरीदें" /></a>
         </article>
       );
     })}
   </div>
 )}
+<Checklist exam={exam} />
 <p class="muted small ladder-note">
-  {anyLive ? (
-    <L en="Secure payment. Access is linked to your phone number. 7-day refund policy." hi="सुरक्षित भुगतान। एक्सेस आपके फ़ोन नंबर से जुड़ा रहेगा। 7 दिन की रिफ़ंड नीति।" />
-  ) : (
-    <L en="Online payments are opening soon. Tap a plan to leave your number and we will tell you first." hi="ऑनलाइन भुगतान जल्द शुरू होगा। प्लान पर टैप करके अपना नंबर दें, हम सबसे पहले बताएंगे।" />
-  )}
+  <L en="One-time payment. Access is linked to your phone number. 7-day refund policy." hi="एक बार भुगतान। एक्सेस आपके फ़ोन नंबर से जुड़ा रहेगा। 7 दिन की रिफ़ंड नीति।" />
 </p>
 
 <style>
@@ -64,13 +56,20 @@ const anyLive = TIERS.some((t) => tierLink(exam, t).live);
     display: grid;
     gap: 1rem;
   }
-  @media (min-width: 820px) {
+  @media (min-width: 620px) {
     .ladder {
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
     }
   }
-  .ladder .panel + .panel,
-  .bundles .panel + .panel {
+  @media (min-width: 980px) {
+    .ladder {
+      grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    }
+    .ladder .panel {
+      padding: 1.25rem 1.1rem;
+    }
+  }
+  .ladder .panel + .panel {
     margin-top: 0;
   }
   .tier {
@@ -88,17 +87,27 @@ const anyLive = TIERS.some((t) => tierLink(exam, t).live);
     margin-bottom: 0.2rem;
   }
   .tier-price {
-    font-size: 1.6rem;
-    margin-bottom: 0.4rem;
+    font-size: 1.8rem;
+    line-height: 1.2;
+    margin-bottom: 0.3rem;
+  }
+  .tier-save {
+    color: var(--ok);
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin: 0 0 0.3rem;
   }
   .bundles {
     display: grid;
     gap: 1rem;
     margin-top: 1rem;
   }
+  .bundles .panel + .panel {
+    margin-top: 0;
+  }
   @media (min-width: 820px) {
     .bundles {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
     }
   }
   .bundle {
@@ -108,12 +117,11 @@ const anyLive = TIERS.some((t) => tierLink(exam, t).live);
     align-items: center;
     justify-content: space-between;
   }
+  .bundle > div {
+    flex: 1 1 16rem;
+  }
   .bundle p {
     margin: 0;
-  }
-  .bundle .price {
-    color: var(--accent);
-    margin-left: 0.3rem;
   }
   .ladder-note {
     margin-top: 0.75rem;

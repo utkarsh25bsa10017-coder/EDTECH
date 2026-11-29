@@ -8,7 +8,7 @@ Every part of the build follows this file. Change it here first, then in code.
 |---|---|---|
 | `web/` | Website and the app's UI (Astro, static build in `web/dist`) | TypeScript |
 | `server/` | API server: auth, leads, attempts, chatbot, WhatsApp bot replies, admin. Serves `web/dist` too. | Rust (axum, Postgres on Supabase) |
-| `app/` | Native app shell for Android, iOS and Windows. Bundles `web/dist`. | Rust (Tauri 2) |
+| `app/` | Native app shell for Android, Windows and macOS. Bundles `web/dist`. | Rust (Tauri 2) |
 | `content/bank/<exam>/*.json` | Question bank (the paid asset). **Gitignored**: the repo is public. | JSON |
 | `content/free/` | Free sample questions that may be public | JSON |
 | `pipeline/` | Validate, review (filter agent), assemble papers, PDFs | Python |
@@ -92,7 +92,12 @@ Auth: an HttpOnly cookie `pr_session` **or** `Authorization: Bearer <token>` (th
 | `GET /api/practice/{exam}/topics` | | `{ "exam", "locked", "free_per_topic": 10, "total", "subjects": [{ "subject": {en,hi}, "count", "topics": [{ "topic": {en,hi}, "count", "free" }] }] }` | anyone (`locked` = no pass for this exam) |
 | `GET /api/practice/{exam}/questions` | `?subject=&topic=&limit=&offset=` (subject/topic are the English names; limit ≤ 50, default 10) | `{ "locked", "preview", "total", "available", "offset", "limit", "items": [full bank question incl. answer and explanation] }` | anyone: a pass for that exam or admin gets every question; others get the first 10 of each topic (by id), `preview: true`, and `locked: true` when more exist |
 | `GET /api/me/attempts` | `?exam=&limit=` (limit ≤ 1000, default 200) | `[{ "id", "exam", "paper", "score", "total", "topics", "created_at" }]` newest first | signed in (own attempts only) |
-| `POST /api/payments/razorpay` | Razorpay webhook | | Razorpay (signature checked; placeholder until keys arrive) |
+| `GET /api/pyq/{exam}` | | `{ "locked", "papers" }` previous-year papers (no answers) | anyone |
+| `GET /api/pyq/{exam}/{id}`, `…/paper.pdf`, `…/key.pdf` | | official answers, original PDF, official key PDF | any pack for that exam |
+| `GET /api/plan/{exam}`, `POST` `{ "start", "done" }` | | 8- or 12-week study plan and the student's ticks | packs with a plan |
+| `POST /api/checkout/order` | Create a Razorpay order; the server sets the price | `{exam, tier, price}` → `{order_id, key, amount, …}` | signed in |
+| `POST /api/checkout/verify` | Confirm a payment and grant the pack | `{order_id, payment_id, signature}` → `{paid}` | signed in |
+| `POST /api/payments/razorpay` | Razorpay webhook: grants packs, ends them on full refund | | Razorpay (signature checked) |
 
 Topic practice serves only the question statuses in `PRACTICE_STATUSES` (comma list of `reviewed` / `draft`, default `reviewed`); `rejected` is never served. Topic-practice sessions are saved through `POST /api/attempts` with `paper` = `topic:<subject-slug>[:<topic-slug>]` (at most 64 chars) and `topics` filled, so they appear on `/progress/`.
 

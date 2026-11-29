@@ -2,6 +2,7 @@
 import { EXAMS, EXAM_INFO, type Exam } from '../lib/exams.ts';
 import { accountUrl, examUrl, href, pricingUrl } from '../lib/url.ts';
 import { SITE_NAME, SITE_NAME_HI } from '../config.ts';
+import { buyUrl, leadTier } from '../lib/pricing.ts';
 import Icon from './Icon.astro';
 import Logo from './Logo.astro';
 import L from './L.astro';
@@ -22,6 +23,7 @@ const { exam, page } = Astro.props;
       </span>
     </a>
     <div class="actions">
+      {page !== 'pricing' && <a class="btn btn-primary head-buy" href={exam ? buyUrl(exam, leadTier(exam)) : pricingUrl()}><L en="Buy now" hi="खरीदें" /></a>}
       <button class="chip lang-btn" type="button" data-lang-toggle>
         <span class="l-en" lang="hi">हिन्दी</span>
         <span class="l-hi" lang="en">English</span>
@@ -102,6 +104,17 @@ const { exam, page } = Astro.props;
     color: var(--muted);
     font-weight: 600;
     line-height: 1.3;
+  }
+  .head-buy {
+    white-space: nowrap;
+    min-height: 38px;
+    padding: 0.3rem 0.95rem;
+    font-size: 0.95rem;
+  }
+  @media (max-width: 480px) {
+    .head-buy {
+      display: none;
+    }
   }
   .actions {
     display: flex;

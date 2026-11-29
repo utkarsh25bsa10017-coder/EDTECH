@@ -35,7 +35,7 @@ Meta's webhook ends at the API, not at n8n, because the signature check needs th
 | `pr_followup_0` | Utility | नमस्ते {{1}}! Prashnottar से जुड़ने के लिए धन्यवाद। आपका फ्री प्रैक्टिस सेट और पूरे हल यहाँ हैं: {{2}} संदेश बंद करने के लिए STOP लिखें। |
 | `pr_followup_1` | Marketing | {{1}}, आज 10 मिनट निकालें और फ्री सेट घड़ी लगाकर दोबारा हल करें। अपने कमज़ोर टॉपिक देखें: {{2}} |
 | `pr_followup_2` | Marketing | {{1}}, असली परीक्षा जैसा अभ्यास: टाइमर, सेक्शन और OMR के साथ मॉक टेस्ट। सैंपल देखें: {{2}} |
-| `pr_followup_3` | Marketing | {{1}}, पिछले वर्षों के प्रश्नपत्रों के विश्लेषण से बना Most-probable सेट ₹249 में उपलब्ध है। पैक और बंडल देखें: {{2}} STOP लिखकर संदेश बंद करें। |
+| `pr_followup_3` | Marketing | {{1}}, पिछले वर्षों के प्रश्नपत्रों के विश्लेषण से बना Most-probable सेट ₹699 में उपलब्ध है। पैक और बंडल देखें: {{2}} STOP लिखकर संदेश बंद करें। |
 
    Meta decides the final category. Marketing messages are charged per message (roughly ₹1 each in India), so the 4-step sequence costs about ₹3–4 per landing-page lead. Click-to-WhatsApp leads get free-form text inside the free window instead.
 
@@ -52,3 +52,11 @@ $C run --rm --no-deps -T n8n import:workflow --input=/workflows/followups.json
 $C run --rm --no-deps -T n8n publish:workflow --id=prFollowups0001
 $C up -d n8n
 ```
+
+## Live exam feed for the chatbot
+
+`automation/updates/exam_updates.py` reads official notice pages (CTET, RPSC, BSEB STET) and news headlines and posts new ones to `POST /api/automation/exam-updates`. Cron, every 3 hours (install when the new API is deployed):
+
+    17 */3 * * * cd /home/omkar/EDTECH && .venv/bin/python automation/updates/exam_updates.py >> ~/.cache/prashnottar-exam-updates.log 2>&1
+
+The date line per exam is never changed automatically: edit it in /admin/ → Exam info.

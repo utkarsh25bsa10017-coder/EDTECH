@@ -4,6 +4,7 @@ use argon2::{
 };
 use axum::http::HeaderMap;
 use rand::RngCore;
+use sha2::{Digest, Sha256};
 use sqlx::PgPool;
 
 use crate::{now, AppState};
@@ -78,13 +79,18 @@ pub async fn ensure_admin(db: &PgPool, username: &str, phone: &str, password: &s
     tx.commit().await
 }
 
+/// Only a hash of the token is stored: a database leak doesn't give away live sessions.
+pub fn token_key(token: &str) -> String {
+    hex::encode(Sha256::digest(token.as_bytes()))
+}
+
 pub async fn new_session(db: &PgPool, user_id: i64) -> sqlx::Result<String> {
     let mut bytes = [0u8; 32];
     rand::thread_rng().fill_bytes(&mut bytes);
     let token = hex::encode(bytes);
     let t = now();
     sqlx::query("INSERT INTO sessions (token, user_id, created_at, expires_at) VALUES ($1, $2, $3, $4)")
-        .bind(&token)
+        .bind(token_key(&token))
         .bind(user_id)
         .bind(t)
         .bind(t + SESSION_DAYS * 86400)
@@ -112,7 +118,7 @@ pub async fn current_user(state: &AppState, headers: &HeaderMap) -> Option<User>
         "SELECT u.id, u.name, u.phone, u.role FROM sessions s JOIN users u ON u.id = s.user_id
          WHERE s.token = $1 AND s.expires_at > $2",
     )
-    .bind(token)
+    .bind(token_key(&token))
     .bind(now())
     .fetch_optional(&state.db)
     .await

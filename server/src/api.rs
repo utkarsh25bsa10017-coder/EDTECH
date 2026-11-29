@@ -14,28 +14,29 @@ use std::net::SocketAddr;
 
 use crate::{
     auth::{self, User},
+    chatbot, checkout,
     claude::{self, ClaudeError},
     content, now, AppState,
 };
 
 // ------------------------------------------------------------------ errors
 
-pub struct ApiError(StatusCode, String);
+pub struct ApiError(pub(crate) StatusCode, pub(crate) String);
 
 impl ApiError {
-    fn bad(msg: &str) -> Self {
+    pub(crate) fn bad(msg: &str) -> Self {
         ApiError(StatusCode::BAD_REQUEST, msg.to_string())
     }
-    fn unauthorized() -> Self {
+    pub(crate) fn unauthorized() -> Self {
         ApiError(StatusCode::UNAUTHORIZED, "sign in required".into())
     }
-    fn forbidden(msg: &str) -> Self {
+    pub(crate) fn forbidden(msg: &str) -> Self {
         ApiError(StatusCode::FORBIDDEN, msg.to_string())
     }
-    fn not_found() -> Self {
+    pub(crate) fn not_found() -> Self {
         ApiError(StatusCode::NOT_FOUND, "not found".into())
     }
-    fn internal<E: std::fmt::Display>(e: E) -> Self {
+    pub(crate) fn internal<E: std::fmt::Display>(e: E) -> Self {
         tracing::error!("internal error: {e}");
         ApiError(StatusCode::INTERNAL_SERVER_ERROR, "internal error".into())
     }
@@ -47,13 +48,13 @@ impl IntoResponse for ApiError {
     }
 }
 
-type ApiResult<T> = Result<T, ApiError>;
+pub(crate) type ApiResult<T> = Result<T, ApiError>;
 
 fn db(state: &AppState) -> &PgPool {
     &state.db
 }
 
-async fn require_admin(state: &AppState, headers: &HeaderMap) -> ApiResult<User> {
+pub(crate) async fn require_admin(state: &AppState, headers: &HeaderMap) -> ApiResult<User> {
     let user = auth::current_user(state, headers).await.ok_or_else(ApiError::unauthorized)?;
     if !user.is_admin() {
         return Err(ApiError::forbidden("admin only"));
@@ -61,7 +62,7 @@ async fn require_admin(state: &AppState, headers: &HeaderMap) -> ApiResult<User>
     Ok(user)
 }
 
-fn require_automation(state: &AppState, headers: &HeaderMap) -> ApiResult<()> {
+pub(crate) fn require_automation(state: &AppState, headers: &HeaderMap) -> ApiResult<()> {
     let key = headers.get("x-automation-key").and_then(|v| v.to_str().ok()).unwrap_or("");
     if state.cfg.automation_key.is_empty() || key != state.cfg.automation_key {
         return Err(ApiError::forbidden("bad automation key"));
@@ -69,9 +70,10 @@ fn require_automation(state: &AppState, headers: &HeaderMap) -> ApiResult<()> {
     Ok(())
 }
 
-async fn passes_for(db: &PgPool, phone: Option<&str>) -> Vec<String> {
+/// Active packs as (exam, tier).
+async fn passes_for(db: &PgPool, phone: Option<&str>) -> Vec<(String, String)> {
     let Some(phone) = phone else { return vec![] };
-    sqlx::query_scalar("SELECT DISTINCT exam FROM passes WHERE phone = $1 AND expires_at > $2")
+    sqlx::query_as("SELECT DISTINCT exam, tier FROM passes WHERE phone = $1 AND expires_at > $2")
         .bind(phone)
         .bind(now())
         .fetch_all(db)
@@ -93,6 +95,8 @@ fn session_response(state: &AppState, token: String, user: &User) -> Response {
 
 // ------------------------------------------------------------------ auth
 
+const LOGIN_WINDOW: i64 = 900;
+
 #[derive(Deserialize)]
 pub struct LoginReq {
     #[serde(alias = "username")]
@@ -101,20 +105,34 @@ pub struct LoginReq {
 }
 
 /// Everyone, admin included, signs in with a 10-digit phone number and password.
-pub async fn login(State(state): State<AppState>, Json(req): Json<LoginReq>) -> ApiResult<Response> {
+pub async fn login(State(state): State<AppState>, ConnectInfo(addr): ConnectInfo<SocketAddr>, headers: HeaderMap, Json(req): Json<LoginReq>) -> ApiResult<Response> {
     let phone = auth::login_phone(&req.phone).ok_or_else(|| ApiError::bad("enter your 10-digit phone number"))?;
+    let ip = client_ip(&headers, &addr);
+    let (k_pair, k_phone, k_ip) = (format!("login:{phone}:{ip}"), format!("login:{phone}"), format!("login-ip:{ip}"));
+    let l = &state.limits;
+    if l.used(&k_pair, LOGIN_WINDOW) >= 8 || l.used(&k_phone, LOGIN_WINDOW) >= 40 || l.used(&k_ip, LOGIN_WINDOW) >= 100 || req.password.len() > 200 {
+        return Err(ApiError(StatusCode::TOO_MANY_REQUESTS, "too many tries; wait 15 minutes".into()));
+    }
     let row: Option<(i64, String, Option<String>, String, String)> =
         sqlx::query_as("SELECT id, name, phone, role, password_hash FROM users WHERE phone = $1")
             .bind(&phone)
             .fetch_optional(db(&state))
             .await
             .map_err(ApiError::internal)?;
-    let Some((id, name, phone, role, hash)) = row else {
+    // An unknown number takes as long as a wrong password, so numbers can't be probed.
+    let hash = row.as_ref().map(|r| r.4.clone()).filter(|h| h.starts_with("$argon2")).unwrap_or_else(|| state.dummy_hash.to_string());
+    let ok = {
+        let _permit = l.hashing.acquire().await.map_err(ApiError::internal)?;
+        let pw = req.password.clone();
+        tokio::task::spawn_blocking(move || auth::verify_password(&pw, &hash)).await.map_err(ApiError::internal)?
+    };
+    let Some((id, name, phone, role, _)) = row.filter(|r| ok && r.4.starts_with("$argon2")) else {
+        for k in [&k_pair, &k_phone, &k_ip] {
+            l.allow(k, 0, LOGIN_WINDOW);
+        }
         return Err(ApiError(StatusCode::UNAUTHORIZED, "wrong phone number or password".into()));
     };
-    if !auth::verify_password(&req.password, &hash) {
-        return Err(ApiError(StatusCode::UNAUTHORIZED, "wrong phone number or password".into()));
-    }
+    l.clear(&k_pair);
     let token = auth::new_session(db(&state), id).await.map_err(ApiError::internal)?;
     let user = User { id, name, phone, role };
     Ok(session_response(&state, token, &user))
@@ -127,15 +145,26 @@ pub struct RegisterReq {
     password: String,
 }
 
-pub async fn register(State(state): State<AppState>, Json(req): Json<RegisterReq>) -> ApiResult<Response> {
+pub async fn register(State(state): State<AppState>, ConnectInfo(addr): ConnectInfo<SocketAddr>, headers: HeaderMap, Json(req): Json<RegisterReq>) -> ApiResult<Response> {
+    if !state.limits.allow(&format!("register:{}", client_ip(&headers, &addr)), 30, 3600) {
+        return Err(ApiError(StatusCode::TOO_MANY_REQUESTS, "too many sign-ups; wait a while".into()));
+    }
     let name = req.name.trim();
     if name.is_empty() || name.chars().count() > 80 {
         return Err(ApiError::bad("enter your name"));
     }
     let phone = auth::normalize_phone(&req.phone).ok_or_else(|| ApiError::bad("enter a valid 10-digit mobile number"))?;
+    if req.password.len() > 200 {
+        return Err(ApiError::bad("password is too long"));
+    }
     if req.password.chars().count() < 8 {
         return Err(ApiError::bad("password must be at least 8 characters"));
     }
+    let hash = {
+        let _permit = state.limits.hashing.acquire().await.map_err(ApiError::internal)?;
+        let pw = req.password.clone();
+        tokio::task::spawn_blocking(move || auth::hash_password(&pw)).await.map_err(ApiError::internal)?
+    };
     // ON CONFLICT also covers two sign-ups for the same number at once.
     let id: Option<i64> = sqlx::query_scalar(
         "INSERT INTO users (name, phone, password_hash, role, created_at) VALUES ($1, $2, $3, 'student', $4)
@@ -143,7 +172,7 @@ pub async fn register(State(state): State<AppState>, Json(req): Json<RegisterReq
     )
     .bind(name)
     .bind(&phone)
-    .bind(auth::hash_password(&req.password))
+    .bind(hash)
     .bind(now())
     .fetch_optional(db(&state))
     .await
@@ -159,7 +188,7 @@ pub async fn register(State(state): State<AppState>, Json(req): Json<RegisterReq
 pub async fn logout(State(state): State<AppState>, headers: HeaderMap) -> ApiResult<Response> {
     if let Some(token) = auth::token_from_headers(&headers) {
         sqlx::query("DELETE FROM sessions WHERE token = $1")
-            .bind(token)
+            .bind(auth::token_key(&token))
             .execute(db(&state))
             .await
             .map_err(ApiError::internal)?;
@@ -170,7 +199,11 @@ pub async fn logout(State(state): State<AppState>, headers: HeaderMap) -> ApiRes
 pub async fn me(State(state): State<AppState>, headers: HeaderMap) -> ApiResult<Json<Value>> {
     let user = auth::current_user(&state, &headers).await.ok_or_else(ApiError::unauthorized)?;
     let passes = passes_for(db(&state), user.phone.as_deref()).await;
-    Ok(Json(json!({ "role": user.role, "name": user.name, "phone": user.phone, "passes": passes })))
+    let packs: Vec<Value> = passes.iter().map(|(exam, tier)| json!({ "exam": exam, "tier": tier })).collect();
+    let mut exams: Vec<&String> = passes.iter().map(|(exam, _)| exam).collect();
+    exams.sort();
+    exams.dedup();
+    Ok(Json(json!({ "role": user.role, "name": user.name, "phone": user.phone, "passes": exams, "packs": packs })))
 }
 
 // ------------------------------------------------------------------ leads, attempts
@@ -180,8 +213,8 @@ pub struct LeadReq {
     phone: String,
     name: Option<String>,
     exam: String,
-    score: Option<i64>,
-    total: Option<i64>,
+    score: Option<f64>,
+    total: Option<f64>,
     source: String,
     consent: bool,
 }
@@ -227,8 +260,10 @@ pub struct AttemptReq {
     paper: String,
     answers: Vec<Option<i64>>,
     score: f64,
-    total: i64,
+    total: f64,
     topics: Value,
+    /// Per-question result and time, see web/src/scripts/qtimer.ts.
+    detail: Option<Value>,
 }
 
 pub async fn create_attempt(
@@ -239,10 +274,11 @@ pub async fn create_attempt(
     if !content::valid_exam(&req.exam) || req.paper.len() > 64 || req.answers.len() > 400 {
         return Err(ApiError::bad("invalid attempt"));
     }
+    let detail = req.detail.filter(|d| d["q"].as_array().is_some_and(|q| q.len() <= 400) && d.to_string().len() <= 60_000);
     let user_id = auth::current_user(&state, &headers).await.map(|u| u.id);
     let id: i64 = sqlx::query_scalar(
-        "INSERT INTO attempts (user_id, exam, paper, score, total, answers, topics, created_at)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id",
+        "INSERT INTO attempts (user_id, exam, paper, score, total, answers, topics, created_at, detail)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id",
     )
     .bind(user_id)
     .bind(&req.exam)
@@ -252,6 +288,7 @@ pub async fn create_attempt(
     .bind(sqlx::types::Json(&req.answers))
     .bind(&req.topics)
     .bind(now())
+    .bind(detail)
     .fetch_one(db(&state))
     .await
     .map_err(ApiError::internal)?;
@@ -279,8 +316,9 @@ pub async fn get_paper(
     if !is_free {
         let user = auth::current_user(&state, &headers).await.ok_or_else(ApiError::unauthorized)?;
         if !user.is_admin() {
-            if !passes_for(db(&state), user.phone.as_deref()).await.iter().any(|e| e == &exam) {
-                return Err(ApiError(StatusCode::PAYMENT_REQUIRED, "this paper needs a pass for this exam".into()));
+            let kind = v["kind"].as_str().unwrap_or("");
+            if !passes_for(db(&state), user.phone.as_deref()).await.iter().any(|(e, t)| e == &exam && checkout::unlocks(t, kind)) {
+                return Err(ApiError(StatusCode::PAYMENT_REQUIRED, "this paper needs a pack you don't have".into()));
             }
         }
     }
@@ -290,13 +328,38 @@ pub async fn get_paper(
 // ------------------------------------------------------------------ topic practice
 
 /// Questions per topic that anyone (no pass) may practise.
-const FREE_PER_TOPIC: i64 = 10;
+pub(crate) const FREE_PER_TOPIC: i64 = 10;
 
-/// Signed-in with a pass for this exam, or admin.
+/// Ok if the signed-in user's pack opens `what` for this exam (or they are admin);
+/// otherwise 401 or 402.
+pub(crate) async fn can_open(state: &AppState, headers: &HeaderMap, exam: &str, what: &str) -> ApiResult<()> {
+    let user = auth::current_user(state, headers).await.ok_or_else(ApiError::unauthorized)?;
+    if user.is_admin() || passes_for(db(state), user.phone.as_deref()).await.iter().any(|(e, t)| e == exam && checkout::unlocks(t, what)) {
+        return Ok(());
+    }
+    Err(ApiError(StatusCode::PAYMENT_REQUIRED, "this needs a pack for this exam".into()))
+}
+
+/// (subject, topic, question count) for an exam, as topic practice shows them.
+pub(crate) async fn topic_rows(state: &AppState, exam: &str) -> ApiResult<Vec<(Value, Value, i64)>> {
+    let rows: Vec<(String, String, Value, Value, i64)> = sqlx::query_as(TOPICS_SQL)
+        .bind(exam)
+        .bind(&state.cfg.practice_statuses)
+        .fetch_all(db(state))
+        .await
+        .map_err(ApiError::internal)?;
+    Ok(rows.into_iter().map(|(s, t, sb, tb, n)| (bi_or(sb, &s), bi_or(tb, &t), n)).collect())
+}
+
+const TOPICS_SQL: &str = "SELECT subject, topic, (array_agg(body->'subject' ORDER BY id))[1], (array_agg(body->'topic' ORDER BY id))[1], COUNT(*)
+         FROM questions WHERE exam = $1 AND status = ANY($2)
+         GROUP BY subject, topic ORDER BY subject, topic";
+
+/// Signed-in with a pack that includes full topic practice for this exam, or admin.
 async fn bank_unlocked(state: &AppState, headers: &HeaderMap, exam: &str) -> bool {
     match auth::current_user(state, headers).await {
         Some(u) if u.is_admin() => true,
-        Some(u) => passes_for(db(state), u.phone.as_deref()).await.iter().any(|e| e == exam),
+        Some(u) => passes_for(db(state), u.phone.as_deref()).await.iter().any(|(e, t)| e == exam && checkout::unlocks(t, "practice")),
         None => false,
     }
 }
@@ -320,11 +383,7 @@ pub async fn practice_topics(
         return Err(ApiError::not_found());
     }
     let unlocked = bank_unlocked(&state, &headers, &exam).await;
-    let rows: Vec<(String, String, Value, Value, i64)> = sqlx::query_as(
-        "SELECT subject, topic, (array_agg(body->'subject' ORDER BY id))[1], (array_agg(body->'topic' ORDER BY id))[1], COUNT(*)
-         FROM questions WHERE exam = $1 AND status = ANY($2)
-         GROUP BY subject, topic ORDER BY subject, topic",
-    )
+    let rows: Vec<(String, String, Value, Value, i64)> = sqlx::query_as(TOPICS_SQL)
     .bind(&exam)
     .bind(&state.cfg.practice_statuses)
     .fetch_all(db(&state))
@@ -424,6 +483,8 @@ pub async fn practice_questions(
 pub struct MyAttemptsQuery {
     exam: Option<String>,
     limit: Option<i64>,
+    /// Set to get per-question detail for the newest 60 attempts.
+    detail: Option<u8>,
 }
 
 /// The signed-in user's attempts, newest first (answers left out).
@@ -438,13 +499,15 @@ pub async fn my_attempts(
         return Err(ApiError::bad("unknown exam"));
     }
     let limit = q.limit.unwrap_or(200).clamp(1, 1000);
-    let found: Vec<(i64, String, String, f64, i64, Value, i64)> = sqlx::query_as(
-        "SELECT id, exam, paper, score, total, topics, created_at FROM attempts
+    let found: Vec<(i64, String, String, f64, f64, Value, i64, Option<Value>)> = sqlx::query_as(
+        "SELECT id, exam, paper, score, total, topics, created_at,
+                CASE WHEN $4 AND ROW_NUMBER() OVER (ORDER BY created_at DESC, id DESC) <= 60 THEN detail END FROM attempts
          WHERE user_id = $1 AND ($2::text IS NULL OR exam = $2) ORDER BY created_at DESC, id DESC LIMIT $3",
     )
     .bind(user.id)
     .bind(exam)
     .bind(limit)
+    .bind(q.detail.unwrap_or(0) > 0)
     .fetch_all(db(&state))
     .await
     .map_err(ApiError::internal)?;
@@ -452,7 +515,7 @@ pub async fn my_attempts(
         .into_iter()
         .map(|r| {
             json!({
-                "id": r.0, "exam": r.1, "paper": r.2, "score": r.3, "total": r.4, "topics": r.5, "created_at": r.6
+                "id": r.0, "exam": r.1, "paper": r.2, "score": r.3, "total": r.4, "topics": r.5, "created_at": r.6, "detail": r.7
             })
         })
         .collect();
@@ -461,11 +524,12 @@ pub async fn my_attempts(
 
 // ------------------------------------------------------------------ chatbot
 
-const PRODUCT_FACTS: &str = r#"PRODUCT FACTS (the only facts you may state about Prashnottar):
+pub(crate) const PRODUCT_FACTS: &str = r#"PRODUCT FACTS (the only facts you may state about Prashnottar):
 - Prashnottar is an independent exam-practice app and website. It is NOT affiliated with any commission or government body.
-- Exams covered: BPSC TRE 4.0 (Bihar school teacher recruitment; exam expected around July 2027), BPSC CCE Prelims (73rd expected late 2027), MPPSC State Service Prelims (24 Jan 2027 and 2 May 2027), RPSC RAS Prelims (next expected late 2027), Bihar STET (possibly mid-2027), CTET (usually twice a year), CG TET (26 Sep 2027). ALL dates are tentative: always tell the student to confirm with the official notification.
-- What students get: a free 20-question set per exam (no sign-up); practice mode with instant explanations; full mock tests that work like the real exam (timer, sections, question palette, mark for review, negative marking, section- and topic-wise results); an OMR practice mode; a printable sample paper; a most-probable question paper chosen by topic weight from past-paper analysis.
-- Prices per exam: Most-probable set ₹249; 2-month fast-track ₹499; 3-month fast-track / full Pass ₹999. Bundles: TRE + CTET ₹799, TRE + STET ₹799. Payment by UPI on the website.
+- Exams covered: BPSC TRE 4.0 (Bihar school teacher recruitment), BPSC CCE Prelims, MPPSC State Service Prelims, RPSC RAS Prelims, Bihar STET, CTET, CG TET. Dates: only from LIVE EXAM STATUS.
+- Pages on this site: Pricing, Account, Progress (score trend, time on each question, weak topics), Contact, Refund policy; and for each exam: topic practice, mock tests, previous-year papers, study plan.
+- What students get: a free 20-question set per exam (no sign-up); practice mode with instant explanations; full mock tests that work like the real exam (timer, sections, question palette, mark for review, negative marking only in exams that have it, section- and topic-wise results); an OMR practice mode; a printable sample paper; a most-probable question paper chosen by topic weight from past-paper analysis.
+- Packs (one-time payment on the website, each opens for a year). Every exam has 5 full mocks and 10 sample papers. Every pack includes previous-year papers with official answer keys where we have them (none yet for CG TET). Per exam: 2-month fast-track ₹499 (5 full mocks, 2-month study plan); 3-month fast-track ₹999 (5 mocks, 10 sample papers, all topic-wise practice, 3-month study plan); Most-probable set ₹699 (NOT sold for CTET and Bihar STET; the most-probable paper with solutions; based on past-paper analysis, actual questions may differ); Complete bundle ₹1,499 (everything for that exam; for CTET and Bihar STET there is no most-probable set, so it holds the same as the ₹999 pack: tell the student to take ₹999). Two-exam bundles: TRE + CTET ₹799, TRE + STET ₹799 (everything for both exams).
 - Refund: 7-day refund policy (details on the refund page).
 - Questions are written in the pattern of official past papers and checked before going live. Hindi and English.
 "#;
@@ -479,30 +543,23 @@ const RULES: &str = r#"RULES:
 - Do not ask for passwords, OTPs or card details.
 "#;
 
-fn chat_system(exam: Option<&str>) -> String {
+fn wa_system(live: &str) -> String {
     format!(
-        "You are the guidance assistant on the Prashnottar website/app. You help students pick the right pack, understand exam timing, use the mock tests well, and plan study in simple steps (e.g. daily practice sets, revise weak topics from the result screen, take a full mock every week, practise OMR filling).\n\n{PRODUCT_FACTS}\n{RULES}\nThe student is currently looking at: {}.",
-        exam.unwrap_or("the home page")
+        "You are Prashnottar's WhatsApp assistant (sales and support for our own products only). Help with: the free set, which pack fits, prices, how to pay, how to log in and use mock tests, and simple support questions. Do not tutor subjects or act as a general assistant: for study questions, briefly point them to the practice sets and mock tests in the app.\n\n{PRODUCT_FACTS}\n{live}\n{RULES}\n- Write like a helpful person on WhatsApp: short messages, no long paragraphs, at most one emoji.\n- If the student has a payment problem, wants a refund, complains, is upset, asks for a human, or you are unsure, reply politely that a team member will reply soon, and end your message with the exact marker [HANDOFF].\n- If they want to stop messages, tell them to send STOP."
     )
 }
 
-fn wa_system() -> String {
-    format!(
-        "You are Prashnottar's WhatsApp assistant (sales and support for our own products only). Help with: the free set, which pack fits, prices, how to pay, how to log in and use mock tests, and simple support questions. Do not tutor subjects or act as a general assistant: for study questions, briefly point them to the practice sets and mock tests in the app.\n\n{PRODUCT_FACTS}\n{RULES}\n- Write like a helpful person on WhatsApp: short messages, no long paragraphs, at most one emoji.\n- If the student has a payment problem, wants a refund, complains, is upset, asks for a human, or you are unsure, reply politely that a team member will reply soon, and end your message with the exact marker [HANDOFF].\n- If they want to stop messages, tell them to send STOP."
-    )
-}
-
-fn client_ip(headers: &HeaderMap, addr: &SocketAddr) -> String {
-    headers
-        .get("x-forwarded-for")
-        .and_then(|v| v.to_str().ok())
-        .and_then(|v| v.split(',').next())
-        .map(|s| s.trim().to_string())
-        .unwrap_or_else(|| addr.ip().to_string())
+pub(crate) fn client_ip(headers: &HeaderMap, addr: &SocketAddr) -> String {
+    // The site is behind Vercel, which puts the visitor here; the proxy in front of this
+    // server only sees Vercel. A direct caller can fake it, so it is used for fairness
+    // limits only: sign-in is also limited per number and the chatbot per day.
+    let first = |h: &str| headers.get(h).and_then(|v| v.to_str().ok()).and_then(|v| v.split(',').next()).map(|s| s.trim().chars().take(45).collect::<String>()).filter(|s| !s.is_empty());
+    let last = |h: &str| headers.get(h).and_then(|v| v.to_str().ok()).and_then(|v| v.rsplit(',').next()).map(|s| s.trim().chars().take(45).collect::<String>()).filter(|s| !s.is_empty());
+    first("x-vercel-forwarded-for").or_else(|| last("x-forwarded-for")).unwrap_or_else(|| addr.ip().to_string())
 }
 
 /// 20 chat messages per IP per 10 minutes.
-fn rate_ok(state: &AppState, ip: &str) -> bool {
+pub(crate) fn rate_ok(state: &AppState, ip: &str) -> bool {
     let mut map = match state.rate.lock() {
         Ok(m) => m,
         Err(_) => return true,
@@ -519,7 +576,7 @@ fn rate_ok(state: &AppState, ip: &str) -> bool {
     entry.1 <= 20
 }
 
-fn clean_history(raw: &[Value], limit: usize) -> Vec<Value> {
+pub(crate) fn clean_history(raw: &[Value], limit: usize) -> Vec<Value> {
     let mut msgs: Vec<Value> = raw
         .iter()
         .filter_map(|m| {
@@ -540,43 +597,13 @@ fn clean_history(raw: &[Value], limit: usize) -> Vec<Value> {
     msgs
 }
 
-fn fallback_reply(e: &ClaudeError, hindi: bool) -> String {
+pub(crate) fn fallback_reply(e: &ClaudeError, hindi: bool) -> String {
     tracing::warn!("chat fallback: {e}");
     if hindi {
         "माफ़ कीजिए, सहायक अभी उपलब्ध नहीं है। कृपया थोड़ी देर बाद फिर कोशिश करें, या WhatsApp पर हमसे बात करें।".into()
     } else {
         "Sorry, the assistant isn't available right now. Please try again in a little while, or message us on WhatsApp.".into()
     }
-}
-
-#[derive(Deserialize)]
-pub struct ChatReq {
-    messages: Vec<Value>,
-    exam: Option<String>,
-    lang: Option<String>,
-}
-
-pub async fn chat(
-    State(state): State<AppState>,
-    ConnectInfo(addr): ConnectInfo<SocketAddr>,
-    headers: HeaderMap,
-    Json(req): Json<ChatReq>,
-) -> ApiResult<Json<Value>> {
-    if !rate_ok(&state, &client_ip(&headers, &addr)) {
-        return Err(ApiError(StatusCode::TOO_MANY_REQUESTS, "too many messages; please wait a few minutes".into()));
-    }
-    let msgs = clean_history(&req.messages, 12);
-    if msgs.last().map(|m| m["role"] != "user").unwrap_or(true) {
-        return Err(ApiError::bad("send a message"));
-    }
-    let exam = req.exam.as_deref().filter(|e| content::valid_exam(e));
-    let hindi = req.lang.as_deref() != Some("en");
-    let reply = match claude::ask(&state.http, &state.cfg, &chat_system(exam), msgs, true).await {
-        Ok(r) if !r.is_empty() => r,
-        Ok(_) => fallback_reply(&ClaudeError::Permanent("empty reply".into()), hindi),
-        Err(e) => fallback_reply(&e, hindi),
-    };
-    Ok(Json(json!({ "reply": reply })))
 }
 
 // ------------------------------------------------------------------ WhatsApp bot (called by n8n)
@@ -649,7 +676,7 @@ pub async fn bot_whatsapp(
     };
 
     let msgs = clean_history(&history, 12);
-    let (reply, handoff) = match claude::ask(&state.http, &state.cfg, &wa_system(), msgs, true).await {
+    let (reply, handoff) = match claude::ask(&state.http, &state.cfg, &wa_system(&chatbot::live_block(&state).await), msgs, true).await {
         Ok(r) if !r.is_empty() => {
             let handoff = r.contains("[HANDOFF]");
             (r.replace("[HANDOFF]", "").trim().to_string(), handoff)
@@ -686,7 +713,7 @@ fn followup_message(site: &str, exam: &str, name: Option<&str>, step: i64) -> Op
             "असली परीक्षा जैसा अनुभव चाहिए? हमारे मॉक टेस्ट में टाइमर, सेक्शन और OMR अभ्यास है। सैंपल देखें: {free}"
         )),
         3 => Some(format!(
-            "पिछले वर्षों के प्रश्नपत्रों के विश्लेषण से बना Most-probable सेट ₹249 में उपलब्ध है। पूरा पैक और बंडल यहाँ देखें: {price}\nकोई सवाल हो तो जवाब दें।"
+            "पिछले वर्षों के प्रश्नपत्रों के विश्लेषण से बना Most-probable सेट ₹699 में उपलब्ध है। पूरा पैक और बंडल यहाँ देखें: {price}\nकोई सवाल हो तो जवाब दें।"
         )),
         _ => None,
     }
@@ -793,7 +820,7 @@ pub struct ListQuery {
 pub async fn admin_leads(State(state): State<AppState>, headers: HeaderMap, Query(q): Query<ListQuery>) -> ApiResult<Json<Value>> {
     require_admin(&state, &headers).await?;
     let limit = q.limit.unwrap_or(100).clamp(1, 500);
-    type LeadRow = (i64, String, Option<String>, String, Option<i64>, Option<i64>, String, bool, i64, i64);
+    type LeadRow = (i64, String, Option<String>, String, Option<f64>, Option<f64>, String, bool, i64, i64);
     let found: Vec<LeadRow> = sqlx::query_as(
         "SELECT id, phone, name, exam, score, total, source, opted_out, followup_step, created_at FROM leads
          WHERE ($1::text IS NULL OR exam = $1) ORDER BY id DESC LIMIT $2",
@@ -869,7 +896,7 @@ pub async fn admin_update_question(
 pub async fn admin_attempts(State(state): State<AppState>, headers: HeaderMap, Query(q): Query<ListQuery>) -> ApiResult<Json<Value>> {
     require_admin(&state, &headers).await?;
     let limit = q.limit.unwrap_or(100).clamp(1, 500);
-    let found: Vec<(i64, String, String, f64, i64, i64, Option<String>)> = sqlx::query_as(
+    let found: Vec<(i64, String, String, f64, f64, i64, Option<String>)> = sqlx::query_as(
         "SELECT a.id, a.exam, a.paper, a.score, a.total, a.created_at, u.name FROM attempts a
          LEFT JOIN users u ON u.id = a.user_id ORDER BY a.id DESC LIMIT $1",
     )
@@ -892,59 +919,6 @@ pub async fn admin_reload(State(state): State<AppState>, headers: HeaderMap) -> 
     require_admin(&state, &headers).await?;
     let n = content::import_bank(&state).await.map_err(ApiError::internal)?;
     Ok(Json(json!({ "ok": true, "questions": n })))
-}
-
-// ------------------------------------------------------------------ payments
-
-/// Razorpay webhook. Expects payment notes { phone, exam, tier } set on the
-/// payment link. Inactive until RAZORPAY_WEBHOOK_SECRET is configured.
-pub async fn razorpay_webhook(State(state): State<AppState>, headers: HeaderMap, body: Bytes) -> ApiResult<Json<Value>> {
-    if state.cfg.razorpay_secret.is_empty() {
-        return Err(ApiError(StatusCode::SERVICE_UNAVAILABLE, "payments not configured yet".into()));
-    }
-    let sig = headers.get("x-razorpay-signature").and_then(|v| v.to_str().ok()).unwrap_or("");
-    let mut mac = Hmac::<Sha256>::new_from_slice(state.cfg.razorpay_secret.as_bytes()).map_err(ApiError::internal)?;
-    mac.update(&body);
-    let expected = hex::encode(mac.finalize().into_bytes());
-    if sig.is_empty() || !constant_time_eq(expected.as_bytes(), sig.as_bytes()) {
-        return Err(ApiError::forbidden("bad signature"));
-    }
-    let v: Value = serde_json::from_slice(&body).map_err(|_| ApiError::bad("bad JSON"))?;
-    if v["event"] != "payment.captured" {
-        return Ok(Json(json!({ "ok": true, "ignored": true })));
-    }
-    let entity = &v["payload"]["payment"]["entity"];
-    let notes = &entity["notes"];
-    let phone = notes["phone"].as_str().and_then(auth::normalize_phone).ok_or_else(|| ApiError::bad("missing phone note"))?;
-    let tier = notes["tier"].as_str().unwrap_or("pass").to_string();
-    let exams: Vec<String> = notes["exam"]
-        .as_str()
-        .unwrap_or("")
-        .split(['+', ','])
-        .map(|s| s.trim().to_string())
-        .filter(|e| content::valid_exam(e))
-        .collect();
-    if exams.is_empty() {
-        return Err(ApiError::bad("missing exam note"));
-    }
-    let payment_id = entity["id"].as_str().unwrap_or("").to_string();
-    let t = now();
-    for (i, exam) in exams.iter().enumerate() {
-        sqlx::query(
-            "INSERT INTO passes (phone, exam, tier, payment_id, created_at, expires_at) VALUES ($1, $2, $3, $4, $5, $6)
-             ON CONFLICT (payment_id) DO NOTHING",
-        )
-        .bind(&phone)
-        .bind(exam)
-        .bind(&tier)
-        .bind(format!("{payment_id}:{i}"))
-        .bind(t)
-        .bind(t + state.cfg.pass_days * 86400)
-        .execute(db(&state))
-        .await
-        .map_err(ApiError::internal)?;
-    }
-    Ok(Json(json!({ "ok": true })))
 }
 
 fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {

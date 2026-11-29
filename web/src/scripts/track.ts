@@ -6,7 +6,7 @@ declare global {
   }
 }
 
-export function track(event: 'ViewContent' | 'Lead' | 'InitiateCheckout', params: Record<string, unknown> = {}) {
+export function track(event: 'ViewContent' | 'Lead' | 'AddToCart' | 'InitiateCheckout' | 'Purchase', params: Record<string, unknown> = {}) {
   try {
     window.fbq?.('track', event, params);
   } catch {
@@ -14,12 +14,12 @@ export function track(event: 'ViewContent' | 'Lead' | 'InitiateCheckout', params
   }
 }
 
-/** Every element with data-buy fires InitiateCheckout when clicked. */
+/** Every element with data-buy fires AddToCart when clicked; the checkout page fires InitiateCheckout on Pay. */
 export function wireBuyButtons(root: ParentNode = document) {
   for (const el of root.querySelectorAll<HTMLElement>('[data-buy]:not([data-buy-wired])')) {
     el.dataset.buyWired = '1';
     el.addEventListener('click', () => {
-      track('InitiateCheckout', {
+      track('AddToCart', {
         content_name: el.dataset.buy,
         content_category: el.dataset.exam,
         value: Number(el.dataset.price) || undefined,

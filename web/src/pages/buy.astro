@@ -1,63 +1,183 @@
 ---
-// Where buy buttons go while no checkout link is configured.
+// Checkout. Buy buttons come here; scripts/checkout.ts sends signed-out
+// visitors to the sign-in page first and opens Razorpay on Pay.
 import Base from '../layouts/Base.astro';
 import L from '../components/L.astro';
-import { whatsappUrl } from '../config.ts';
-import { href } from '../lib/url.ts';
-const wa = whatsappUrl('Hi, I want to buy a Prashnottar pack. Please tell me when payments open.');
+import { EXAMS, EXAM_INFO } from '../lib/exams.ts';
+import { BUNDLE_SAVING, PROBABLE_BASIS, TIER_INFO, rupees } from '../lib/pricing.ts';
+import { href, pricingUrl } from '../lib/url.ts';
 ---
-<Base title="Payments opening soon" noindex>
-  <section class="container narrow page-pad">
-    <div class="panel">
-      <p class="eyebrow" data-plan-exam></p>
-      <h1 class="h-md"><span data-plan-name><L en="Your pack" hi="आपका पैक" /></span> <span class="price" data-plan-price></span></h1>
-      <p><L en="Online payments are opening soon. Leave your WhatsApp number and we will message you as soon as you can buy, with no obligation." hi="ऑनलाइन भुगतान जल्द शुरू होगा। अपना व्हाट्सऐप नंबर दें, खरीद शुरू होते ही हम आपको संदेश भेजेंगे। कोई बाध्यता नहीं।" /></p>
-      <div data-notify>
-        <form class="form" data-lead novalidate>
-          <label class="field"><span><L en="WhatsApp number" hi="व्हाट्सऐप नंबर" /></span>
-            <span class="phone-in"><span class="cc" aria-hidden="true">+91</span><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="14" required placeholder="98765 43210" /></span>
-          </label>
-          <label class="field"><span><L en="Name (optional)" hi="नाम (वैकल्पिक)" /></span><input name="name" type="text" autocomplete="name" maxlength="60" /></label>
-          <label class="check"><input type="checkbox" name="consent" required /> <span><L en="I agree to receive messages from Prashnottar on WhatsApp about my exam. I can opt out any time." hi="मैं अपनी परीक्षा के बारे में प्रश्नोत्तर से व्हाट्सऐप पर संदेश पाने के लिए सहमत हूं। मैं कभी भी बंद कर सकता/सकती हूं।" /></span></label>
-          <p class="form-err" role="alert" hidden></p>
-          <button class="btn btn-primary btn-block" type="submit"><L en="Tell me when it opens" hi="शुरू होने पर बताएं" /></button>
-        </form>
-        <div class="lead-done" data-lead-done hidden role="status"><p><strong><L en="Thanks. We will message you on WhatsApp." hi="धन्यवाद। हम आपको व्हाट्सऐप पर संदेश भेजेंगे।" /></strong></p></div>
+<Base title="Checkout" noindex chat={false}>
+  <section class="container page-pad" data-checkout>
+    <p class="muted" data-loading><L en="Loading checkout…" hi="चेकआउट लोड हो रहा है…" /></p>
+
+    <div class="panel" data-offline hidden>
+      <p><L en="Could not reach the server. Check your connection and try again." hi="सर्वर से संपर्क नहीं हो सका। इंटरनेट जांचकर फिर कोशिश करें।" /></p>
+      <button class="btn btn-primary" type="button" onclick="location.reload()"><L en="Try again" hi="फिर कोशिश करें" /></button>
+    </div>
+
+    <div class="checkout" data-form hidden>
+      <div class="panel what">
+        <h1 class="h-md"><L en="Checkout" hi="चेकआउट" /></h1>
+        <div class="pack-head">
+          <h2 class="h-sm" data-name></h2>
+          <span class="price" data-price></span>
+        </div>
+        <ul class="list-check" data-includes></ul>
+        <p class="muted small" data-basis><L t={PROBABLE_BASIS} /></p>
+        <label class="field" data-exam-field><span><L en="Exam" hi="परीक्षा" /></span>
+          <select data-exam-pick>
+            {EXAMS.map((e) => <option value={e}>{EXAM_INFO[e].short.en} · {EXAM_INFO[e].short.hi}</option>)}
+          </select>
+        </label>
+        <label class="upsell" data-upsell-box>
+          <input type="checkbox" data-upsell />
+          <span>
+            <strong><L en="Make it the Complete bundle" hi="इसे कम्प्लीट बंडल बनाएं" /></strong> <span class="price" data-upsell-diff></span>
+            <span class="muted small block-line"><L en={`All mocks, sample papers, topic practice, study plan and the most-probable set for ${rupees(TIER_INFO.complete.price)}. ${rupees(BUNDLE_SAVING)} less than the 3-month fast-track and the set bought separately.`} hi={`सभी मॉक, सैंपल पेपर, विषयवार अभ्यास, अध्ययन योजना और संभावित प्रश्न सेट, ${rupees(TIER_INFO.complete.price)} में। 3 महीने का फ़ास्ट-ट्रैक और सेट अलग-अलग लेने से ${rupees(BUNDLE_SAVING)} कम।`} /></span>
+          </span>
+        </label>
       </div>
-      <div class="row-actions">
-        {wa && <a class="btn" href={wa} target="_blank" rel="noopener"><L en="Talk to us on WhatsApp" hi="व्हाट्सऐप पर बात करें" /></a>}
-        <a class="btn btn-quiet" href={href('/')}><L en="Back to free questions" hi="मुफ़्त प्रश्नों पर लौटें" /></a>
+
+      <div class="panel pay">
+        <div class="total"><span><L en="Total" hi="कुल" /></span><span class="price" data-total></span></div>
+        <p class="note" data-owned hidden><L en="You already have this pack for this exam." hi="इस परीक्षा का यह पैक आपके पास पहले से है।" /> <a href={href('/account/')}><L en="Open it" hi="खोलें" /></a></p>
+        <div class="pay-bar">
+          <p class="form-err" role="alert" data-err hidden></p>
+          <button class="btn btn-primary btn-block pay-btn" type="button" data-pay></button>
+        </div>
+        <ul class="assure small">
+          <li><L en="UPI, cards and netbanking through Razorpay" hi="रेज़रपे से यूपीआई, कार्ड और नेट बैंकिंग" /></li>
+          <li><L en="One-time payment, no subscription" hi="एक बार भुगतान, कोई सब्सक्रिप्शन नहीं" /></li>
+          <li><L en="Opens as soon as the payment is confirmed" hi="भुगतान की पुष्टि होते ही खुलता है" /></li>
+          <li><a href={href('/refund/')}><L en="7-day refund policy" hi="7 दिन की रिफ़ंड नीति" /></a></li>
+        </ul>
+        <p class="muted small"><L en="Pack goes to" hi="पैक इस नंबर पर मिलेगा:" /> <strong data-phone></strong>. <a href={pricingUrl()}><L en="Change pack" hi="पैक बदलें" /></a></p>
       </div>
+    </div>
+
+    <div class="panel result" data-success hidden>
+      <h1 class="h-md" tabindex="-1"><L en="Payment received. Your pack is open." hi="भुगतान मिल गया। आपका पैक खुल गया है।" /></h1>
+      <a class="btn btn-primary btn-lg" data-go href={href('/account/')}><L en="Start now" hi="अभी शुरू करें" /></a>
+    </div>
+    <div class="panel result" data-pending hidden>
+      <h1 class="h-md" tabindex="-1"><L en="We are confirming your payment" hi="हम आपके भुगतान की पुष्टि कर रहे हैं" /></h1>
+      <p><L en="This can take a few minutes. Please don't pay again. Your pack will appear on your account page as soon as the bank confirms it." hi="इसमें कुछ मिनट लग सकते हैं। कृपया दोबारा भुगतान न करें। बैंक की पुष्टि होते ही पैक आपके खाते में दिखेगा।" /></p>
+      <a class="btn btn-primary" href={href('/account/')}><L en="Go to my account" hi="मेरे खाते पर जाएं" /></a>
     </div>
   </section>
 </Base>
 
 <script>
-  import { config } from '../scripts/config.ts';
-  import { wireLead } from '../scripts/lead.ts';
-
-  const qs = new URLSearchParams(location.search);
-  const c = config();
-  const NAMES: Record<string, [string, string]> = {
-    probable: ['Most-probable set', 'संभावित प्रश्न सेट'],
-    fast2: ['2-month fast-track', '2 महीने का फ़ास्ट-ट्रैक'],
-    pass: ['3-month fast-track (full Pass)', '3 महीने का फ़ास्ट-ट्रैक (पूरा पास)'],
-    'bundle:tre-ctet': ['TRE + CTET bundle', 'टीआरई + सीटीईटी बंडल'],
-    'bundle:tre-stet': ['TRE + STET bundle', 'टीआरई + एसटीईटी बंडल'],
-  };
-  const bundle = qs.get('bundle');
-  const tier = qs.get('tier') ?? '';
-  const exam = qs.get('exam') ?? '';
-  const key = bundle ? `bundle:${bundle}` : tier;
-  const name = NAMES[key];
-  const bi = (en: string, hi: string) => `<span class="l-en" lang="en">${en}</span><span class="l-hi" lang="hi">${hi}</span>`;
-  if (name) {
-    document.querySelector('[data-plan-name]')!.innerHTML = bi(name[0], name[1]);
-    const price = c.prices[key];
-    if (price) document.querySelector('[data-plan-price]')!.textContent = `₹${price}`;
-  }
-  const ex = c.exams[exam];
-  if (ex) document.querySelector('[data-plan-exam]')!.innerHTML = bi(ex.en, ex.hi);
-  const leadExam = ex ? exam : bundle ? 'bpsc-tre' : 'bpsc-tre';
-  wireLead(document.querySelector<HTMLElement>('[data-notify]')!, { exam: leadExam });
+  import { initCheckout } from '../scripts/checkout.ts';
+  void initCheckout();
 </script>
+
+<style>
+  .checkout {
+    display: grid;
+    gap: 1rem;
+    max-width: 920px;
+    margin-inline: auto;
+  }
+  .checkout .panel + .panel {
+    margin-top: 0;
+  }
+  @media (min-width: 820px) {
+    .checkout {
+      grid-template-columns: 1.35fr 1fr;
+      align-items: start;
+    }
+    .pay {
+      position: sticky;
+      top: 1rem;
+    }
+  }
+  .pack-head,
+  .total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+  }
+  .pack-head h2 {
+    margin: 0;
+  }
+  .pack-head .price {
+    font-size: 1.3rem;
+  }
+  .total {
+    font-weight: 600;
+    margin-bottom: 0.8rem;
+  }
+  .total .price {
+    font-size: 2rem;
+    line-height: 1.1;
+  }
+  .upsell {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    padding: 0.9rem;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-sm);
+    background: var(--accent-soft);
+    cursor: pointer;
+  }
+  .checkout[hidden],
+  [data-exam-field][hidden],
+  .upsell[hidden] {
+    display: none;
+  }
+  .upsell input {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    margin: 0.1rem 0 0;
+    accent-color: var(--accent);
+  }
+  .upsell .price {
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .block-line {
+    display: block;
+  }
+  .pay-btn {
+    min-height: 58px;
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+  .assure {
+    list-style: none;
+    padding: 0;
+    margin: 0.9rem 0;
+    display: grid;
+    gap: 0.25rem;
+  }
+  .result {
+    max-width: 560px;
+    margin-inline: auto;
+  }
+  .result h1:focus {
+    outline: none;
+  }
+  @media (max-width: 819px) {
+    .pay-bar {
+      position: fixed;
+      inset: auto 0 0;
+      z-index: 20;
+      padding: 0.7rem 16px calc(0.7rem + env(safe-area-inset-bottom));
+      background: var(--panel-solid);
+      border-top: 1px solid var(--line-strong);
+    }
+    .pay-bar .form-err {
+      margin: 0 0 0.5rem;
+    }
+    .pay {
+      margin-bottom: 84px;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none; /* a filter here would pin the fixed bar to this panel */
+    }
+  }
+</style>

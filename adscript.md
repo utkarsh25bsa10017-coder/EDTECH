@@ -2,6 +2,8 @@
 
 Last updated: 27 November 2026. Owner of this file: whoever runs Meta ads. Product, exams and funnel come from [`plan.md`](plan.md) and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md); prices and exam dates below supersede the older ₹1,000 figures in `plan.md` and on the current pricing page.
 
+> **Updated 29 Nov 2026.** Dates: RAS Prelims 6 Dec 2026 and CTET 12-13 Dec 2026 (official notices); BPSC 72nd CCE Prelims 17 Jan 2027 and MPPSC 24 Jan 2027 (tentative); TRE 4.0 and the next STET not announced. Every exam has 5 full mocks and 10 sample papers. The most-probable set is not sold for CTET and Bihar STET: never mention it in their ads. Stop the RAS and CTET "before the exam" ads on the exam day.
+
 **How to use this file:** read the compliance checklist, then the guide (hooks, naming, test plan). Each exam section has a reference table (dates, price, WhatsApp keyword, disclaimers) followed by the ads. Every ad ships in two copies, one per destination (`_lp` and `_wa`). Anything in `[square brackets]` is a placeholder: fill it with real data or don't run the ad.
 
 ---
@@ -16,7 +18,7 @@ Sources: CCPA *Guidelines for Prevention of Misleading Advertisement in Coaching
 | 2 | **No false urgency or fake scarcity.** Only real exam-date countdowns and real offer end dates. Tentative dates are labelled "संभावित" and never counted down in days. | "सिर्फ़ आज", "आख़िरी 10 सीटें", "ऑफ़र ख़त्म होने वाला है" (with no real end date), fake timers | "परीक्षा: 24 जनवरी 2027 (संभावित)", "ऑफ़र [real end date] तक" |
 | 3 | **No official look.** No commission logos, seals, colours that copy official notices, "official", "सरकारी", or wording that implies we are BPSC / MPPSC / RPSC / BSEB / CBSE / CG Vyapam. Exam names are fine as plain text. | Logos, "BPSC द्वारा मान्य", "ऑफ़िशियल मॉक" | Every primary text ends with the exam's non-affiliation line `{D-AFF}` |
 | 4 | **Nothing that sounds leaked.** | "इस बार यही आएगा", "पेपर आउट", "लीक", "exact सवाल", "पेपर से पहले पेपर" | "पिछले पेपरों के विश्लेषण पर आधारित", "संभावित टॉपिक" |
-| 5 | **"Most probable" always carries its basis.** Any mention of the ₹249 most-probable set shows `{D-PROB}` on screen (≥3 seconds, readable size, same language as the claim) and in the primary text. | "most probable" with no basis | `{D-PROB}`: "पिछले वर्षों के प्रश्नपत्रों के विश्लेषण पर आधारित। असली पेपर के सवाल अलग हो सकते हैं।" |
+| 5 | **"Most probable" always carries its basis.** Any mention of the ₹699 most-probable set shows `{D-PROB}` on screen (≥3 seconds, readable size, same language as the claim) and in the primary text. | "most probable" with no basis | `{D-PROB}`: "पिछले वर्षों के प्रश्नपत्रों के विश्लेषण पर आधारित। असली पेपर के सवाल अलग हो सकते हैं।" |
 | 6 | **Coverage and frequency numbers stay `[X]`** until the past-paper analysis exists and is saved with the ad. No invented percentages. | "90% सवाल हमारे सेट से" | "यह टॉपिक पिछले [N] पेपरों में [X] बार पूछा गया" (filled from the analysis sheet) |
 | 7 | **Not a job ad.** Meta puts vacancy-style ads in the Employment category (no age targeting). Talk about the exam and practice, never posts, seats or salary. | "भर्ती", "वैकेंसी", "[N] पद", "सरकारी नौकरी पाएं", "सैलरी", "apply now" | "BPSC TRE 4.0 परीक्षा की तैयारी", "मॉक टेस्ट" |
 | 8 | **No fake testimonials.** Testimonial and buyer-story formats are marked *use only with real, consented buyers*: real name, real score, written consent saved, no paid actors, no AI faces. CCPA also bars using a successful candidate's name or photo without written consent given after the result. | AI-generated "students", stock photos captioned as toppers | Product screens, text graphics, the real buyer on camera with consent on file |
@@ -24,7 +26,7 @@ Sources: CCPA *Guidelines for Prevention of Misleading Advertisement in Coaching
 | 10 | **Post-exam proof only after a real exam, with real numbers**, and a public page showing the comparison. These ads are marked *only after a real exam, with real numbers*. | Proof ads before the exam, rounded-up numbers | "[exam] [date] के पेपर में [X] सवाल हमारे प्रैक्टिस सेट के टॉपिक से मिले: पूरी लिस्ट [link] पर" |
 | 11 | **Free means free.** The free test needs no payment. If a phone number is asked, say so. | "फ्री" when a payment step is required | "फ्री टेस्ट, स्कोर तुरंत" |
 | 12 | **Show only what exists.** Every screen in an ad is the real product. If a feature (OMR sheet, Hindi/English switch, weak-topic report) isn't live yet, the ad that shows it waits. | Mock-ups of unbuilt screens | Screen recordings of the live app |
-| 13 | **Price claims are exact.** ₹249 / ₹499 / ₹799 / ₹999 as listed; a comparison price (coaching) needs a real, publicly listed source saved with the ad; no "₹X की बचत" unless the saving is real. | "कोचिंग ₹20,000 की" with no source | "कोचिंग टेस्ट-सीरीज़ ₹[Y]*" with the footnote and source kept on file |
+| 13 | **Price claims are exact.** ₹499 / ₹999 / ₹699 / ₹1,499 / ₹799 as listed; a comparison price (coaching) needs a real, publicly listed source saved with the ad; no "₹X की बचत" unless the saving is real. | "कोचिंग ₹20,000 की" with no source | "कोचिंग टेस्ट-सीरीज़ ₹[Y]*" with the footnote and source kept on file |
 | 14 | **Questions in ads are reviewed.** A question shown in an ad comes from a free set with `status: "reviewed"` and its answer double-checked. (The TRE and CCE questions below are from the current free sets, still `draft`: get them reviewed first.) | Unreviewed questions | Reviewed free-set questions |
 | 15 | **AI disclosure.** AI-generated B-roll is fine; turn on Meta's AI label where Meta asks for it, and never present an AI person as a real student. | AI "student" saying "मेरा सिलेक्शन हुआ" | AI B-roll of a desk, clock, empty corridor |
 
@@ -48,9 +50,9 @@ Sources: CCPA *Guidelines for Prevention of Misleading Advertisement in Coaching
 ### 1.1 Funnel and the two CTAs
 
 ```
-Meta ad ──► Landing page (main)  ──► free questions in one tap ──► score ──► ₹249 most-probable set (UPI)
+Meta ad ──► Landing page (main)  ──► free questions in one tap ──► score ──► ₹699 most-probable set (UPI)
         │                                         └── leaves number ──► WhatsApp follow-up (72 h)
-        └─► Click-to-WhatsApp (challenger) ──► bot sends free set link ──► same landing/test ──► ₹249
+        └─► Click-to-WhatsApp (challenger) ──► bot sends free set link ──► same landing/test ──► ₹699
 ```
 
 No Instant Forms. Every ad has two CTA variants; the creative is the same, only the end card, the last voiceover line and the button change.
@@ -75,7 +77,7 @@ Hindi-belt aspirants, 21–35, on phones, scrolling Reels and Facebook between s
 5. **Show the real mock-test screen.** Timer running, question palette, the score report, the explanation after an answer. This is the proof that the product exists and the best visual we have.
 6. **One ad, one message, one CTA.** One question, or one number, or one problem. One button.
 7. **Talk like them.** "PYQ", "mock", "score", "topic", "revision", "negative marking" are normal words for this audience; use them in Devanagari or Roman as people actually type them. Bihar ads can lean on Bihar references (Patna, Champaran, Vikramshila), MP ads on MP, Rajasthan ads on Rajasthan.
-8. **Numbers in the voiceover are written as words** so the voice reads them right: ₹249 = "दो सौ उनचास रुपये", ₹499 = "चार सौ निन्यानवे", ₹799 = "सात सौ निन्यानवे", ₹999 = "नौ सौ निन्यानवे".
+8. **Numbers in the voiceover are written as words** so the voice reads them right: ₹499 = "चार सौ निन्यानवे", ₹699 = "छह सौ निन्यानवे रुपये", ₹799 = "सात सौ निन्यानवे", ₹999 = "नौ सौ निन्यानवे", ₹1,499 = "चौदह सौ निन्यानवे".
 9. **Respectful, never shaming.** Talk about the problem, not the person (checklist rule 9).
 
 ### 1.3 Angles and formats
@@ -87,7 +89,7 @@ Hindi-belt aspirants, 21–35, on phones, scrolling Reels and Facebook between s
 | `count` | Real countdown / fast-track | Real exam date; days counted only once the date is officially notified. Sells ₹499 (2-month) or ₹999 (3-month) fast-track. |
 | `pain` | Pain → solution | "Knows the material, runs out of time"; "studies all day, has no idea where they stand". Fix: timed mock + score + weak topics. |
 | `skip` | Skip-list: "इन टॉपिक पर कम समय दें" | Topics rarely asked in past papers, from our analysis. Says "less time", never "skip entirely". |
-| `price` | Price contrast vs coaching | ₹249 vs a sourced coaching price, or vs everyday spending. No brand names. |
+| `price` | Price contrast vs coaching | ₹699 vs a sourced coaching price, or vs everyday spending. No brand names. |
 | `omr` | OMR / time-pressure practice | Full-length timed paper, the exam-hall clock, bubble-filling time. |
 | `bi` | Bilingual reach | Questions in Hindi and English, one tap to switch. For Hindi-medium and English-medium aspirants alike. |
 | `proof` | Post-exam proof | *Only after a real exam, with real numbers.* |
@@ -115,7 +117,7 @@ Example: `tre_quiz_r15_hook01_lp` and `tre_quiz_r15_hook01_wa` are the same crea
 
 ### 1.5 Test plan
 
-All decisions use **cost per ₹249 sale**, counting sales within 7 days of the click on either path (landing purchase via Pixel + Conversions API; WhatsApp-assisted purchase via the lead's `source` field and the payment record). Cost per lead and click-through rate are early warnings, not the verdict.
+All decisions use **cost per ₹699 sale**, counting sales within 7 days of the click on either path (landing purchase via Pixel + Conversions API; WhatsApp-assisted purchase via the lead's `source` field and the payment record). Cost per lead and click-through rate are early warnings, not the verdict.
 
 **Step 1: destination test.** `plan.md` and earlier notes call this the 3-destination test. With Instant Forms ruled out it runs with two live arms; if the owner wants a third, the candidate is "landing page optimised for Lead (number left) instead of Purchase", same 5 ads, same budget. *(Owner to confirm.)*
 
@@ -131,11 +133,11 @@ All decisions use **cost per ₹249 sale**, counting sales within 7 days of the 
 
 **Step 2: angle tests on the winning destination.** One ad set per angle (equal budgets, so Meta can't starve an angle in week one), 3 ads per angle, in this order: `quiz` vs `pain` vs `repeat`; then `count` vs `price` vs `skip`; then `omr` vs `bi`. The winning angle gets new hooks (new `hookNN`), not a new angle. `proof` joins only after the exam.
 
-**Kill and scale rules.** From plan.md: check cost per lead, click-through rate and cost per sale daily; pause losers, move budget to winners, launch new versions of what works; grow budgets slowly on a new ad account; any budget increase needs the owner's yes; the Meta account spending limit is the hard cap; log every change with its reason. plan.md's go/no-go (cost per lead under ₹25 and lead → sale above 2%) was set for a ₹1,000 product; for the ₹249 entry product it is translated to cost per sale:
+**Kill and scale rules.** From plan.md: check cost per lead, click-through rate and cost per sale daily; pause losers, move budget to winners, launch new versions of what works; grow budgets slowly on a new ad account; any budget increase needs the owner's yes; the Meta account spending limit is the hard cap; log every change with its reason. plan.md's go/no-go (cost per lead under ₹25 and lead → sale above 2%) was set for a ₹1,000 product; for the ₹699 entry product it is translated to cost per sale:
 
 | Rule | Threshold (starting values, owner to confirm) |
 |---|---|
-| Break-even cost per sale, front end | ≈ ₹205 (₹249 less 18% GST if the price includes it, less ~2% gateway). Raise the target once the ₹249 → ₹999 upsell rate is measured: allowable cost = ₹205 + (upsell rate × net upsell revenue). |
+| Break-even cost per sale, front end | ≈ ₹578 (₹699 less 18% GST if the price includes it, less ~2% gateway). Raise the target once the ₹699 → ₹1,499 upsell rate is measured: allowable cost = ₹578 + (upsell rate × net upsell revenue). |
 | Early warning (per ad, after ~₹500 spend) | Link click-through under 0.8% or 3-second hook rate under 25% → replace the hook, keep the body |
 | Kill an ad | Spent 2× target cost per sale with no sale, or cost per sale above 1.5× target after 3 days |
 | Kill a destination | Loses step 1 by more than 15% on cost per sale |
@@ -165,10 +167,10 @@ Questions shown in TRE and CCE ads come from the current free sets (`web/src/dat
 
 | Item | Value |
 |---|---|
-| Exam date | About July 2027 (tentative) → always "संभावित जुलाई 2027" + `{D-DATE}`; day countdown only after the official notice |
+| Exam date | Not announced (BPSC calendar of 20 Nov 2026 leaves it blank) → always "तारीख़ अभी घोषित नहीं"; day countdown only after the official notice |
 | Landing slug | `/bpsc-tre` |
 | WhatsApp keyword | `TRE` |
-| Offers | Free test → ₹249 most-probable set → ₹499 2-month / ₹999 3-month fast-track or full Pass. Bundles with CTET / STET at ₹799 (section 3) |
+| Offers | Free test → ₹699 most-probable set → ₹499 2-month / ₹999 3-month fast-track → ₹1,499 Complete bundle. Bundles with CTET / STET at ₹799 (section 3) |
 | `{D-AFF}` | Prashnottar एक स्वतंत्र प्रैक्टिस प्लेटफ़ॉर्म है, BPSC से इसका कोई संबंध नहीं। |
 | Say / don't say | Say "BPSC TRE 4.0 परीक्षा", "शिक्षक परीक्षा की तैयारी". Don't say "शिक्षक भर्ती", "वैकेंसी", "पद" (checklist rule 7) |
 
@@ -217,10 +219,10 @@ Questions shown in TRE and CCE ads come from the current free sets (`web/src/dat
 | Field | Copy |
 |---|---|
 | Hook | **"TRE के पिछले पेपर छाँटे: ये टॉपिक [X] बार पूछा गया"**<br>*We sorted past TRE papers: this topic was asked [X] times* |
-| On-screen text | "TRE 1.0 · 2.0 · 3.0: हर सवाल टॉपिक-वाइज़" · "[टॉपिक]: [X] सवाल" · bar chart by paper · "इसी विश्लेषण पर बना: most-probable सेट ₹249" · `{D-PROB}` (≥3 s) |
-| Voiceover | **0–3 s** "TRE के पिछले पेपर, एक-एक सवाल करके छाँटे।"<br>**3–10 s** "एक टॉपिक बार-बार लौटता है: [टॉपिक]। पिछले पेपरों में [X] सवाल।"<br>**10–18 s** "ऐसे ही हर विषय का हिसाब: कौन-सा टॉपिक कितनी बार आया, कितना कठिन था।"<br>**18–25 s** "इसी विश्लेषण से बना है हमारा most-probable सेट, दो सौ उनचास रुपये में। पर पहले फ्री टेस्ट देकर देखो।"<br>**25–30 s** "अभी फ्री टेस्ट दें।" |
+| On-screen text | "TRE 1.0 · 2.0 · 3.0: हर सवाल टॉपिक-वाइज़" · "[टॉपिक]: [X] सवाल" · bar chart by paper · "इसी विश्लेषण पर बना: most-probable सेट ₹699" · `{D-PROB}` (≥3 s) |
+| Voiceover | **0–3 s** "TRE के पिछले पेपर, एक-एक सवाल करके छाँटे।"<br>**3–10 s** "एक टॉपिक बार-बार लौटता है: [टॉपिक]। पिछले पेपरों में [X] सवाल।"<br>**10–18 s** "ऐसे ही हर विषय का हिसाब: कौन-सा टॉपिक कितनी बार आया, कितना कठिन था।"<br>**18–25 s** "इसी विश्लेषण से बना है हमारा most-probable सेट, छह सौ निन्यानवे रुपये में। पर पहले फ्री टेस्ट देकर देखो।"<br>**25–30 s** "अभी फ्री टेस्ट दें।" |
 | Visual | Browser-rendered bar chart of topic counts (real numbers only), animated one bar at a time; cut to screen recording of a question from that topic in the app; end on the test start screen. `{D-PROB}` as a readable strip for the last 7 s. |
-| Primary text | अंदाज़े से नहीं, पिछले पेपरों से। TRE के हर सवाल को टॉपिक-वाइज़ गिना, [टॉपिक] [X] बार आया। पहले फ्री टेस्ट, फिर चाहो तो ₹249 का most-probable सेट। {D-PROB} {D-AFF} |
+| Primary text | अंदाज़े से नहीं, पिछले पेपरों से। TRE के हर सवाल को टॉपिक-वाइज़ गिना, [टॉपिक] [X] बार आया। पहले फ्री टेस्ट, फिर चाहो तो ₹699 का most-probable सेट। {D-PROB} {D-AFF} |
 | Headline | [टॉपिक]: [X] बार पूछा गया |
 | CTA | LP: "अभी फ्री टेस्ट दें" · WA: "WhatsApp पर 'TRE' लिखें" |
 
@@ -242,9 +244,9 @@ Questions shown in TRE and CCE ads come from the current free sets (`web/src/dat
 
 | Field | Copy |
 |---|---|
-| Hook | **"TRE 4.0 जुलाई 2027 में संभावित है। प्लान कब बनाओगे?"**<br>*TRE 4.0 is expected in July 2027. When will you make your plan?* |
-| On-screen text | "TRE 4.0: संभावित जुलाई 2027" · `{D-DATE}` · "स्टेप 1: आज पता करो आप कहाँ खड़े हो" · "फ्री टेस्ट: स्कोर + कमज़ोर टॉपिक" |
-| Voiceover | **0–2 s** "TRE 4.0, संभावित जुलाई 2027।"<br>**2–8 s** "पहला कदम: आज पता करो कि आप कहाँ खड़े हो। फ्री टेस्ट दो, स्कोर और कमज़ोर टॉपिक तुरंत।"<br>**8–12 s** "फिर उन्हीं टॉपिक पर काम, महीने-दर-महीने।"<br>**12–15 s** "अभी फ्री टेस्ट दें।" |
+| Hook | **"TRE 4.0 की तारीख़ कभी भी आ सकती है। प्लान तैयार है?"**<br>*The TRE 4.0 date is not announced yet. Is your plan ready?* |
+| On-screen text | "TRE 4.0: तारीख़ अभी घोषित नहीं" · `{D-DATE}` · "स्टेप 1: आज पता करो आप कहाँ खड़े हो" · "फ्री टेस्ट: स्कोर + कमज़ोर टॉपिक" |
+| Voiceover | **0–2 s** "TRE 4.0 की तारीख़ अभी घोषित नहीं।"<br>**2–8 s** "पहला कदम: आज पता करो कि आप कहाँ खड़े हो। फ्री टेस्ट दो, स्कोर और कमज़ोर टॉपिक तुरंत।"<br>**8–12 s** "फिर उन्हीं टॉपिक पर काम, महीने-दर-महीने।"<br>**12–15 s** "अभी फ्री टेस्ट दें।" |
 | Visual | Calendar graphic Dec 2026 → Jul 2027 (browser-rendered), month boxes, July marked "संभावित". Cut to the real score report with the weak-topic list. No ticking timer (date is tentative). |
 | Primary text | परीक्षा की तारीख़ अभी संभावित है, पर तैयारी का पहला कदम आज लिया जा सकता है: एक फ्री टेस्ट, ताकि पता चले कहाँ मेहनत चाहिए। {D-DATE} {D-AFF} |
 | Headline | पहले स्कोर, फिर प्लान |
@@ -309,12 +311,12 @@ Questions shown in TRE and CCE ads come from the current free sets (`web/src/dat
 
 | Field | Copy |
 |---|---|
-| Hook | **"कोचिंग टेस्ट-सीरीज़ ₹[Y]*। यहाँ पहला टेस्ट फ्री, most-probable सेट ₹249।"**<br>*Coaching test series ₹[Y]*. Here the first test is free, the most-probable set ₹249.* |
-| On-screen text | Two columns: "कोचिंग टेस्ट-सीरीज़: ₹[Y]*" vs "Prashnottar: फ्री टेस्ट → ₹249" · bottom: `{D-PROB}` · "*[source: publicly listed price, date]" |
+| Hook | **"कोचिंग टेस्ट-सीरीज़ ₹[Y]*। यहाँ पहला टेस्ट फ्री, most-probable सेट ₹699।"**<br>*Coaching test series ₹[Y]*. Here the first test is free, the most-probable set ₹699.* |
+| On-screen text | Two columns: "कोचिंग टेस्ट-सीरीज़: ₹[Y]*" vs "Prashnottar: फ्री टेस्ट → ₹699" · bottom: `{D-PROB}` · "*[source: publicly listed price, date]" |
 | Voiceover | — |
-| Visual | Clean split layout, no competitor names or logos; right column shows a phone with the real ₹249 checkout screen (UPI). |
-| Primary text | पहले फ्री टेस्ट दो, स्कोर देखो। सही लगे तो TRE 4.0 का most-probable सेट ₹249 में, UPI से, एक बार। {D-PROB} {D-AFF} |
-| Headline | फ्री टेस्ट, फिर ₹249 |
+| Visual | Clean split layout, no competitor names or logos; right column shows a phone with the real ₹699 checkout screen (UPI). |
+| Primary text | पहले फ्री टेस्ट दो, स्कोर देखो। सही लगे तो TRE 4.0 का most-probable सेट ₹699 में, UPI से, एक बार। {D-PROB} {D-AFF} |
+| Headline | फ्री टेस्ट, फिर ₹699 |
 | CTA | LP: "अभी फ्री टेस्ट दें" · WA: "WhatsApp पर 'TRE' लिखें" |
 
 *`[Y]` must be a real, publicly listed price of a TRE test series, saved with its source and date. If none is on file, use TRE-12 instead.*
@@ -324,12 +326,12 @@ Questions shown in TRE and CCE ads come from the current free sets (`web/src/dat
 
 | Field | Copy |
 |---|---|
-| Hook | **"कोचिंग की फीस हज़ारों में। प्रैक्टिस सेट ₹249 में।"**<br>*Coaching fees run into thousands. A practice set for ₹249.* |
-| On-screen text | "कोचिंग: हज़ारों में + आने-जाने का किराया" · "Prashnottar: फोन पर, घर पर" · "पहला टेस्ट फ्री · most-probable सेट ₹249" · `{D-PROB}` |
-| Voiceover | **0–2 s** "कोचिंग की फीस हज़ारों में।"<br>**2–7 s** "ऊपर से रोज़ आना-जाना। पर टाइमर के साथ प्रैक्टिस तो फोन पर भी हो सकती है।"<br>**7–12 s** "पहला टेस्ट फ्री। फिर चाहो तो most-probable सेट, दो सौ उनचास रुपये में।"<br>**12–15 s** "अभी फ्री टेस्ट दें।" |
-| Visual | 0–2 s: AI B-roll of a busy Patna-style street with coaching banners blurred (no readable brand names); 2 s on: phone screen recording of the test and the ₹249 UPI page. |
-| Primary text | कोचिंग का अपना फ़ायदा है, पर रोज़ की टाइम्ड प्रैक्टिस घर पर भी हो सकती है। TRE 4.0: पहला टेस्ट फ्री, most-probable सेट ₹249। {D-PROB} {D-AFF} |
-| Headline | घर पर प्रैक्टिस, ₹249 |
+| Hook | **"कोचिंग की फीस हज़ारों में। प्रैक्टिस सेट ₹699 में।"**<br>*Coaching fees run into thousands. A practice set for ₹699.* |
+| On-screen text | "कोचिंग: हज़ारों में + आने-जाने का किराया" · "Prashnottar: फोन पर, घर पर" · "पहला टेस्ट फ्री · most-probable सेट ₹699" · `{D-PROB}` |
+| Voiceover | **0–2 s** "कोचिंग की फीस हज़ारों में।"<br>**2–7 s** "ऊपर से रोज़ आना-जाना। पर टाइमर के साथ प्रैक्टिस तो फोन पर भी हो सकती है।"<br>**7–12 s** "पहला टेस्ट फ्री। फिर चाहो तो most-probable सेट, छह सौ निन्यानवे रुपये में।"<br>**12–15 s** "अभी फ्री टेस्ट दें।" |
+| Visual | 0–2 s: AI B-roll of a busy Patna-style street with coaching banners blurred (no readable brand names); 2 s on: phone screen recording of the test and the ₹699 UPI page. |
+| Primary text | कोचिंग का अपना फ़ायदा है, पर रोज़ की टाइम्ड प्रैक्टिस घर पर भी हो सकती है। TRE 4.0: पहला टेस्ट फ्री, most-probable सेट ₹699। {D-PROB} {D-AFF} |
+| Headline | घर पर प्रैक्टिस, ₹699 |
 | CTA | LP: "अभी फ्री टेस्ट दें" · WA: "WhatsApp पर 'TRE' लिखें" |
 
 #### TRE-13 · OMR / time pressure · 30 s reel
@@ -373,16 +375,16 @@ Questions shown in TRE and CCE ads come from the current free sets (`web/src/dat
 | Headline | पेपर से मिलान: [X] सवाल |
 | CTA | LP: "अभी फ्री टेस्ट दें" · WA: "WhatsApp पर 'TRE' लिखें" |
 
-### 2.2 BPSC CCE 73rd Prelims
+### 2.2 BPSC CCE 72nd Prelims
 
 | Item | Value |
 |---|---|
-| Exam date | Late 2027 (tentative) → "संभावित: 2027 के आख़िर में" + `{D-DATE}`; day countdown only after the official notice |
+| Exam date | 17 January 2027 (tentative) → "17 जनवरी 2027 (संभावित)" + `{D-DATE}`; day countdown only after the official notice |
 | Landing slug | `/bpsc-cce` |
 | WhatsApp keyword | `CCE` |
-| Offers | Free test → ₹249 most-probable set → ₹499 / ₹999 fast-track or full Pass |
+| Offers | Free test → ₹699 most-probable set → ₹499 / ₹999 fast-track → ₹1,499 Complete bundle |
 | `{D-AFF}` | Prashnottar एक स्वतंत्र प्रैक्टिस प्लेटफ़ॉर्म है, BPSC से इसका कोई संबंध नहीं। |
-| Pattern facts used in ads | `[confirm from the 73rd notification]`: number of questions, time, negative marking, 5th option. Ads that quote them are marked. |
+| Pattern facts used in ads | `[confirm from the 72nd notification]`: number of questions, time, negative marking, 5th option. Ads that quote them are marked. |
 
 #### CCE-01 · Question challenge · 15 s reel
 `cce_quiz_r15_hook01_lp` · `cce_quiz_r15_hook01_wa`
@@ -429,10 +431,10 @@ Questions shown in TRE and CCE ads come from the current free sets (`web/src/dat
 | Field | Copy |
 |---|---|
 | Hook | **"पिछले [N] BPSC प्रीलिम्स: बिहार स्पेशल से [X] सवाल"**<br>*Last [N] BPSC prelims: [X] questions from Bihar-specific topics* |
-| On-screen text | "पिछले [N] प्रीलिम्स, हर सवाल टॉपिक-वाइज़" · "बिहार स्पेशल: [X]" · "आधुनिक भारत: [X]" · "करंट अफ़ेयर्स: [X]" · "इसी पर बना most-probable सेट: ₹249" · `{D-PROB}` |
-| Voiceover | **0–3 s** "पिछले [N] BPSC प्रीलिम्स, हमने हर सवाल गिना।"<br>**3–12 s** "बिहार स्पेशल से [X] सवाल, आधुनिक भारत से [X], करंट अफ़ेयर्स से [X]।"<br>**12–19 s** "मतलब हर घंटे की पढ़ाई का हिसाब इसी से तय होना चाहिए।"<br>**19–26 s** "इसी विश्लेषण से बना है most-probable सेट, दो सौ उनचास रुपये। पहले फ्री टेस्ट देकर देखो।"<br>**26–30 s** "अभी फ्री टेस्ट दें।" |
+| On-screen text | "पिछले [N] प्रीलिम्स, हर सवाल टॉपिक-वाइज़" · "बिहार स्पेशल: [X]" · "आधुनिक भारत: [X]" · "करंट अफ़ेयर्स: [X]" · "इसी पर बना most-probable सेट: ₹699" · `{D-PROB}` |
+| Voiceover | **0–3 s** "पिछले [N] BPSC प्रीलिम्स, हमने हर सवाल गिना।"<br>**3–12 s** "बिहार स्पेशल से [X] सवाल, आधुनिक भारत से [X], करंट अफ़ेयर्स से [X]।"<br>**12–19 s** "मतलब हर घंटे की पढ़ाई का हिसाब इसी से तय होना चाहिए।"<br>**19–26 s** "इसी विश्लेषण से बना है most-probable सेट, छह सौ निन्यानवे रुपये। पहले फ्री टेस्ट देकर देखो।"<br>**26–30 s** "अभी फ्री टेस्ट दें।" |
 | Visual | Browser-rendered horizontal bar chart (real counts), bars grow in sequence; cut to a Bihar-special question in the app; `{D-PROB}` strip for the last 8 s. |
-| Primary text | BPSC प्रीलिम्स में कहाँ से कितने सवाल आते हैं? पिछले [N] पेपरों का टॉपिक-वाइज़ हिसाब: बिहार स्पेशल [X], आधुनिक भारत [X]। पहले फ्री टेस्ट, फिर चाहो तो ₹249 का most-probable सेट। {D-PROB} {D-AFF} |
+| Primary text | BPSC प्रीलिम्स में कहाँ से कितने सवाल आते हैं? पिछले [N] पेपरों का टॉपिक-वाइज़ हिसाब: बिहार स्पेशल [X], आधुनिक भारत [X]। पहले फ्री टेस्ट, फिर चाहो तो ₹699 का most-probable सेट। {D-PROB} {D-AFF} |
 | Headline | बिहार स्पेशल: [X] सवाल |
 | CTA | LP: "अभी फ्री टेस्ट दें" · WA: "WhatsApp पर 'CCE' लिखें" |
 
@@ -454,9 +456,9 @@ Questions shown in TRE and CCE ads come from the current free sets (`web/src/dat
 
 | Field | Copy |
 |---|---|
-| Hook | **"73वीं प्रीलिम्स 2027 के आख़िर में संभावित। लंबा समय है, यही ख़तरा है।"**<br>*The 73rd prelims is expected in late 2027. Lots of time, and that's the risk.* |
-| On-screen text | "73वीं प्रीलिम्स: संभावित 2027 के आख़िर में" · `{D-DATE}` · "हर हफ़्ते 1 टेस्ट = परीक्षा तक [N] टेस्ट" · "शुरुआत: आज, फ्री" |
-| Voiceover | **0–2 s** "73वीं प्रीलिम्स, संभावित 2027 के आख़िर में।"<br>**2–7 s** "लंबा समय है, और यही ख़तरा है: तैयारी कल पर टलती रहती है।"<br>**7–12 s** "हर हफ़्ते एक टेस्ट दो, स्कोर नोट करो। पहला आज, फ्री।"<br>**12–15 s** "अभी फ्री टेस्ट दें।" |
+| Hook | **"72वीं प्रीलिम्स 17 जनवरी 2027 को संभावित। अब हर हफ़्ता गिना जाएगा।"**<br>*The 72nd prelims is expected on 17 January 2027. Every week counts now.* |
+| On-screen text | "72वीं प्रीलिम्स: 17 जनवरी 2027 (संभावित)" · `{D-DATE}` · "हर हफ़्ते 1 टेस्ट = परीक्षा तक [N] टेस्ट" · "शुरुआत: आज, फ्री" |
+| Voiceover | **0–2 s** "72वीं प्रीलिम्स, सत्रह जनवरी दो हज़ार सत्ताईस को संभावित।"<br>**2–7 s** "लंबा समय है, और यही ख़तरा है: तैयारी कल पर टलती रहती है।"<br>**7–12 s** "हर हफ़्ते एक टेस्ट दो, स्कोर नोट करो। पहला आज, फ्री।"<br>**12–15 s** "अभी फ्री टेस्ट दें।" |
 | Visual | A weekly calendar graphic with one tick per week; cut to the real score report. `[N]` = weeks from the upload day to the tentative month, rounded down, labelled "लगभग". |
 | Primary text | परीक्षा दूर है, इसलिए नियम बनाओ: हर हफ़्ते एक टेस्ट। पहला टेस्ट आज, फ्री, स्कोर तुरंत। {D-DATE} {D-AFF} |
 | Headline | हर हफ़्ते एक टेस्ट |
@@ -485,7 +487,7 @@ Questions shown in TRE and CCE ads come from the current free sets (`web/src/dat
 | Hook | **"'केवल 1 और 3' या 'केवल 2 और 3'? और ऊपर से negative marking।"**<br>*'1 and 3 only' or '2 and 3 only'? And negative marking on top.* |
 | On-screen text | "केवल 1 और 3? केवल 2 और 3?" · "दोनों सही लगे, तुक्का लगाया, नंबर कटे" · "हल: कथन वाले सवालों की अलग प्रैक्टिस, हर कथन का explanation" |
 | Voiceover | **0–3 s** "'केवल एक और तीन', या 'केवल दो और तीन'?"<br>**3–10 s** "दो ऑप्शन तक पहुँचे, फिर तुक्का, और negative marking में नंबर कटे। ये BPSC प्रीलिम्स की सबसे आम कहानी है।"<br>**10–20 s** "Prashnottar में कथन वाले सवालों पर हर कथन का अलग explanation: कौन-सा सही, कौन-सा गलत, और क्यों।"<br>**20–26 s** "बार-बार प्रैक्टिस से पता चलता है कहाँ जोखिम लेना है, कहाँ छोड़ना है।"<br>**26–30 s** "पहला टेस्ट फ्री। अभी फ्री टेस्ट दें।" |
-| Visual | Screen recording of the INC statement question from the free set ("1885 बम्बई अधिवेशन…"), answer chosen, explanation showing each statement marked right/wrong. *(Negative-marking line: confirm 73rd pattern.)* |
+| Visual | Screen recording of the INC statement question from the free set ("1885 बम्बई अधिवेशन…"), answer chosen, explanation showing each statement marked right/wrong. *(Negative-marking line: confirm 72nd pattern.)* |
 | Primary text | कथन वाले सवालों में दो ऑप्शन के बीच अटकना और negative marking: इसकी दवा है प्रैक्टिस और हर कथन का explanation। BPSC CCE का फ्री टेस्ट दो। {D-AFF} |
 | Headline | कथन वाले सवाल, अब आसान |
 | CTA | LP: "अभी फ्री टेस्ट दें" · WA: "WhatsApp पर 'CCE' लिखें" |
@@ -516,19 +518,19 @@ Questions shown in TRE and CCE ads come from the current free sets (`web/src/dat
 | Headline | कहाँ कम समय दें |
 | CTA | LP: "अभी फ्री टेस्ट दें" · WA: "WhatsApp पर 'CCE' लिखें" |
 
-*"150 सवाल": confirm from the 73rd notification.*
+*"150 सवाल": confirm from the 72nd notification.*
 
 #### CCE-11 · Price contrast · Static image
 `cce_price_img_hook11_lp` · `cce_price_img_hook11_wa`
 
 | Field | Copy |
 |---|---|
-| Hook | **"पटना की टेस्ट-सीरीज़ ₹[Y]*। घर बैठे फ्री टेस्ट + ₹249 का सेट।"**<br>*A Patna test series costs ₹[Y]*. Free test from home + a ₹249 set.* |
-| On-screen text | "ऑफ़लाइन टेस्ट-सीरीज़: ₹[Y]* + पटना का किराया" vs "Prashnottar: फ्री टेस्ट → most-probable सेट ₹249" · `{D-PROB}` · "*[source, date]" |
+| Hook | **"पटना की टेस्ट-सीरीज़ ₹[Y]*। घर बैठे फ्री टेस्ट + ₹699 का सेट।"**<br>*A Patna test series costs ₹[Y]*. Free test from home + a ₹699 set.* |
+| On-screen text | "ऑफ़लाइन टेस्ट-सीरीज़: ₹[Y]* + पटना का किराया" vs "Prashnottar: फ्री टेस्ट → most-probable सेट ₹699" · `{D-PROB}` · "*[source, date]" |
 | Voiceover | — |
 | Visual | Split layout; left: plain icon of a bus ticket; right: phone with the real UPI checkout. No brand names. |
-| Primary text | ज़िले से पटना आकर टेस्ट देने की ज़रूरत नहीं। BPSC CCE का पहला टेस्ट फ्री, most-probable सेट ₹249, UPI से। {D-PROB} {D-AFF} |
-| Headline | घर से टेस्ट, ₹249 |
+| Primary text | ज़िले से पटना आकर टेस्ट देने की ज़रूरत नहीं। BPSC CCE का पहला टेस्ट फ्री, most-probable सेट ₹699, UPI से। {D-PROB} {D-AFF} |
+| Headline | घर से टेस्ट, ₹699 |
 | CTA | LP: "अभी फ्री टेस्ट दें" · WA: "WhatsApp पर 'CCE' लिखें" |
 
 #### CCE-12 · Price contrast · 15 s reel
@@ -537,10 +539,10 @@ Questions shown in TRE and CCE ads come from the current free sets (`web/src/dat
 | Field | Copy |
 |---|---|
 | Hook | **"हज़ारों की कोचिंग से पहले, ₹0 का एक टेस्ट दे लो।"**<br>*Before paying thousands for coaching, take one test for ₹0.* |
-| On-screen text | "कोचिंग: हज़ारों में" · "पहले: ₹0 का टेस्ट" · "फिर: most-probable सेट ₹249" · `{D-PROB}` |
-| Voiceover | **0–2 s** "हज़ारों की कोचिंग लेने से पहले..."<br>**2–7 s** "एक फ्री टेस्ट दे लो। पता चलेगा कमज़ोरी कहाँ है, फिर तय करो पैसा कहाँ लगाना है।"<br>**7–12 s** "और प्रैक्टिस चाहिए तो most-probable सेट, दो सौ उनचास रुपये।"<br>**12–15 s** "अभी फ्री टेस्ट दें।" |
+| On-screen text | "कोचिंग: हज़ारों में" · "पहले: ₹0 का टेस्ट" · "फिर: most-probable सेट ₹699" · `{D-PROB}` |
+| Voiceover | **0–2 s** "हज़ारों की कोचिंग लेने से पहले..."<br>**2–7 s** "एक फ्री टेस्ट दे लो। पता चलेगा कमज़ोरी कहाँ है, फिर तय करो पैसा कहाँ लगाना है।"<br>**7–12 s** "और प्रैक्टिस चाहिए तो most-probable सेट, छह सौ निन्यानवे रुपये।"<br>**12–15 s** "अभी फ्री टेस्ट दें।" |
 | Visual | Text graphic "₹ हज़ारों" crossing to "₹0"; then real test start and score report. |
-| Primary text | पैसा लगाने से पहले अपनी कमज़ोरी जान लो। BPSC CCE का फ्री टेस्ट, फिर चाहो तो ₹249 का most-probable सेट। {D-PROB} {D-AFF} |
+| Primary text | पैसा लगाने से पहले अपनी कमज़ोरी जान लो। BPSC CCE का फ्री टेस्ट, फिर चाहो तो ₹699 का most-probable सेट। {D-PROB} {D-AFF} |
 | Headline | पहले ₹0 का टेस्ट |
 | CTA | LP: "अभी फ्री टेस्ट दें" · WA: "WhatsApp पर 'CCE' लिखें" |
 
@@ -577,11 +579,11 @@ Questions shown in TRE and CCE ads come from the current free sets (`web/src/dat
 
 | Field | Copy |
 |---|---|
-| Hook | **"73वीं प्रीलिम्स का पेपर हमारे सेट से मिलाया: [X] सवाल उन्हीं टॉपिक से।"**<br>*We matched the 73rd prelims paper with our set: [X] questions from the same topics.* |
-| On-screen text | "73वीं प्रीलिम्स ([date]): [X]/[total] सवाल हमारे प्रैक्टिस सेट के टॉपिक से" · "हर सवाल की तुलना: [link]" · "मेन्स / अगली प्रीलिम्स: फ्री टेस्ट" |
-| Voiceover | **0–3 s** "73वीं प्रीलिम्स का पेपर, हमने अपने सेट से मिलाया।"<br>**3–9 s** "[X] सवाल उन्हीं टॉपिक से आए जो हमारे प्रैक्टिस सेट में थे। हर सवाल की तुलना लिंक पर है।"<br>**9–12 s** "अगली परीक्षा की तैयारी यहीं से।"<br>**12–15 s** "अभी फ्री टेस्ट दें।" |
+| Hook | **"72वीं प्रीलिम्स का पेपर हमारे सेट से मिलाया: [X] सवाल उन्हीं टॉपिक से।"**<br>*We matched the 72nd prelims paper with our set: [X] questions from the same topics.* |
+| On-screen text | "72वीं प्रीलिम्स ([date]): [X]/[total] सवाल हमारे प्रैक्टिस सेट के टॉपिक से" · "हर सवाल की तुलना: [link]" · "मेन्स / अगली प्रीलिम्स: फ्री टेस्ट" |
+| Voiceover | **0–3 s** "72वीं प्रीलिम्स का पेपर, हमने अपने सेट से मिलाया।"<br>**3–9 s** "[X] सवाल उन्हीं टॉपिक से आए जो हमारे प्रैक्टिस सेट में थे। हर सवाल की तुलना लिंक पर है।"<br>**9–12 s** "अगली परीक्षा की तैयारी यहीं से।"<br>**12–15 s** "अभी फ्री टेस्ट दें।" |
 | Visual | Side-by-side: official question (public paper) and our matching practice item; scroll of the comparison page. |
-| Primary text | 73वीं प्रीलिम्स: [X] सवाल हमारे प्रैक्टिस सेट के टॉपिक से मिले। पूरी तुलना [link] पर, खुद जाँचो। पिछले नतीजे आगे की गारंटी नहीं। {D-AFF} |
+| Primary text | 72वीं प्रीलिम्स: [X] सवाल हमारे प्रैक्टिस सेट के टॉपिक से मिले। पूरी तुलना [link] पर, खुद जाँचो। पिछले नतीजे आगे की गारंटी नहीं। {D-AFF} |
 | Headline | पेपर से मिलान: [X] सवाल |
 | CTA | LP: "अभी फ्री टेस्ट दें" · WA: "WhatsApp पर 'CCE' लिखें" |
 
@@ -592,7 +594,7 @@ Questions shown in TRE and CCE ads come from the current free sets (`web/src/dat
 | Exam dates | 24 January 2027 and 2 May 2027 (both tentative) → "24 जनवरी 2027 (संभावित)". Day countdown only once the date is officially confirmed. Stop 24-Jan ads 3 days before that exam; switch to the 2-May date after it. |
 | Landing slug | `/mppsc` (no free set yet: build and review it before ads run) |
 | WhatsApp keyword | `MPPSC` |
-| Offers | Free test → ₹249 most-probable set → ₹499 2-month fast-track (fits the 24 Jan date now) / ₹999 3-month or full Pass |
+| Offers | Free test → ₹699 most-probable set → ₹499 2-month fast-track (fits the 24 Jan date now) / ₹999 3-month or full Pass |
 | `{D-AFF}` | Prashnottar एक स्वतंत्र प्रैक्टिस प्लेटफ़ॉर्म है, MPPSC से इसका कोई संबंध नहीं। |
 | Pattern facts used in ads | `[confirm from the notification]`: GS paper + General Aptitude (CSAT) paper, questions per paper, time, whether CSAT is qualifying, negative marking |
 | Ad questions | Drafted below with answers; add to the reviewed MPPSC free set before use |
@@ -642,10 +644,10 @@ Questions shown in TRE and CCE ads come from the current free sets (`web/src/dat
 | Field | Copy |
 |---|---|
 | Hook | **"MPPSC प्रीलिम्स में MP GK से हर बार करीब [X] सवाल"**<br>*About [X] questions from MP GK in every MPPSC prelims* |
-| On-screen text | "पिछले [N] पेपर · हर सवाल टॉपिक-वाइज़" · "MP GK: [X] · इतिहास: [X] · भूगोल: [X]" · "सबसे ज़्यादा: [टॉपिक]" · "इसी विश्लेषण पर: most-probable सेट ₹249" · `{D-PROB}` |
-| Voiceover | **0–3 s** "MPPSC के पिछले [N] पेपर, हर सवाल हमने गिना।"<br>**3–11 s** "MP GK से औसतन [X] सवाल। उसमें भी सबसे ज़्यादा [टॉपिक] से।"<br>**11–19 s** "यानी MP GK को आख़िर के लिए छोड़ना भारी पड़ सकता है।"<br>**19–26 s** "इसी विश्लेषण से बना है most-probable सेट, दो सौ उनचास रुपये। पहले फ्री टेस्ट दो।"<br>**26–30 s** "अभी फ्री टेस्ट दें।" |
+| On-screen text | "पिछले [N] पेपर · हर सवाल टॉपिक-वाइज़" · "MP GK: [X] · इतिहास: [X] · भूगोल: [X]" · "सबसे ज़्यादा: [टॉपिक]" · "इसी विश्लेषण पर: most-probable सेट ₹699" · `{D-PROB}` |
+| Voiceover | **0–3 s** "MPPSC के पिछले [N] पेपर, हर सवाल हमने गिना।"<br>**3–11 s** "MP GK से औसतन [X] सवाल। उसमें भी सबसे ज़्यादा [टॉपिक] से।"<br>**11–19 s** "यानी MP GK को आख़िर के लिए छोड़ना भारी पड़ सकता है।"<br>**19–26 s** "इसी विश्लेषण से बना है most-probable सेट, छह सौ निन्यानवे रुपये। पहले फ्री टेस्ट दो।"<br>**26–30 s** "अभी फ्री टेस्ट दें।" |
 | Visual | Browser-rendered donut chart of a GS paper split by subject (real numbers only); cut to an MP GK question in the app; `{D-PROB}` strip for the last 8 s. |
-| Primary text | MPPSC प्रीलिम्स में MP GK का वज़न कितना है? पिछले [N] पेपरों का हिसाब: औसतन [X] सवाल, सबसे ज़्यादा [टॉपिक] से। पहले फ्री टेस्ट, फिर चाहो तो ₹249 का most-probable सेट। {D-PROB} {D-AFF} |
+| Primary text | MPPSC प्रीलिम्स में MP GK का वज़न कितना है? पिछले [N] पेपरों का हिसाब: औसतन [X] सवाल, सबसे ज़्यादा [टॉपिक] से। पहले फ्री टेस्ट, फिर चाहो तो ₹699 का most-probable सेट। {D-PROB} {D-AFF} |
 | Headline | MP GK: हर बार [X] सवाल |
 | CTA | LP: "अभी फ्री टेस्ट दें" · WA: "WhatsApp पर 'MPPSC' लिखें" |
 
@@ -735,11 +737,11 @@ Questions shown in TRE and CCE ads come from the current free sets (`web/src/dat
 | Field | Copy |
 |---|---|
 | Hook | **"इंदौर की टेस्ट-सीरीज़ ₹[Y]*। यहाँ पहला टेस्ट फ्री।"**<br>*An Indore test series costs ₹[Y]*. Here the first test is free.* |
-| On-screen text | "ऑफ़लाइन टेस्ट-सीरीज़ (इंदौर): ₹[Y]*" vs "Prashnottar: फ्री टेस्ट → most-probable सेट ₹249" · `{D-PROB}` · "*[source, date]" |
+| On-screen text | "ऑफ़लाइन टेस्ट-सीरीज़ (इंदौर): ₹[Y]*" vs "Prashnottar: फ्री टेस्ट → most-probable सेट ₹699" · `{D-PROB}` · "*[source, date]" |
 | Voiceover | — |
 | Visual | Split layout, no brand names; right side phone with the real UPI checkout. |
-| Primary text | इंदौर-भोपाल आए बिना, घर से टाइम्ड मॉक। MPPSC का पहला टेस्ट फ्री, most-probable सेट ₹249, UPI से। {D-PROB} {D-AFF} |
-| Headline | फ्री टेस्ट, फिर ₹249 |
+| Primary text | इंदौर-भोपाल आए बिना, घर से टाइम्ड मॉक। MPPSC का पहला टेस्ट फ्री, most-probable सेट ₹699, UPI से। {D-PROB} {D-AFF} |
+| Headline | फ्री टेस्ट, फिर ₹699 |
 | CTA | LP: "अभी फ्री टेस्ट दें" · WA: "WhatsApp पर 'MPPSC' लिखें" |
 
 #### MPPSC-12 · Price contrast (₹499 fast-track) · 15 s reel
@@ -800,10 +802,10 @@ Questions shown in TRE and CCE ads come from the current free sets (`web/src/dat
 
 | Item | Value |
 |---|---|
-| Exam date | Late 2027 (tentative) → "संभावित: 2027 के आख़िर में" + `{D-DATE}`; day countdown only after the official notice |
+| Exam date | **6 December 2026 (official).** After it: next date not announced → "अगली तारीख़ अभी घोषित नहीं" + `{D-DATE}`; day countdown only after the official notice |
 | Landing slug | `/ras` (no free set yet: build and review it before ads run) |
 | WhatsApp keyword | `RAS` |
-| Offers | Free test → ₹249 most-probable set → ₹499 / ₹999 fast-track or full Pass |
+| Offers | Free test → ₹699 most-probable set → ₹499 / ₹999 fast-track → ₹1,499 Complete bundle |
 | `{D-AFF}` | Prashnottar एक स्वतंत्र प्रैक्टिस प्लेटफ़ॉर्म है, RPSC से इसका कोई संबंध नहीं। |
 | Pattern facts used in ads | `[confirm from the notification]`: 150 questions, 3 hours, negative marking (one-third), the 5th "not attempted" bubble and its penalty |
 | Ad questions | Drafted below with answers; add to the reviewed RAS free set before use |
@@ -853,10 +855,10 @@ Questions shown in TRE and CCE ads come from the current free sets (`web/src/dat
 | Field | Copy |
 |---|---|
 | Hook | **"RAS प्रीलिम्स में राजस्थान GK से [X] सवाल। पूरे पेपर का [X]%।"**<br>*[X] questions from Rajasthan GK in RAS prelims: [X]% of the paper.* |
-| On-screen text | "पिछले [N] पेपर · हर सवाल टॉपिक-वाइज़" · "राजस्थान इतिहास: [X] · कला-संस्कृति: [X] · भूगोल: [X]" · "इसी विश्लेषण पर: most-probable सेट ₹249" · `{D-PROB}` |
-| Voiceover | **0–3 s** "RAS के पिछले [N] पेपर, हर सवाल हमने गिना।"<br>**3–11 s** "राजस्थान GK से [X] सवाल, यानी पेपर का [X] प्रतिशत। उसमें कला-संस्कृति से [X]।"<br>**11–19 s** "किले, लोक देवता, मेले, बोलियाँ: यहीं से सबसे ज़्यादा।"<br>**19–26 s** "इसी विश्लेषण से बना है most-probable सेट, दो सौ उनचास रुपये। पहले फ्री टेस्ट दो।"<br>**26–30 s** "अभी फ्री टेस्ट दें।" |
+| On-screen text | "पिछले [N] पेपर · हर सवाल टॉपिक-वाइज़" · "राजस्थान इतिहास: [X] · कला-संस्कृति: [X] · भूगोल: [X]" · "इसी विश्लेषण पर: most-probable सेट ₹699" · `{D-PROB}` |
+| Voiceover | **0–3 s** "RAS के पिछले [N] पेपर, हर सवाल हमने गिना।"<br>**3–11 s** "राजस्थान GK से [X] सवाल, यानी पेपर का [X] प्रतिशत। उसमें कला-संस्कृति से [X]।"<br>**11–19 s** "किले, लोक देवता, मेले, बोलियाँ: यहीं से सबसे ज़्यादा।"<br>**19–26 s** "इसी विश्लेषण से बना है most-probable सेट, छह सौ निन्यानवे रुपये। पहले फ्री टेस्ट दो।"<br>**26–30 s** "अभी फ्री टेस्ट दें।" |
 | Visual | Browser-rendered stacked bar of the paper by subject (real numbers only); cut to a Rajasthan culture question in the app; `{D-PROB}` strip for the last 8 s. |
-| Primary text | RAS प्रीलिम्स में राजस्थान GK का हिस्सा कितना? पिछले [N] पेपरों का हिसाब: [X] सवाल, सबसे ज़्यादा कला-संस्कृति से। पहले फ्री टेस्ट, फिर चाहो तो ₹249 का most-probable सेट। {D-PROB} {D-AFF} |
+| Primary text | RAS प्रीलिम्स में राजस्थान GK का हिस्सा कितना? पिछले [N] पेपरों का हिसाब: [X] सवाल, सबसे ज़्यादा कला-संस्कृति से। पहले फ्री टेस्ट, फिर चाहो तो ₹699 का most-probable सेट। {D-PROB} {D-AFF} |
 | Headline | राजस्थान GK: [X] सवाल |
 | CTA | LP: "अभी फ्री टेस्ट दें" · WA: "WhatsApp पर 'RAS' लिखें" |
 
@@ -878,9 +880,9 @@ Questions shown in TRE and CCE ads come from the current free sets (`web/src/dat
 
 | Field | Copy |
 |---|---|
-| Hook | **"RAS प्रीलिम्स 2027 के आख़िर में संभावित। तब तक कितने मॉक दोगे?"**<br>*RAS prelims expected late 2027. How many mocks will you take by then?* |
-| On-screen text | "RAS प्रीलिम्स: संभावित 2027 के आख़िर में" · `{D-DATE}` · "हर हफ़्ते 1 मॉक = लगभग [N] मॉक" · "पहला आज, फ्री" |
-| Voiceover | **0–2 s** "RAS प्रीलिम्स, संभावित 2027 के आख़िर में।"<br>**2–8 s** "तब तक हर हफ़्ते एक मॉक दिया, तो लगभग [N] मॉक। हर मॉक के बाद पता चलेगा क्या सुधारना है।"<br>**8–12 s** "पहला मॉक आज, फ्री।"<br>**12–15 s** "अभी फ्री टेस्ट दें।" |
+| Hook | **"RAS की अगली प्रीलिम्स से पहले कितने मॉक दोगे?"**<br>*How many mocks will you take before the next RAS prelims?* |
+| On-screen text | "RAS प्रीलिम्स: अगली तारीख़ अभी घोषित नहीं" · `{D-DATE}` · "हर हफ़्ते 1 मॉक = लगभग [N] मॉक" · "पहला आज, फ्री" |
+| Voiceover | **0–2 s** "RAS की अगली प्रीलिम्स की तारीख़ अभी घोषित नहीं।"<br>**2–8 s** "तब तक हर हफ़्ते एक मॉक दिया, तो लगभग [N] मॉक। हर मॉक के बाद पता चलेगा क्या सुधारना है।"<br>**8–12 s** "पहला मॉक आज, फ्री।"<br>**12–15 s** "अभी फ्री टेस्ट दें।" |
 | Visual | A counter of mock tests filling up week by week (illustrative, not a timer); real score report. `[N]` = weeks from upload to the tentative month, "लगभग". |
 | Primary text | परीक्षा दूर है, इसलिए हफ़्ते का नियम बनाओ: एक मॉक। पहला आज, फ्री, स्कोर तुरंत। {D-DATE} {D-AFF} |
 | Headline | हर हफ़्ते एक मॉक |
@@ -946,11 +948,11 @@ Questions shown in TRE and CCE ads come from the current free sets (`web/src/dat
 | Field | Copy |
 |---|---|
 | Hook | **"जयपुर की टेस्ट-सीरीज़ ₹[Y]*। यहाँ पहला टेस्ट फ्री।"**<br>*A Jaipur test series costs ₹[Y]*. Here the first test is free.* |
-| On-screen text | "ऑफ़लाइन टेस्ट-सीरीज़ (जयपुर): ₹[Y]*" vs "Prashnottar: फ्री टेस्ट → most-probable सेट ₹249" · `{D-PROB}` · "*[source, date]" |
+| On-screen text | "ऑफ़लाइन टेस्ट-सीरीज़ (जयपुर): ₹[Y]*" vs "Prashnottar: फ्री टेस्ट → most-probable सेट ₹699" · `{D-PROB}` · "*[source, date]" |
 | Voiceover | — |
 | Visual | Split layout, no brand names; phone with the real UPI checkout. |
-| Primary text | जयपुर आए बिना, घर से टाइम्ड मॉक। RAS का पहला टेस्ट फ्री, most-probable सेट ₹249, UPI से। {D-PROB} {D-AFF} |
-| Headline | फ्री टेस्ट, फिर ₹249 |
+| Primary text | जयपुर आए बिना, घर से टाइम्ड मॉक। RAS का पहला टेस्ट फ्री, most-probable सेट ₹699, UPI से। {D-PROB} {D-AFF} |
+| Headline | फ्री टेस्ट, फिर ₹699 |
 | CTA | LP: "अभी फ्री टेस्ट दें" · WA: "WhatsApp पर 'RAS' लिखें" |
 
 #### RAS-12 · Price contrast · 15 s reel
@@ -959,10 +961,10 @@ Questions shown in TRE and CCE ads come from the current free sets (`web/src/dat
 | Field | Copy |
 |---|---|
 | Hook | **"गाँव से जयपुर, कमरा, कोचिंग... या पहले घर पर एक फ्री टेस्ट?"**<br>*Village to Jaipur, a room, coaching... or first, one free test at home?* |
-| On-screen text | "जयपुर: फीस + कमरा + खाना" · "पहले: घर पर फ्री टेस्ट" · "फिर: most-probable सेट ₹249" · `{D-PROB}` |
-| Voiceover | **0–2 s** "गाँव से जयपुर, कमरा, कोचिंग..."<br>**2–7 s** "बड़ा ख़र्च करने से पहले घर पर एक फ्री टेस्ट दे लो। पता चलेगा कहाँ मदद चाहिए।"<br>**7–12 s** "और प्रैक्टिस चाहिए तो most-probable सेट, दो सौ उनचास रुपये।"<br>**12–15 s** "अभी फ्री टेस्ट दें।" |
+| On-screen text | "जयपुर: फीस + कमरा + खाना" · "पहले: घर पर फ्री टेस्ट" · "फिर: most-probable सेट ₹699" · `{D-PROB}` |
+| Voiceover | **0–2 s** "गाँव से जयपुर, कमरा, कोचिंग..."<br>**2–7 s** "बड़ा ख़र्च करने से पहले घर पर एक फ्री टेस्ट दे लो। पता चलेगा कहाँ मदद चाहिए।"<br>**7–12 s** "और प्रैक्टिस चाहिए तो most-probable सेट, छह सौ निन्यानवे रुपये।"<br>**12–15 s** "अभी फ्री टेस्ट दें।" |
 | Visual | AI B-roll of a bus on a desert highway at dawn (no people's faces, no brand names); cut to the real test screen and UPI page. |
-| Primary text | बड़ा ख़र्च करने से पहले अपनी तैयारी नाप लो। RAS का फ्री टेस्ट, फिर चाहो तो ₹249 का most-probable सेट। {D-PROB} {D-AFF} |
+| Primary text | बड़ा ख़र्च करने से पहले अपनी तैयारी नाप लो। RAS का फ्री टेस्ट, फिर चाहो तो ₹699 का most-probable सेट। {D-PROB} {D-AFF} |
 | Headline | पहले घर पर फ्री टेस्ट |
 | CTA | LP: "अभी फ्री टेस्ट दें" · WA: "WhatsApp पर 'RAS' लिखें" |
 
@@ -1020,7 +1022,7 @@ Lower budgets; run after the core exams have a winning destination. None of thes
 | Exam date | `[from the official BSEB notice]` + `{D-DATE}` |
 | Landing slug | `/bihar-stet` |
 | WhatsApp keyword | `STET` |
-| Offers | Free test → ₹249 most-probable set; bundle with TRE ₹799 (3.4) |
+| Offers | Free test → ₹499 2-month pack (5 full mocks) → ₹999 3-month pack (5 mocks, 10 sample papers); bundle with TRE ₹799 (3.4) |
 | `{D-AFF}` | Prashnottar एक स्वतंत्र प्रैक्टिस प्लेटफ़ॉर्म है, BSEB से इसका कोई संबंध नहीं। |
 | Note | STET is subject-wise. Run subject-specific copies (Hindi, maths, science, social science, English…) only for subjects that have a free set. |
 
@@ -1081,12 +1083,12 @@ Lower budgets; run after the core exams have a winning destination. None of thes
 
 | Field | Copy |
 |---|---|
-| Hook | **"STET की तैयारी के लिए कोचिंग? पहले ₹0 का टेस्ट, फिर ₹249 का सेट।"**<br>*Coaching for STET? First a ₹0 test, then a ₹249 set.* |
-| On-screen text | "कोचिंग: हज़ारों में" vs "Prashnottar: फ्री टेस्ट → most-probable सेट ₹249" · `{D-PROB}` |
+| Hook | **"STET की तैयारी के लिए कोचिंग? पहले ₹0 का टेस्ट, फिर ₹499 का पैक।"**<br>*Coaching for STET? First a ₹0 test, then a ₹499 pack.* |
+| On-screen text | "कोचिंग: हज़ारों में" vs "Prashnottar: फ्री टेस्ट → 2 महीने का पैक (5 फ़ुल मॉक) ₹499" |
 | Voiceover | — |
 | Visual | Split layout; right side phone with the real UPI checkout. |
-| Primary text | पहले फ्री टेस्ट से जानो कहाँ खड़े हो। फिर चाहो तो Bihar STET का most-probable सेट ₹249, UPI से। {D-PROB} {D-AFF} |
-| Headline | फ्री टेस्ट, फिर ₹249 |
+| Primary text | पहले फ्री टेस्ट से जानो कहाँ खड़े हो। फिर चाहो तो Bihar STET का 2 महीने का पैक (5 फ़ुल मॉक) ₹499, UPI से। {D-AFF} |
+| Headline | फ्री टेस्ट, फिर ₹499 |
 | CTA | LP: "अभी फ्री टेस्ट दें" · WA: "WhatsApp पर 'STET' लिखें" |
 
 #### STET-06 · Bilingual reach · 15 s reel
@@ -1109,7 +1111,7 @@ Lower budgets; run after the core exams have a winning destination. None of thes
 | Exam date | `[from the official CBSE notice]` + `{D-DATE}` |
 | Landing slug | `/ctet` |
 | WhatsApp keyword | `CTET` |
-| Offers | Free test → ₹249 most-probable set; bundle with TRE ₹799 (3.4) |
+| Offers | Free test → ₹499 2-month pack (5 full mocks) → ₹999 3-month pack (5 mocks, 10 sample papers); bundle with TRE ₹799 (3.4) |
 | `{D-AFF}` | Prashnottar एक स्वतंत्र प्रैक्टिस प्लेटफ़ॉर्म है, CBSE से इसका कोई संबंध नहीं। |
 | Pattern facts used | 150 questions, 2.5 hours, Child Development & Pedagogy 30 questions, no negative marking, 60% to qualify (general category): `[re-confirm in the current notification]` |
 
@@ -1132,10 +1134,10 @@ Lower budgets; run after the core exams have a winning destination. None of thes
 | Field | Copy |
 |---|---|
 | Hook | **"CDP के 30 सवाल में पियाजे-वाइगोत्स्की-कोहलबर्ग से [X]"**<br>*Of the 30 CDP questions, [X] from Piaget, Vygotsky and Kohlberg* |
-| On-screen text | "CDP: 30 सवाल" · "पियाजे: [X] · वाइगोत्स्की: [X] · कोहलबर्ग: [X] (पिछले [N] पेपर, औसत)" · "इसी पर बना: most-probable सेट ₹249" · `{D-PROB}` |
-| Voiceover | **0–3 s** "CTET में बाल विकास और शिक्षाशास्त्र के तीस सवाल।"<br>**3–11 s** "पिछले [N] पेपरों में औसतन [X] सवाल सिर्फ़ तीन नामों से: पियाजे, वाइगोत्स्की, कोहलबर्ग।"<br>**11–19 s** "यानी ये तीन सिद्धांत पक्के, तो CDP का बड़ा हिस्सा मज़बूत।"<br>**19–26 s** "इसी विश्लेषण से बना है most-probable सेट, दो सौ उनचास रुपये। पहले फ्री टेस्ट।"<br>**26–30 s** "अभी फ्री टेस्ट दें।" |
-| Visual | Three name cards with counts (real numbers only), animated in; a question from each in the app; `{D-PROB}` strip at the end. |
-| Primary text | CTET CDP के 30 में से औसतन [X] सवाल तीन सिद्धांतों से (पिछले [N] पेपरों का हमारा हिसाब)। पहले फ्री टेस्ट, फिर चाहो तो ₹249 का most-probable सेट। {D-PROB} {D-AFF} |
+| On-screen text | "CDP: 30 सवाल" · "पियाजे: [X] · वाइगोत्स्की: [X] · कोहलबर्ग: [X] (पिछले [N] पेपर, औसत)" · "अभ्यास के लिए: 2 महीने का पैक, 5 फ़ुल मॉक, ₹499" |
+| Voiceover | **0–3 s** "CTET में बाल विकास और शिक्षाशास्त्र के तीस सवाल।"<br>**3–11 s** "पिछले [N] पेपरों में औसतन [X] सवाल सिर्फ़ तीन नामों से: पियाजे, वाइगोत्स्की, कोहलबर्ग।"<br>**11–19 s** "यानी ये तीन सिद्धांत पक्के, तो CDP का बड़ा हिस्सा मज़बूत।"<br>**19–26 s** "अभ्यास के लिए है 2 महीने का पैक, पाँच फ़ुल मॉक के साथ, चार सौ निन्यानवे रुपये। पहले फ्री टेस्ट।"<br>**26–30 s** "अभी फ्री टेस्ट दें।" |
+| Visual | Three name cards with counts (real numbers only), animated in; a question from each in the app. |
+| Primary text | CTET CDP के 30 में से औसतन [X] सवाल तीन सिद्धांतों से (पिछले [N] पेपरों का हमारा हिसाब)। पहले फ्री टेस्ट, फिर चाहो तो ₹499 का 2 महीने का पैक (5 फ़ुल मॉक)। {D-AFF} |
 | Headline | 3 नाम, [X] सवाल |
 | CTA | LP: "अभी फ्री टेस्ट दें" · WA: "WhatsApp पर 'CTET' लिखें" |
 
@@ -1170,12 +1172,12 @@ Lower budgets; run after the core exams have a winning destination. None of thes
 
 | Field | Copy |
 |---|---|
-| Hook | **"CTET के लिए महँगी टेस्ट-सीरीज़? पहले फ्री टेस्ट, फिर ₹249।"**<br>*An expensive test series for CTET? First a free test, then ₹249.* |
-| On-screen text | "टेस्ट-सीरीज़: ₹[Y]*" vs "Prashnottar: फ्री टेस्ट → most-probable सेट ₹249" · `{D-PROB}` · "*[source, date]" (or drop the left column if no sourced price) |
+| Hook | **"CTET के लिए महँगी टेस्ट-सीरीज़? पहले फ्री टेस्ट, फिर ₹499।"**<br>*An expensive test series for CTET? First a free test, then ₹499.* |
+| On-screen text | "टेस्ट-सीरीज़: ₹[Y]*" vs "Prashnottar: फ्री टेस्ट → 2 महीने का पैक (5 फ़ुल मॉक) ₹499" · "*[source, date]" (or drop the left column if no sourced price) |
 | Voiceover | — |
 | Visual | Split layout, phone with UPI checkout. |
-| Primary text | CTET Paper 1 या 2: पहले फ्री टेस्ट दो, फिर चाहो तो most-probable सेट ₹249, UPI से। {D-PROB} {D-AFF} |
-| Headline | फ्री टेस्ट, फिर ₹249 |
+| Primary text | CTET Paper 1 या 2: पहले फ्री टेस्ट दो, फिर चाहो तो 2 महीने का पैक (5 फ़ुल मॉक) ₹499, UPI से। {D-AFF} |
+| Headline | फ्री टेस्ट, फिर ₹499 |
 | CTA | LP: "अभी फ्री टेस्ट दें" · WA: "WhatsApp पर 'CTET' लिखें" |
 
 #### CTET-06 · OMR / time pressure · 30 s reel
@@ -1198,7 +1200,7 @@ Lower budgets; run after the core exams have a winning destination. None of thes
 | Exam date | 26 September 2027 (tentative) → "26 सितंबर 2027 (संभावित)" + `{D-DATE}`; day countdown only once confirmed |
 | Landing slug | `/cg-tet` |
 | WhatsApp keyword | `CGTET` |
-| Offers | Free test → ₹249 most-probable set |
+| Offers | Free test → ₹699 most-probable set |
 | `{D-AFF}` | Prashnottar एक स्वतंत्र प्रैक्टिस प्लेटफ़ॉर्म है, CG व्यापम से इसका कोई संबंध नहीं। |
 
 #### CGTET-01 · Question challenge · 15 s reel
@@ -1246,10 +1248,10 @@ Lower budgets; run after the core exams have a winning destination. None of thes
 | Field | Copy |
 |---|---|
 | Hook | **"CG TET के पिछले पेपर: किस सेक्शन से कितने सवाल?"**<br>*Past CG TET papers: how many questions from each section?* |
-| On-screen text | **Card 1:** hook **Card 2:** "बाल विकास: [X] · सबसे ज़्यादा: [टॉपिक]" **Card 3:** "हिंदी: [X] · सबसे ज़्यादा: [टॉपिक]" **Card 4:** "गणित / पर्यावरण: [X] · सबसे ज़्यादा: [टॉपिक]" **Card 5:** "इसी विश्लेषण पर: most-probable सेट ₹249" + `{D-PROB}` + CTA |
+| On-screen text | **Card 1:** hook **Card 2:** "बाल विकास: [X] · सबसे ज़्यादा: [टॉपिक]" **Card 3:** "हिंदी: [X] · सबसे ज़्यादा: [टॉपिक]" **Card 4:** "गणित / पर्यावरण: [X] · सबसे ज़्यादा: [टॉपिक]" **Card 5:** "इसी विश्लेषण पर: most-probable सेट ₹699" + `{D-PROB}` + CTA |
 | Voiceover | — |
 | Visual | One section per card, big count, topic name; card 5 real checkout screen. Fill from the analysis only. |
-| Primary text | CG TET के पिछले [N] पेपरों का सेक्शन-वाइज़ हिसाब, स्वाइप करके देखो। पहले फ्री टेस्ट, फिर चाहो तो ₹249 का most-probable सेट। {D-PROB} {D-AFF} |
+| Primary text | CG TET के पिछले [N] पेपरों का सेक्शन-वाइज़ हिसाब, स्वाइप करके देखो। पहले फ्री टेस्ट, फिर चाहो तो ₹699 का most-probable सेट। {D-PROB} {D-AFF} |
 | Headline | सेक्शन-वाइज़ हिसाब |
 | CTA | LP: "अभी फ्री टेस्ट दें" · WA: "WhatsApp पर 'CGTET' लिखें" |
 
@@ -1272,11 +1274,11 @@ Lower budgets; run after the core exams have a winning destination. None of thes
 | Field | Copy |
 |---|---|
 | Hook | **"रायपुर-बिलासपुर की कोचिंग से पहले: एक फ्री टेस्ट, घर से।"**<br>*Before coaching in Raipur or Bilaspur: one free test, from home.* |
-| On-screen text | "कोचिंग: फीस + शहर का किराया" vs "Prashnottar: फ्री टेस्ट → most-probable सेट ₹249" · `{D-PROB}` |
+| On-screen text | "कोचिंग: फीस + शहर का किराया" vs "Prashnottar: फ्री टेस्ट → most-probable सेट ₹699" · `{D-PROB}` |
 | Voiceover | — |
 | Visual | Split layout; phone with UPI checkout. |
-| Primary text | शहर जाने से पहले घर पर अपनी तैयारी नाप लो। CG TET का फ्री टेस्ट, फिर चाहो तो most-probable सेट ₹249। {D-PROB} {D-AFF} |
-| Headline | फ्री टेस्ट, फिर ₹249 |
+| Primary text | शहर जाने से पहले घर पर अपनी तैयारी नाप लो। CG TET का फ्री टेस्ट, फिर चाहो तो most-probable सेट ₹699। {D-PROB} {D-AFF} |
+| Headline | फ्री टेस्ट, फिर ₹699 |
 | CTA | LP: "अभी फ्री टेस्ट दें" · WA: "WhatsApp पर 'CGTET' लिखें" |
 
 ### 3.4 Bundle: BPSC TRE + CTET (₹799)
@@ -1346,11 +1348,11 @@ Lower budgets; run after the core exams have a winning destination. None of thes
 
 | Field | Copy |
 |---|---|
-| Hook | **"पहले CTET ([date]), फिर TRE 4.0 (संभावित जुलाई 2027)। एक ही तैयारी, दो पड़ाव।"**<br>*First CTET ([date]), then TRE 4.0 (expected July 2027). One prep, two stops.* |
-| On-screen text | Timeline: "आज → CTET [official date] → TRE 4.0 संभावित जुलाई 2027" · `{D-DATE}` · "बंडल ₹799" |
-| Voiceover | **0–2 s** "पहले CTET, फिर TRE।"<br>**2–8 s** "CTET [date] को, TRE चार संभावित जुलाई 2027 में। बाल विकास की तैयारी दोनों में काम आएगी।"<br>**8–12 s** "दोनों का बंडल, सात सौ निन्यानवे रुपये। पहले फ्री टेस्ट।"<br>**12–15 s** "अभी फ्री टेस्ट दें।" |
+| Hook | **"पहले CTET ([date]), फिर TRE 4.0 (तारीख़ अभी घोषित नहीं)। एक ही तैयारी, दो पड़ाव।"**<br>*First CTET ([date]), then TRE 4.0 (date not announced). One prep, two stops.* |
+| On-screen text | Timeline: "आज → CTET [official date] → TRE 4.0 (तारीख़ अभी घोषित नहीं)" · `{D-DATE}` · "बंडल ₹799" |
+| Voiceover | **0–2 s** "पहले CTET, फिर TRE।"<br>**2–8 s** "CTET [date] को, TRE चार की तारीख़ अभी घोषित नहीं। बाल विकास की तैयारी दोनों में काम आएगी।"<br>**8–12 s** "दोनों का बंडल, सात सौ निन्यानवे रुपये। पहले फ्री टेस्ट।"<br>**12–15 s** "अभी फ्री टेस्ट दें।" |
 | Visual | Timeline graphic with two milestones; real app screen. |
-| Primary text | CTET [official date], TRE 4.0 संभावित जुलाई 2027। एक तैयारी, दो पड़ाव: TRE + CTET बंडल ₹799 ([contents])। {D-DATE} {D-AFF} |
+| Primary text | CTET [official date], TRE 4.0 (तारीख़ अभी घोषित नहीं)। एक तैयारी, दो पड़ाव: TRE + CTET बंडल ₹799 ([contents])। {D-DATE} {D-AFF} |
 | Headline | CTET फिर TRE: एक प्लान |
 | CTA | LP: "अभी फ्री टेस्ट दें" · WA: "WhatsApp पर 'TRE CTET' लिखें" |
 
@@ -1515,7 +1517,7 @@ AI image models garble Devanagari (broken matras and conjuncts), so every piece 
 
 - Record on a mid-range Android phone (what most of the audience uses), clean status bar (no notifications, full battery), light theme and dark theme both, 1080 wide.
 - Use reviewed free-set questions only. Score reports shown are demo attempts: never caption one as a real person's result.
-- Only record features that are live (checklist rule 12). Features some ads depend on: Hindi/English switch, weak-topic report, net score after negative marking, 5-option papers, printable paper, CSAT mocks, bundle view, fast-track plan, ₹249 UPI checkout.
+- Only record features that are live (checklist rule 12). Features some ads depend on: Hindi/English switch, weak-topic report, net score after negative marking, 5-option papers, printable paper, CSAT mocks, bundle view, fast-track plan, ₹699 UPI checkout.
 
 ### 4.6 Final assembly: CapCut
 
@@ -1643,7 +1645,7 @@ AI image models garble Devanagari (broken matras and conjuncts), so every piece 
 
 **Hindi**
 > {{1}}, अगर आगे प्रैक्टिस करनी है तो:
-> {{2}} का most-probable सेट: ₹249, एक बार, UPI से: {{3}}
+> {{2}} का most-probable सेट: ₹699, एक बार, UPI से: {{3}}
 > यह सेट पिछले वर्षों के प्रश्नपत्रों के विश्लेषण पर आधारित है; असली पेपर के सवाल अलग हो सकते हैं।
 > [Only if a real offer exists: "यह कीमत [real end date] तक है।"]
 > अभी नहीं लेना? कोई बात नहीं, आपका फ्री टेस्ट आपके पास रहेगा। ये इस सीरीज़ का आख़िरी मैसेज है।
@@ -1651,7 +1653,7 @@ AI image models garble Devanagari (broken matras and conjuncts), so every piece 
 
 **Hinglish**
 > {{1}}, agar aage practice karni hai to:
-> {{2}} ka most-probable set: ₹249, ek baar, UPI se: {{3}}
+> {{2}} ka most-probable set: ₹699, ek baar, UPI se: {{3}}
 > Ye set pichhle saalon ke question papers ke analysis par based hai; asli paper ke sawaal alag ho sakte hain.
 > [Only if a real offer exists: "Ye price [real end date] tak hai."]
 > Abhi nahi lena? Koi baat nahi, aapka free test aapke paas rahega. Ye is series ka aakhri message hai.
@@ -1659,20 +1661,20 @@ AI image models garble Devanagari (broken matras and conjuncts), so every piece 
 
 **English**
 > {{1}}, if you'd like more practice:
-> The {{2}} most-probable set: ₹249, one-time, by UPI: {{3}}
+> The {{2}} most-probable set: ₹699, one-time, by UPI: {{3}}
 > It's based on analysis of past papers; actual exam questions may differ.
 > [Only if a real offer exists: "This price is valid until [real end date]."]
 > Not now? No problem, your free test stays yours. This is the last message in this series.
 > Reply STOP to stop messages.
 
-### 5.6 Step 10: ₹999 upsell for ₹249 buyers
+### 5.6 Step 10: ₹999 upsell for ₹699 buyers
 
-*Send once: when the buyer finishes the most-probable set, or 48 hours after purchase, whichever comes first, within Meta's messaging rules (5.1). Only state a credit for the ₹249 if the checkout actually applies it.*
+*Send once: when the buyer finishes the most-probable set, or 48 hours after purchase, whichever comes first, within Meta's messaging rules (5.1). Only state a credit for the ₹699 if the checkout actually applies it.*
 
 **Hindi**
 > {{1}}, most-probable सेट लेने के लिए धन्यवाद। उम्मीद है प्रैक्टिस अच्छी चल रही है।
 > अगर परीक्षा तक पूरी तैयारी एक जगह चाहिए: {{2}} का पूरा Pass / 3 महीने का फ़ास्ट-ट्रैक ₹999: [contents]।
-> [Only if true: "आपके ₹249 इसमें जुड़ जाएँगे, बाकी ₹750।"]
+> [Only if true: "आपके ₹699 इसमें जुड़ जाएँगे, बाकी ₹750।"]
 > देखिए: {{3}}
 > ज़रूरत नहीं है तो बिल्कुल ठीक, आपका सेट जैसा है वैसा रहेगा।
 > STOP लिखें तो मैसेज बंद।
@@ -1680,7 +1682,7 @@ AI image models garble Devanagari (broken matras and conjuncts), so every piece 
 **Hinglish**
 > {{1}}, most-probable set lene ke liye dhanyavaad. Ummeed hai practice achchhi chal rahi hai.
 > Agar exam tak poori taiyaari ek jagah chahiye: {{2}} ka full Pass / 3 mahine ka fast-track ₹999: [contents].
-> [Only if true: "Aapke ₹249 ismein jud jayenge, baaki ₹750."]
+> [Only if true: "Aapke ₹699 ismein jud jayenge, baaki ₹750."]
 > Dekhiye: {{3}}
 > Zaroorat nahi hai to bilkul theek, aapka set jaisa hai waisa rahega.
 > STOP likhein to messages band.
@@ -1688,7 +1690,7 @@ AI image models garble Devanagari (broken matras and conjuncts), so every piece 
 **English**
 > {{1}}, thanks for getting the most-probable set. Hope the practice is going well.
 > If you want everything in one place until the exam: the full {{2}} Pass / 3-month fast-track is ₹999: [contents].
-> [Only if true: "Your ₹249 counts towards it, so you pay ₹750."]
+> [Only if true: "Your ₹699 counts towards it, so you pay ₹750."]
 > Details: {{3}}
 > If you don't need it, that's completely fine; your set stays as it is.
 > Reply STOP to stop messages.
@@ -1706,7 +1708,7 @@ AI image models garble Devanagari (broken matras and conjuncts), so every piece 
 | Exam / bundle | Ads | Of which gated (run later) |
 |---|---|---|
 | BPSC TRE 4.0 | 15 | TRE-07 (after official date), TRE-15 (after exam) |
-| BPSC CCE 73rd Prelims | 15 | CCE-07 (after official date), CCE-15 (after exam) |
+| BPSC CCE 72nd Prelims | 15 | CCE-07 (after official date), CCE-15 (after exam) |
 | MPPSC Prelims | 15 | MPPSC-15 (after 24 Jan exam) |
 | RAS Prelims | 15 | RAS-07 (after official date), RAS-15 (after exam) |
 | Bihar STET | 6 | — |

@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import L from '../components/L.astro';
 import Logo from '../components/Logo.astro';
+import GoogleButton from '../components/GoogleButton.astro';
 import { href, pricingUrl } from '../lib/url.ts';
 ---
 <Base title="Sign in" page="account" noindex>
@@ -16,6 +17,9 @@ import { href, pricingUrl } from '../lib/url.ts';
           <h1 class="h-md"><L en="Sign in" hi="साइन इन करें" /></h1>
           <p class="muted"><L en="Use your mobile number and password." hi="अपना मोबाइल नंबर और पासवर्ड डालें।" /></p>
         </div>
+        <div data-order></div>
+        <GoogleButton />
+        <div class="or"><span><L en="or use your mobile number" hi="या मोबाइल नंबर से" /></span></div>
         <form class="form" data-auth-form="login" novalidate>
           <label class="field"><span><L en="Mobile number" hi="मोबाइल नंबर" /></span>
             <span class="phone-in"><span class="cc" aria-hidden="true">+91</span><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" pattern="[0-9]{10}" placeholder="10-digit number" required /></span>
@@ -36,8 +40,11 @@ import { href, pricingUrl } from '../lib/url.ts';
         <div class="auth-head">
           <Logo size={44} />
           <h1 class="h-md"><L en="Create account" hi="खाता बनाएं" /></h1>
-          <p class="muted"><L en="Use the number you paid with, so your packs show up." hi="वही नंबर डालें जिससे भुगतान किया, ताकि आपके पैक दिखें।" /></p>
+          <p class="muted"><L en="Your packs stay linked to this number." hi="आपके पैक इसी नंबर से जुड़े रहेंगे।" /></p>
         </div>
+        <div data-order></div>
+        <GoogleButton />
+        <div class="or"><span><L en="or use your mobile number" hi="या मोबाइल नंबर से" /></span></div>
         <form class="form" data-auth-form="register" novalidate>
           <label class="field"><span><L en="Name" hi="नाम" /></span><input name="name" type="text" autocomplete="name" maxlength="60" required /></label>
           <label class="field"><span><L en="Mobile number" hi="मोबाइल नंबर" /></span>
@@ -52,6 +59,22 @@ import { href, pricingUrl } from '../lib/url.ts';
         </form>
         <p class="center switch"><L en="Already have an account?" hi="पहले से खाता है?" /> <button type="button" class="linkish" data-go="login"><L en="Sign in" hi="साइन इन करें" /></button></p>
       </div>
+    </div>
+
+    <p class="note" role="alert" data-google-msg hidden></p>
+    <div class="panel auth-card" data-need-phone hidden>
+      <div class="auth-head">
+        <Logo size={44} />
+        <h1 class="h-md"><L en="One last step" hi="बस एक कदम और" /></h1>
+        <p class="muted"><L en="Add your mobile number. Your packs stay linked to it." hi="अपना मोबाइल नंबर डालें। आपके पैक इसी से जुड़े रहेंगे।" /></p>
+      </div>
+      <form class="form" data-phone-form novalidate>
+        <label class="field"><span><L en="Mobile number" hi="मोबाइल नंबर" /></span>
+          <span class="phone-in"><span class="cc" aria-hidden="true">+91</span><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="10-digit number" required /></span>
+        </label>
+        <p class="form-err" role="alert" hidden></p>
+        <button class="btn btn-primary btn-block btn-lg" type="submit"><L en="Continue" hi="जारी रखें" /></button>
+      </form>
     </div>
 
     <div class="panel auth-card" data-me hidden>

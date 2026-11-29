@@ -2,6 +2,8 @@
 // per-exam score trend (inline SVG), weak topics and recent attempts.
 import { me } from './api.ts';
 import { initPrefs } from './prefs.ts';
+import { dailyHtml, paceHtml, timed, topicTimeHtml, totals, wireQuestions, wireTips } from './progressdetail.ts';
+import { secs } from './qtimer.ts';
 import {
   api,
   asBi,
@@ -87,7 +89,7 @@ export async function initProgress() {
 
   let list: MyAttempt[];
   try {
-    list = (await myAttempts(undefined, 1000)) ?? [];
+    list = (await myAttempts(undefined, 1000, true)) ?? [];
   } catch (e) {
     box.innerHTML = errorPanel(e);
     return done();
@@ -105,11 +107,16 @@ export async function initProgress() {
   const exams = EXAM_ORDER.filter((e) => list.some((a) => a.exam === e));
   // Paper titles and the topic list (for bilingual names and practice links), per exam.
   const titles = new Map<string, Bi>();
+  const pace = new Map<string, number>();
   const topicInfo = new Map<string, { topic: Bi; subject: string }>();
   await Promise.all(
     exams.flatMap((e) => [
       api<ListedPaper[]>(`/api/papers/${e}`)
-        .then((ps) => ps.forEach((p) => titles.set(`${e}/${p.id}`, asBi(p.title, p.id))))
+        .then((ps) => {
+          ps.forEach((p) => titles.set(`${e}/${p.id}`, asBi(p.title, p.id)));
+          const m = ps.find((p) => p.kind === 'mock') ?? ps[0];
+          if (m?.questions) pace.set(e, Math.round((m.duration_minutes * 60) / m.questions));
+        })
         .catch(() => undefined),
       api<TopicsResponse>(`/api/practice/${e}/topics`)
         .then((r) => r.subjects.forEach((s) => s.topics.forEach((t) => topicInfo.set(`${e}/${t.topic.en}`, { topic: t.topic, subject: s.subject.en }))))
@@ -138,12 +145,16 @@ export async function initProgress() {
     seen += t;
   }
   const tests = list.filter((a) => !isTopicPaper(a.paper)).length;
+  const tm = timed(list);
+  const tt = totals(tm);
+  const hours = (s: number) => (s < 3600 ? `${Math.max(1, Math.round(s / 60))} min` : `${Math.floor(s / 3600)}h ${Math.round((s % 3600) / 60)}m`);
   const stat = (label: Bi, v: string) => `<div class="stat"><span class="stat-v">${v}</span><span class="stat-l">${bi(label)}</span></div>`;
   const stats = `<div class="stats progress-stats">
     ${stat(tr('Papers taken', 'दिए गए प्रश्नपत्र'), String(tests))}
     ${stat(tr('Practice rounds', 'अभ्यास दौर'), String(list.length - tests))}
     ${stat(tr('Questions seen', 'देखे गए प्रश्न'), String(seen))}
     ${stat(tr('Answered right', 'सही उत्तर'), `${pct(right, seen)}%`)}
+    ${tm.length ? stat(tr('Time practised', 'अभ्यास का समय'), hours(tt.seconds)) + stat(tr('Average per question', 'प्रति प्रश्न औसत'), secs(tt.avg)) : ''}
   </div>`;
 
   // Trend per exam.
@@ -200,16 +211,29 @@ export async function initProgress() {
     ? `<ul class="weak-list">${weakRows}</ul>`
     : `<p class="muted">${bi(tr(`No weak topics yet: every topic with ${WEAK_MIN_QUESTIONS} or more questions is at ${WEAK_BELOW}% or better.`, `अभी कोई कमज़ोर टॉपिक नहीं: ${WEAK_MIN_QUESTIONS} या अधिक प्रश्नों वाले हर टॉपिक में ${WEAK_BELOW}% या अधिक।`))}</p>`;
 
+  const took = (a: MyAttempt) => {
+    const d = a.detail as { s?: number } | null | undefined;
+    return d?.s ? secs(d.s, 's') : '–';
+  };
+  const paceOf = (e: string) => pace.get(e) ?? 0;
+  const timing = tm.length
+    ? `<section class="block" aria-labelledby="pg-pace"><h2 id="pg-pace">${bi(tr('Your speed', 'आपकी गति'))}</h2><div class="trend-grid">${exams.map((e) => paceHtml(e, tm.filter((a) => a.exam === e), paceOf(e))).join('')}</div></section>
+    <section class="block" data-qview aria-labelledby="pg-q"><h2 id="pg-q">${bi(tr('Question by question', 'प्रश्न दर प्रश्न'))}</h2><div class="panel"><label class="field"><span>${bi(tr('Attempt', 'प्रयास'))}</span><select></select></label><div data-qbody></div></div></section>
+    <section class="block" aria-labelledby="pg-tt"><h2 id="pg-tt">${bi(tr('Time by topic', 'टॉपिक के हिसाब से समय'))}</h2><div class="panel">${topicTimeHtml(tm, topicBi)}</div></section>
+    <section class="block" aria-labelledby="pg-day"><h2 id="pg-day">${bi(tr('Practice in the last 14 days', 'पिछले 14 दिनों का अभ्यास'))}</h2><div class="panel">${dailyHtml(tm)}</div></section>`
+    : `<p class="note">${bi(tr('Finish one more test or practice round to see your time on each question. Older attempts were not timed.', 'हर प्रश्न का समय देखने के लिए एक और टेस्ट या अभ्यास पूरा करें। पुराने प्रयासों में समय दर्ज नहीं था।'))}</p>`;
+
   // Recent attempts.
   const recent = list
     .slice(0, 20)
     .map((a) => {
       const d = dateBi(a.created_at);
-      return `<tr><td class="nowrap">${bi(d)}</td><td><span class="att-name">${bi(name(a))}</span><span class="muted small att-exam">${bi(examName(a.exam))}</span></td><td class="num">${num(a.score)}/${num(a.total)}</td><td class="num">${Math.round(share(a))}%</td></tr>`;
+      return `<tr><td class="nowrap">${bi(d)}</td><td><span class="att-name">${bi(name(a))}</span><span class="muted small att-exam">${bi(examName(a.exam))}</span></td><td class="num">${num(a.score)}/${num(a.total)}</td><td class="num">${Math.round(share(a))}%</td><td class="num nowrap">${took(a)}</td></tr>`;
     })
     .join('');
 
   box.innerHTML = `${hello}${stats}
+    ${timing}
     <section class="block" aria-labelledby="pg-trend"><h2 id="pg-trend">${bi(tr('Score trend', 'स्कोर का रुझान'))}</h2>
       <p class="muted small">${bi(tr('Each dot is one attempt, as a percentage of the maximum marks.', 'हर बिंदु एक प्रयास है, अधिकतम अंकों के प्रतिशत के रूप में।'))}</p>
       <div class="trend-grid">${trends}</div></section>
@@ -217,7 +241,9 @@ export async function initProgress() {
       <div class="panel">${weakHtml}</div></section>
     <section class="block" aria-labelledby="pg-recent"><h2 id="pg-recent">${bi(tr('Recent attempts', 'हाल के प्रयास'))}</h2>
       <div class="panel"><div class="table-wrap"><table class="data"><thead><tr>
-        <th>${bi(tr('Date', 'तारीख'))}</th><th>${bi(tr('Paper', 'प्रश्नपत्र'))}</th><th class="num">${bi(tr('Score', 'अंक'))}</th><th class="num">%</th>
+        <th>${bi(tr('Date', 'तारीख'))}</th><th>${bi(tr('Paper', 'प्रश्नपत्र'))}</th><th class="num">${bi(tr('Score', 'अंक'))}</th><th class="num">%</th><th class="num">${bi(tr('Time', 'समय'))}</th>
       </tr></thead><tbody>${recent}</tbody></table></div></div></section>`;
+  if (tm.length) wireQuestions(box, tm, name, topicBi, paceOf);
+  wireTips(box);
   done();
 }

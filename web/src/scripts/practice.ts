@@ -2,12 +2,15 @@
 import { postAttempt } from './api.ts';
 import { leadHtml, wireLead } from './lead.ts';
 import { bi, esc, forget, items, LETTERS, load, save, tr, type PaperData } from './paper.ts';
+import { detailOf, QTimer } from './qtimer.ts';
 import { attemptBody, isSkipOption, score, solutionsHtml, summaryHtml, topicTable, wireSolutionFilter } from './result.ts';
 
 interface State {
   answers: (number | null)[];
   pos: number;
   startedAt: number;
+  /** Time spent on each question before answering it. */
+  ms?: number[];
 }
 
 export interface PracticeOptions {
@@ -31,6 +34,8 @@ export function mountPractice(root: HTMLElement, paper: PaperData, opts: Practic
   const ALL = opts.numberTotal ?? N;
   let st: State = load<State>(KEY) ?? { answers: Array(N).fill(null), pos: 0, startedAt: Date.now() };
   if (!Array.isArray(st.answers) || st.answers.length !== N) st = { answers: Array(N).fill(null), pos: 0, startedAt: Date.now() };
+
+  let timer = new QTimer(st.ms?.length === N ? st.ms : Array(N).fill(0));
 
   root.classList.add('practice');
   root.innerHTML = `
@@ -73,6 +78,9 @@ export function mountPractice(root: HTMLElement, paper: PaperData, opts: Practic
 
   function show(i: number, focusFeedback = false) {
     st.pos = i;
+    if (st.answers[i] === null) timer.start(i);
+    else timer.pause(); // reading the explanation isn't answering time
+    st.ms = timer.ms;
     save(KEY, st);
     const it = list[i];
     const a = st.answers[i];
@@ -111,7 +119,8 @@ export function mountPractice(root: HTMLElement, paper: PaperData, opts: Practic
 
   function finish() {
     const o = score(paper, list, st.answers);
-    void postAttempt(attemptBody(paper, list, st.answers, o));
+    const ms = timer.end();
+    void postAttempt(attemptBody(paper, list, st.answers, o, detailOf(paper, list, st.answers, 'practice', ms, ms.reduce((a, b) => a + b, 0) / 1000)));
     forget(KEY);
     qEl.hidden = true;
     bar.hidden = true;
@@ -127,14 +136,15 @@ export function mountPractice(root: HTMLElement, paper: PaperData, opts: Practic
         </div>
       </div>
       ${opts.finishHtml ?? ''}
-      ${paper.free ? `<div data-lead-slot>${leadHtml(paper.exam, 'p')}</div>` : ''}
+      ${paper.free ? `<div data-lead-slot>${leadHtml(paper.exam, 'p', o)}</div>` : ''}
       <div class="panel">${topicTable(o)}</div>
-      <div class="panel">${solutionsHtml(list, st.answers)}</div>`;
+      <div class="panel">${solutionsHtml(list, st.answers, undefined, ms)}</div>`;
     wireSolutionFilter(done);
     const slot = done.querySelector<HTMLElement>('[data-lead-slot]');
     if (slot) wireLead(slot, { exam: paper.exam, score: o.score, total: o.max });
     done.querySelector('[data-again]')!.addEventListener('click', () => {
       st = { answers: Array(N).fill(null), pos: 0, startedAt: Date.now() };
+      timer = new QTimer(Array(N).fill(0));
       done.hidden = true;
       qEl.hidden = false;
       bar.hidden = false;
@@ -162,6 +172,12 @@ export function mountPractice(root: HTMLElement, paper: PaperData, opts: Practic
     else if (k === 'p' && st.pos > 0) show(st.pos - 1);
     else return;
     e.preventDefault();
+  });
+
+  addEventListener('pagehide', () => {
+    if (qEl.hidden) return;
+    st.ms = timer.flush();
+    save(KEY, st);
   });
 
   show(Math.min(st.pos, N - 1));

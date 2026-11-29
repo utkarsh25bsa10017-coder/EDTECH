@@ -30,7 +30,9 @@ web/dist/
 # Paid content and server data (repo is public)
 content/bank/
 content/papers/
+content/removed/
 content/pyq/
+content/pyq_papers/
 server/data/
 output/
 

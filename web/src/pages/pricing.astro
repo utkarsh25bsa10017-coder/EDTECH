@@ -3,10 +3,10 @@ import Base from '../layouts/Base.astro';
 import L from '../components/L.astro';
 import PricingLadder from '../components/PricingLadder.astro';
 import { EXAMS, EXAM_INFO, type Exam } from '../lib/exams.ts';
-import { BUNDLES, BUNDLE_INFO, bundleLink, rupees } from '../lib/pricing.ts';
+import { BUNDLES, BUNDLE_INFO, TIERS, TIER_INFO, rupees } from '../lib/pricing.ts';
 import { href } from '../lib/url.ts';
 ---
-<Base title="Pricing: most-probable sets, fast-track plans and bundles" page="pricing" description="Per exam: most-probable set ₹249, 2-month fast-track ₹499, 3-month fast-track (full Pass) ₹999. TRE + CTET and TRE + STET bundles ₹799.">
+<Base title="Pricing: fast-track plans, most-probable set and Complete bundle" page="pricing" description={`Per exam: ${TIERS.map((t) => `${TIER_INFO[t].name.en} ${rupees(TIER_INFO[t].price)}`).join(', ')}. ${BUNDLES.map((b) => `${BUNDLE_INFO[b].name.en} ${rupees(BUNDLE_INFO[b].price)}`).join(', ')}.`}>
   <section class="container block">
     <h1><L en="Pricing" hi="कीमत" /></h1>
     <p class="muted lead"><L en="The same simple ladder for every exam. Pay once; no subscription. The free questions stay free." hi="हर परीक्षा के लिए एक जैसी सरल कीमतें। एक बार भुगतान; कोई सब्सक्रिप्शन नहीं। मुफ़्त प्रश्न हमेशा मुफ़्त।" /></p>
@@ -21,26 +21,9 @@ import { href } from '../lib/url.ts';
 
     {EXAMS.map((e, i) => (
       <div class="exam-ladder" data-ladder={e} hidden={i !== 0}>
-        <PricingLadder exam={e as Exam} bundles={false} />
+        <PricingLadder exam={e as Exam} />
       </div>
     ))}
-  </section>
-
-  <section class="container block" aria-labelledby="bundles-h">
-    <h2 id="bundles-h"><L en="Bundles for teacher exams" hi="शिक्षक परीक्षाओं के बंडल" /></h2>
-    <div class="bundles">
-      {BUNDLES.map((b) => {
-        const info = BUNDLE_INFO[b];
-        const link = bundleLink(b);
-        return (
-          <article class="panel">
-            <h3 class="h-sm"><L t={info.name} /> <span class="price">{rupees(info.price)}</span></h3>
-            <p class="muted"><L t={info.summary} /></p>
-            <a class="btn btn-primary" href={link.href} data-buy={`bundle-${b}`} data-exam={info.exams.join('+')} data-price={info.price}><L en="Buy bundle" hi="बंडल खरीदें" /></a>
-          </article>
-        );
-      })}
-    </div>
   </section>
 
   <section class="container block">
@@ -74,21 +57,5 @@ import { href } from '../lib/url.ts';
   .picker {
     max-width: 420px;
     margin-bottom: 1rem;
-  }
-  .bundles {
-    display: grid;
-    gap: 1rem;
-  }
-  @media (min-width: 760px) {
-    .bundles {
-      grid-template-columns: 1fr 1fr;
-    }
-  }
-  .bundles .panel + .panel {
-    margin-top: 0;
-  }
-  .bundles .price {
-    color: var(--accent);
-    margin-left: 0.3rem;
   }
 </style>

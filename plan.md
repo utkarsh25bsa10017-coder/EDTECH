@@ -36,9 +36,10 @@ Exams are mostly pen-paper OMR, so the app offers an OMR practice mode as well a
 | Product | Price |
 |---|---|
 | Free set (20 questions per exam) | Free: the lead magnet |
-| Most-probable set | ₹249 (impulse buy, sold straight from the landing page) |
-| 2-month fast-track | ₹499 |
-| 3-month fast-track / full Pass (all mocks, practice, PYQs, AI guidance) | ₹999 |
+| 2-month fast-track (5 full mocks, past papers, 2-month study plan) | ₹499 |
+| 3-month fast-track (5 mocks, 10 sample papers, all topic practice, past papers, 3-month study plan) | ₹999 |
+| Most-probable set (with past papers; not for CTET and Bihar STET) | ₹699 |
+| Complete bundle (everything for one exam) | ₹1,499 |
 | TRE + CTET bundle, TRE + STET bundle | ₹799 |
 
 "Most probable" means **chosen by topic weight from past-paper analysis**, never "these exact questions will come". Before any accuracy claim appears in an ad, backtest it: build the set from older papers, measure coverage on the latest real paper, and quote only that measured number.
@@ -55,9 +56,9 @@ The paid bank and papers stay **out of git** (the repo is public) and are served
 
 ## 4. Funnel (decided)
 
-**Landing page is the main funnel.** Ad → free questions start in one tap (no sign-up) → score → ₹249 most-probable set by UPI. The score screen also offers "full solutions and the next set on WhatsApp" (phone + consent).
+**Landing page is the main funnel.** Ad → free questions start in one tap (no sign-up; a first screen offers Buy now or the free mock) → score → ₹699 most-probable set or ₹1,499 Complete bundle by UPI. The score screen also has a small WhatsApp tile (phone + consent).
 
-- **WhatsApp is the follow-up layer, run by n8n:** a 72-hour sequence (free set link, daily question, mini-mock, offer), the ₹999 upsell to ₹249 buyers, and support with handover to a human. Opt-out with STOP. Only people who contacted us or gave consent get messages.
+- **WhatsApp is the follow-up layer, run by n8n:** a 72-hour sequence (free set link, daily question, mini-mock, offer), the ₹1,499 upsell to ₹699 buyers, and support with handover to a human. Opt-out with STOP. Only people who contacted us or gave consent get messages.
 - **Click-to-WhatsApp ads are the challenger ad set.**
 - **No Instant Forms** (auto-filled, low-quality leads).
 
@@ -76,7 +77,7 @@ The full creative library, scripts and WhatsApp messages are in [`adscript.md`](
 ## 6. App and tech
 
 - **Website and app UI:** Astro (`web/`). Clean glass UI: flat neutral background, frosted panels, one solid accent, no gradients or decorative AI styling, large tap targets, thumb-reachable actions, keyboard shortcuts in tests.
-- **Native app (Rust):** a Tauri 2 shell (`app/`) for **Android, iOS and Windows**, bundling the same UI. Builds run on GitHub Actions; this server has no compiler, and iOS needs a Mac runner. **Payments stay on the web:** Google Play charges 11–26% on Indian in-app sales even with alternative billing, and Apple requires its own in-app purchase.
+- **Native app (Rust):** a Tauri 2 shell (`app/`) for **Android, Windows and macOS**, bundling the same UI. Builds run on GitHub Actions; this server has no compiler, and iOS needs a Mac runner. **Payments stay on the web:** Google Play charges 11–26% on Indian in-app sales even with alternative billing, and Apple requires its own in-app purchase.
 - **API server (Rust, axum + Postgres on Supabase):** auth (admin and students), leads, attempts, paid papers behind the paywall, the guidance chatbot, WhatsApp bot replies for n8n, and the admin panel. Runs on this server in Docker.
 - **Automation:** n8n on this server (Docker), workflows in `automation/n8n/`.
 - **Guidance chatbot:** on the site and app, answers about packs, dates and study planning from our own facts (Claude API; key coming from the owner). The teaching AI stays in the app, not on WhatsApp: Meta's WhatsApp rules allow business sales and support bots, not general-purpose AI assistants.
@@ -97,7 +98,7 @@ Planning assumptions, not measured data. The first test replaces them.
 
 - Realistic cost per lead: ₹40–80 untested, ₹25–40 after tuning.
 - Break-even cost per lead at 5% conversion: about ₹33 for a ₹800 average order, about ₹25 for ₹600.
-- **Month 1 will lose roughly ₹15–20k.** Profit by month 2–3 needs cost per lead near ₹25, 5–6% conversion, about ₹700 average order (₹249 entry plus upsells), free organic leads, and Claude dropped to Pro.
+- **Month 1 will lose roughly ₹15–20k.** Profit by month 2–3 needs cost per lead near ₹25, 5–6% conversion, about ₹700 average order (set when the entry price was ₹249; re-measure at ₹699), free organic leads, and Claude dropped to Pro.
 
 ## 8. Risks and rules
 
@@ -124,6 +125,6 @@ Planning assumptions, not measured data. The first test replaces them.
 1. Question bank v1 (about 400 per exam), the filter agent, papers and PDFs.
 2. Website and app: landing page, practice, mock test with OMR mode, score screen with number capture, checkout, login and paywall, admin, chatbot, policy pages.
 3. API server and n8n follow-up workflows on this server.
-4. App builds for Android, Windows and iOS through GitHub Actions.
+4. App builds for Android, Windows and macOS through GitHub Actions.
 5. Ad creatives produced from `adscript.md`; the landing page vs click-to-WhatsApp test on TRE 4.0.
 6. MP module by March, for the 2 May MPPSC prelims.

@@ -1,17 +1,21 @@
-# Prashnottar app (Android, iOS, Windows)
+# Prashnottar app (Android, Windows, macOS)
 
-A Tauri 2 shell written in Rust. It bundles the website build (`../web/dist`), so the app and the site share one UI. The app calls the API server at `PUBLIC_API_BASE`, which is baked in when the web build runs.
+A Tauri 2 shell written in Rust. It bundles the website build (`../web/dist`), so the app and the site share one UI, and calls the API at `PUBLIC_API_BASE` (baked in at build time). Payments, printing, PDFs and Google sign-in open in the system browser (`web/src/scripts/native.ts`). iPhone users use the website.
 
-## Building
+## Building and testing
 
-This server has no C compiler, and iOS needs a Mac, so builds run on GitHub Actions: **Actions → App builds → Run workflow**. Artifacts:
-- `prashnottar-android`: a debug APK to install on phones for testing
-- `prashnottar-windows`: an installer (.exe / .msi)
-- `prashnottar-ios-simulator`: a simulator build
+**Actions → App builds → Run workflow** (also on tags `app-v*`). Every build is installed, started, used and closed by `app/test/*` on:
 
-Before building for real users, set the repository variable `PUBLIC_API_BASE` to the live API URL.
+| System | Versions | Download |
+|---|---|---|
+| Android | 7.0 to 15, all four processor types | one APK |
+| Windows | Server 2022 and 2025 (same base as Windows 10/11), Windows 11 ARM | x64, x86 (32-bit), ARM64 installers |
+| macOS | 14, 15 (Intel and Apple silicon), 26; built for 10.15 and later | one universal .dmg |
 
-## Before store release
-- **Android (Play Store):** create an upload keystore and add it as repository secrets, then switch the build to `--release` with signing. A Play developer account costs a one-time $25.
-- **iOS (App Store):** needs an Apple Developer account ($99/year) and signing certificates as secrets. Apple rejects apps that are only a website wrapper, which is why the UI is bundled, not loaded from the web.
-- **Payments:** keep checkout on the website. In-app purchase rules: Google Play charges 11–26% on Indian in-app sales even with alternative billing, and Apple requires its own in-app purchase for digital content. Check each store's current rules before release.
+Windows 7 and 8.1 can't run it: Microsoft ended WebView2 for them and Rust no longer supports them. The website works there.
+
+## Signing
+
+- **Android:** CI produces an unsigned APK and AAB. Sign them with the release key, which is kept off GitHub; every update must use the same key.
+- **Windows:** unsigned, so SmartScreen shows "More info → Run anyway" until a code-signing certificate is bought.
+- **macOS:** ad-hoc signed, so the first start needs right-click → Open (or Privacy & Security → Open Anyway). Removing that needs an Apple Developer account.

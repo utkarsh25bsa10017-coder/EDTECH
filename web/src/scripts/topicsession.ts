@@ -69,7 +69,7 @@ export async function startTopicPractice() {
     return;
   }
 
-  const q = new URLSearchParams({ limit: String(PAGE), offset: String(offset) });
+  const q = new URLSearchParams({ limit: String(Math.min(20, Math.max(PAGE, Math.floor(Number(qs.get('n')) || 0)))), offset: String(offset) });
   if (subject) q.set('subject', subject);
   if (topic) q.set('topic', topic);
   let data: QuestionsResponse;

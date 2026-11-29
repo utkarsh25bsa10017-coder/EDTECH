@@ -1,7 +1,8 @@
 // /<exam>/mocks/: every paper from GET /api/papers/{exam}, locked or not
 // (passes from /api/auth/me; admins see everything), with the student's best
 // and last score from GET /api/me/attempts.
-import { me } from './api.ts';
+import { me, tierFor, unlocks } from './api.ts';
+import { config } from './config.ts';
 import { initPrefs } from './prefs.ts';
 import {
   api,
@@ -30,6 +31,8 @@ const HEAD: Record<string, [string, string]> = {
   free: ['Free sets', 'मुफ़्त सेट'],
 };
 
+const price = (kind: string) => `₹${(config().tiers[tierFor(kind)]?.price ?? 0).toLocaleString('en-IN')}`;
+
 export async function initMocks() {
   const box = document.querySelector<HTMLElement>('[data-mocks]');
   if (!box) return;
@@ -53,7 +56,6 @@ export async function initMocks() {
 
   const user = await me();
   const all = !!user && user.role === 'admin';
-  const hasPass = !!user && (user.passes ?? []).includes(exam);
   let attempts: MyAttempt[] = [];
   if (user) {
     try {
@@ -81,7 +83,7 @@ export async function initMocks() {
   }
 
   function item(p: ListedPaper): string {
-    const open = p.free || all || hasPass;
+    const open = p.free || unlocks(user, exam, p.kind);
     const k = KIND[p.kind] ?? asBi(p.kind);
     const t = asBi(p.title, p.id);
     const tags = [
@@ -92,7 +94,7 @@ export async function initMocks() {
     const d = durationBi(Number(p.duration_minutes) || 0);
     const actions = open
       ? `<a class="btn btn-primary" href="${url(p, 'test')}">${bi(tr('Start test', 'टेस्ट शुरू करें'))}</a><a class="btn btn-quiet" href="${url(p, 'practice')}">${bi(tr('Practice', 'अभ्यास'))}</a>`
-      : `<a class="btn" href="${pricingHref()}">${bi(tr('Unlock', 'अनलॉक करें'))}</a>`;
+      : `<a class="btn btn-primary" href="${BASE}/buy/?exam=${exam}&tier=${tierFor(p.kind)}">${bi(tr(`Unlock for ${price(p.kind)}`, `${price(p.kind)} में अनलॉक करें`))}</a>`;
     return `<li class="paper-item ${open ? '' : 'locked'}">
       <div class="paper-meta">${tags}
         <h3 class="h-sm">${bi(t)}</h3>
@@ -106,7 +108,7 @@ export async function initMocks() {
   const groups = ORDER.map((kind) => [kind, list.filter((p) => (p.free ? 'free' : ORDER.includes(p.kind) ? p.kind : 'mock') === kind)] as const).filter(
     ([, ps]) => ps.length,
   );
-  const lockedAny = list.some((p) => !p.free) && !all && !hasPass;
+  const lockedAny = list.some((p) => !p.free && !unlocks(user, exam, p.kind));
   const note = lockedAny
     ? `<div class="panel unlock-note">
         <div><p class="unlock-h">${bi(tr('Paid papers open with a pack for this exam.', 'पेड प्रश्नपत्र इस परीक्षा के पैक से खुलते हैं।'))}</p>

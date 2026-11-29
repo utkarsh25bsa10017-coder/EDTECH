@@ -31,8 +31,14 @@ const chips = [
       <textarea id="chat-in" rows="1" maxlength="1000" placeholder="Type your question" data-ph-en="Type your question" data-ph-hi="अपना प्रश्न लिखें"></textarea>
       <button class="btn btn-primary" type="submit"><L en="Send" hi="भेजें" /></button>
     </form>
+    <p class="chat-wa muted small"><L en="AI assistant: it can make mistakes. Don't share phone numbers, passwords or payment details." hi="एआई सहायक: गलती हो सकती है। फ़ोन नंबर, पासवर्ड या भुगतान की जानकारी न लिखें।" /></p>
     {wa && <p class="chat-wa small"><a href={wa} target="_blank" rel="noopener"><L en="Prefer a person? Talk to us on WhatsApp" hi="किसी व्यक्ति से बात करनी है? व्हाट्सऐप पर संपर्क करें" /></a></p>}
   </div>
+  {wa && (
+    <a class="wa-fab" href={wa} target="_blank" rel="noopener" aria-label="Chat on WhatsApp" data-label-en="Chat on WhatsApp" data-label-hi="व्हाट्सऐप पर बात करें" title="WhatsApp">
+      <Icon name="whatsapp" size={26} />
+    </a>
+  )}
   <button class="chat-fab btn btn-primary" type="button" data-chat-open aria-expanded="false" aria-haspopup="dialog">
     <Icon name="chat" size={20} /><L en="Ask" hi="पूछें" />
   </button>
@@ -55,6 +61,17 @@ const chips = [
     padding-inline: 1.1rem;
     box-shadow: var(--shadow);
   }
+  .wa-fab {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: #128c4b;
+    color: #fff;
+    box-shadow: var(--shadow);
+  }
+  .chat.is-open .wa-fab,
   .chat.is-open .chat-fab {
     display: none;
   }
@@ -154,6 +171,10 @@ const chips = [
       width: calc(100vw - 24px);
       height: calc(100vh - 90px);
     }
+  }
+  /* Exam pages have the Buy bar at the bottom: keep clear of it. */
+  :global(body:has(.buybar:not(.away))) .chat:not(.is-open) {
+    bottom: calc(92px + env(safe-area-inset-bottom));
   }
   @media print {
     .chat {

@@ -1,8 +1,8 @@
-// "Full solutions and the next set on WhatsApp" + the ₹249 buy button, shown
-// after a free set. POST /api/leads with source "landing".
+// Shown after a free set: one large Buy tile built from the student's own result,
+// and a one-line WhatsApp link that opens a form (POST /api/leads with source "landing").
 import { api, ApiError } from './api.ts';
-import { config } from './config.ts';
-import { bi, esc, tr } from './paper.ts';
+import { config, type TierId } from './config.ts';
+import { bi, esc, tr, type Bi } from './paper.ts';
 import { track, wireBuyButtons } from './track.ts';
 
 /** Indian mobile: 10 digits starting 6–9, optional +91 / 0 prefix. Returns the 10 digits or null. */
@@ -13,34 +13,58 @@ export function normalisePhone(raw: string): string | null {
   return /^[6-9]\d{9}$/.test(d) ? d : null;
 }
 
-export function leadHtml(exam: string, idSuffix = 'r'): string {
+export interface Result {
+  right: number;
+  wrong: number;
+  skipped: number;
+  /** Weakest first. */
+  topics: { topic: Bi; right: number; total: number }[];
+}
+
+export function leadHtml(exam: string, idSuffix = 'r', r?: Result): string {
   const c = config();
   const examName = c.exams[exam] ?? { en: exam, hi: exam };
-  const link = c.buy[`${exam}:probable`];
-  const price = c.prices.probable ?? 249;
   const id = (s: string) => `lead-${s}-${idSuffix}`;
+  const t: TierId = c.noProbable.includes(exam) ? 'pass' : 'complete';
+  const i = c.tiers[t];
+  if (!i) return '';
+  const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
+  const url = (x: string) => `${esc(c.base)}/buy/?exam=${esc(exam)}&tier=${x}`;
+  // Everything said here comes from the test just taken or from what the pack holds.
+  const total = r ? r.right + r.wrong + r.skipped : 0;
+  const lost = r ? r.wrong + r.skipped : 0;
+  const weak = r ? r.topics.filter((x) => x.right < x.total).slice(0, 3) : [];
+  const { mocks, samples } = c.counts;
+  const head = !r || !total
+    ? tr('Ready for the full exam?', 'पूरी परीक्षा के लिए तैयार हैं?')
+    : lost === 0
+      ? tr(`${total} out of ${total}. Now try it at full length.`, `${total} में से ${total}। अब पूरी लंबाई का पेपर दें।`)
+      : tr(`You lost ${lost} of ${total}. You can fix that before the exam.`, `${total} में से ${lost} छूटे। परीक्षा से पहले इन्हें सुधार सकते हैं।`);
+  const why = weak.length
+    ? tr(`Work on ${weak.map((w) => w.topic.en).join(', ')} first. The pack has every practice question on these topics, plus ${mocks} full mocks to check you have improved.`, `पहले ${weak.map((w) => w.topic.hi).join(', ')} पर काम करें। पैक में इन टॉपिक के सभी अभ्यास प्रश्न हैं, और सुधार जांचने के लिए ${mocks} फ़ुल मॉक।`)
+    : tr(`${mocks} full mocks and ${samples} sample papers show whether you can hold this score for the whole paper.`, `${mocks} फ़ुल मॉक और ${samples} सैंपल पेपर बताएंगे कि यह स्कोर पूरे पेपर में टिकता है या नहीं।`);
   return `<section class="next-step" aria-labelledby="${id('h')}">
-    <div class="panel lead-card">
-      <h3 id="${id('h')}">${bi(tr('Get full solutions and the next set on WhatsApp', 'पूरे हल और अगला सेट व्हाट्सऐप पर पाएं'))}</h3>
-      <p class="muted">${bi(tr('Free. One practice set and a few tips a week. Stop any time by replying STOP.', 'मुफ़्त। हफ़्ते में एक अभ्यास सेट और कुछ सुझाव। STOP लिखकर कभी भी बंद करें।'))}</p>
+    <div class="panel buy-hero">
+      <p class="eyebrow">${bi(examName)} · ${bi(i.name)}</p>
+      <h2 id="${id('h')}">${bi(head)}</h2>
+      <p class="buy-why">${bi(why)}</p>
+      <ul class="list-check">${i.includes.filter((x) => !(c.noProbable.includes(exam) && x.en.startsWith('Most-probable'))).map((x) => `<li>${bi(x)}</li>`).join('')}</ul>
+      <a class="btn btn-block btn-primary buy-btn buy-cta" href="${url(t)}" data-buy="${t}" data-exam="${esc(exam)}" data-price="${i.price}">${bi(tr(`Buy now · ${inr(i.price)}`, `अभी खरीदें · ${inr(i.price)}`))}</a>
+      <p class="buy-assure small">${bi(tr('One payment, no subscription. 7-day refund policy. Opens right after payment.', 'एक भुगतान, कोई सब्सक्रिप्शन नहीं। 7 दिन की रिफ़ंड नीति। भुगतान के तुरंत बाद खुलता है।'))}</p>
+      <p class="buy-other small">${bi(tr('Smaller packs:', 'छोटे पैक:'))} <a href="${url('fast2')}" data-buy="fast2" data-exam="${esc(exam)}" data-price="${c.tiers.fast2.price}">${bi(c.tiers.fast2.name)} ${inr(c.tiers.fast2.price)}</a>${c.noProbable.includes(exam) ? '' : ` · <a href="${url('probable')}" data-buy="probable" data-exam="${esc(exam)}" data-price="${c.tiers.probable.price}">${bi(c.tiers.probable.name)} ${inr(c.tiers.probable.price)}</a> <span class="muted">(${bi(c.basis)})</span>`}</p>
+    </div>
+    <details class="lead-card">
+      <summary>${bi(tr('Ask on WhatsApp', 'व्हाट्सऐप पर पूछें'))}</summary>
       <form class="form" data-lead novalidate>
         <label class="field"><span>${bi(tr('WhatsApp number', 'व्हाट्सऐप नंबर'))}</span>
           <span class="phone-in"><span class="cc" aria-hidden="true">+91</span><input name="phone" id="${id('p')}" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="14" required placeholder="98765 43210" aria-describedby="${id('e')}" /></span>
         </label>
-        <label class="field"><span>${bi(tr('Name (optional)', 'नाम (वैकल्पिक)'))}</span><input name="name" type="text" autocomplete="name" maxlength="60" /></label>
-        <label class="check"><input type="checkbox" name="consent" required /> <span>${bi(tr('I agree to receive messages from Prashnottar on WhatsApp about my exam. I can opt out any time.', 'मैं अपनी परीक्षा के बारे में प्रश्नोत्तर से व्हाट्सऐप पर संदेश पाने के लिए सहमत हूं। मैं कभी भी बंद कर सकता/सकती हूं।'))}</span></label>
+        <label class="check"><input type="checkbox" name="consent" required /> <span class="small">${bi(tr('Prashnottar may message me on WhatsApp about my exam. I can opt out any time.', 'प्रश्नोत्तर मेरी परीक्षा के बारे में व्हाट्सऐप पर संदेश भेज सकता है। मैं कभी भी बंद कर सकता/सकती हूं।'))}</span></label>
         <p class="form-err" id="${id('e')}" role="alert" hidden></p>
-        <button class="btn btn-primary btn-block" type="submit">${bi(tr('Send it on WhatsApp', 'व्हाट्सऐप पर भेजें'))}</button>
+        <button class="btn" type="submit">${bi(tr('Send', 'भेजें'))}</button>
       </form>
-      <div class="lead-done" data-lead-done hidden role="status"><p><strong>${bi(tr('Done. We will message you on WhatsApp shortly.', 'हो गया। हम जल्द ही आपको व्हाट्सऐप पर संदेश भेजेंगे।'))}</strong></p></div>
-    </div>
-    <div class="panel buy-card">
-      <p class="eyebrow">${bi(examName)}</p>
-      <h3>${bi(tr('Most-probable set', 'संभावित प्रश्न सेट'))} <span class="price">₹${price}</span></h3>
-      <p class="muted">${bi(tr('The questions most likely to come, picked from past-paper trends, with full solutions.', 'पिछले प्रश्नपत्रों के रुझान से चुने गए सबसे संभावित प्रश्न, पूरे हल के साथ।'))}</p>
-      ${link ? `<a class="btn btn-block" href="${esc(link.href)}" data-buy="probable" data-exam="${esc(exam)}" data-price="${price}" ${link.live ? 'rel="noopener"' : ''}>${bi(tr(`Buy for ₹${price}`, `₹${price} में खरीदें`))}</a>` : ''}
-      <p class="muted small">${bi(tr('One-time payment. 7-day refund policy.', 'एक बार भुगतान। 7 दिन की रिफ़ंड नीति।'))}</p>
-    </div>
+      <div class="lead-done" data-lead-done hidden role="status"><p><strong>${bi(tr('Done. We will message you shortly.', 'हो गया। हम जल्द ही संदेश भेजेंगे।'))}</strong></p></div>
+    </details>
   </section>`;
 }
 

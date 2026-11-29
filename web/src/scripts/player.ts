@@ -3,6 +3,7 @@
 import { config } from './config.ts';
 import { BASE, loadErrorHtml, loadPaper, PaperLoadError, tr } from './paper.ts';
 import { initPrefs } from './prefs.ts';
+import { needsChoice, showChoice } from './pretest.ts';
 
 type Mode = 'practice' | 'test' | 'omr' | 'booklet' | 'sheet';
 const MODES: Mode[] = ['practice', 'test', 'omr', 'booklet', 'sheet'];
@@ -29,6 +30,11 @@ export async function startPlayer() {
   const examHref = `${BASE}/${paper.exam}/`;
   const examName = config().exams[paper.exam] ?? tr(paper.exam, paper.exam);
   document.title = `${paper.title.en} · ${examName.en} | Prashnottar`;
+  if (embedded && (mode === 'practice' || mode === 'test' || mode === 'omr') && (await needsChoice(paper))) {
+    const chosen = showChoice(root, paper, link, mode === 'omr' ? 'test' : mode);
+    initPrefs(root);
+    await chosen;
+  }
   root.innerHTML = '';
 
   if (mode === 'practice') {

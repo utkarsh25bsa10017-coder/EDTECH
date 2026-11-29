@@ -1,0 +1,29 @@
+---
+import Base from '../../layouts/Base.astro';
+import L from '../../components/L.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { EXAMS, EXAM_INFO, type Exam } from '../../lib/exams.ts';
+import { pyqLabel } from '../../lib/pricing.ts';
+import { examUrl } from '../../lib/url.ts';
+
+export function getStaticPaths() {
+  return EXAMS.map((exam) => ({ params: { exam } }));
+}
+const exam = Astro.params.exam as Exam;
+const info = EXAM_INFO[exam];
+const label = pyqLabel(exam);
+---
+<Base title={`${info.short.en}: ${label.en.toLowerCase()}`} description={`${info.name.en}: original previous-year papers with official answer keys where available.`} exam={exam}>
+  <div class="container narrow">
+    <Breadcrumbs items={[{ label: info.short, href: examUrl(exam) }, { label, href: '' }]} />
+  </div>
+  <section class="container narrow block">
+    <h1><L t={label} /></h1>
+    <p class="muted"><L en="Original papers as printed by the commission. A solved paper comes with the commission's own answer key." hi="आयोग के छपे मूल प्रश्नपत्र। हल प्रश्नपत्र के साथ आयोग की अपनी उत्तर कुंजी मिलती है।" /></p>
+    <div data-pyq data-exam={exam}><p class="muted"><L en="Loading…" hi="लोड हो रहा है…" /></p></div>
+  </section>
+</Base>
+<script>
+  import { initPyq } from '../../scripts/pyqpage.ts';
+  void initPyq();
+</script>

@@ -33,6 +33,8 @@ export interface MyAttempt {
   total: number;
   topics: Record<string, [number, number]> | null;
   created_at: number;
+  /** Newest 60 attempts only, when asked for. */
+  detail?: unknown;
 }
 
 export interface ListedPaper {
@@ -67,11 +69,12 @@ export function pickerHref(exam: string, subject?: string | null): string {
   return `${BASE}/${exam}/practice/${subject ? `?subject=${encodeURIComponent(subject)}` : ''}`;
 }
 
-export function sessionHref(exam: string, o: { subject?: string | null; topic?: string | null; offset?: number }): string {
+export function sessionHref(exam: string, o: { subject?: string | null; topic?: string | null; offset?: number; n?: number }): string {
   const q = new URLSearchParams();
   if (o.subject) q.set('subject', o.subject);
   if (o.topic) q.set('topic', o.topic);
   if (o.offset) q.set('offset', String(o.offset));
+  if (o.n) q.set('n', String(o.n));
   return `${BASE}/${exam}/practice/topic/?${q}`;
 }
 
@@ -122,10 +125,11 @@ export function examName(exam: string): Bi {
 }
 
 /** Signed-in user's attempts (newest first), or null when signed out. */
-export async function myAttempts(exam?: string, limit = 500): Promise<MyAttempt[] | null> {
+export async function myAttempts(exam?: string, limit = 500, detail = false): Promise<MyAttempt[] | null> {
   try {
     const q = new URLSearchParams({ limit: String(limit) });
     if (exam) q.set('exam', exam);
+    if (detail) q.set('detail', '1');
     return await api<MyAttempt[]>(`/api/me/attempts?${q}`);
   } catch (e) {
     if (e instanceof ApiError && e.status === 401) return null;

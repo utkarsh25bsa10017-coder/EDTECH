@@ -1,0 +1,110 @@
+---
+// What each pack gives and doesn't give, for one exam.
+import L from './L.astro';
+import type { Exam } from '../lib/exams.ts';
+import { BUNDLES, BUNDLE_INFO, PYQ_COUNTS, TIER_INFO, features, rupees, tiersFor, type Tier } from '../lib/pricing.ts';
+
+interface Props {
+  exam: Exam;
+}
+const { exam } = Astro.props;
+const bundles = BUNDLES.filter((b) => BUNDLE_INFO[b].exams.includes(exam)).map((b) => BUNDLE_INFO[b]);
+const TIERS = tiersFor(exam);
+const cols: { key: Tier | 'bundle'; name: (typeof TIER_INFO)[Tier]['name']; price: number }[] = [
+  ...TIERS.map((t) => ({ key: t, name: TIER_INFO[t].name, price: TIER_INFO[t].price })),
+  ...bundles.map((b) => ({ key: 'bundle' as const, name: b.name, price: b.price })),
+];
+const rows = features(exam).filter((f) => bundles.length || !(f.has.bundle === true && !TIERS.some((t) => f.has[t])));
+const n = PYQ_COUNTS[exam];
+---
+<div class="panel checklist">
+  <h3 class="h-sm"><L en="What you get in each pack" hi="हर पैक में क्या मिलता है" /></h3>
+  <div class="scroll" tabindex="0" role="region" aria-label="Pack comparison">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col"><span class="sr-only"><L en="Feature" hi="सुविधा" /></span></th>
+          {cols.map((c) => <th scope="col"><L t={c.name} /><span class="price">{rupees(c.price)}</span></th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((f) => (
+          <tr>
+            <th scope="row"><L t={f.name} /></th>
+            {cols.map((c) => {
+              const v = f.has[c.key];
+              return v ? (
+                <td><span class="yes" aria-hidden="true">✓</span><span class:list={[v === true ? 'sr-only' : 'lim']}>{v === true ? <L en="Included" hi="शामिल" /> : <L t={v} />}</span></td>
+              ) : (
+                <td><span class="no" aria-hidden="true">✗</span><span class="sr-only"><L en="Not included" hi="शामिल नहीं" /></span></td>
+              );
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="muted small">
+    {n.solved > 0 && <L en={`Previous-year solved papers: ${n.solved} original ${n.solved === 1 ? 'paper' : 'papers'} with the official answer key${n.unsolved ? `, plus ${n.unsolved} without a key` : ''}.`} hi={`पिछले वर्षों के हल प्रश्नपत्र: आधिकारिक उत्तर कुंजी सहित ${n.solved} मूल प्रश्नपत्र${n.unsolved ? `, और बिना कुंजी के ${n.unsolved}` : ''}।`} />}
+    {n.solved === 0 && <L en={`Previous-year papers: ${n.unsolved} original papers. The official answer keys are not available yet.`} hi={`पिछले वर्षों के प्रश्नपत्र: ${n.unsolved} मूल प्रश्नपत्र। आधिकारिक उत्तर कुंजी अभी उपलब्ध नहीं है।`} />}
+  </p>
+</div>
+
+<style>
+  .checklist {
+    margin-top: 1rem;
+  }
+  .scroll {
+    position: relative; /* keeps the screen-reader labels inside the scroller */
+    overflow-x: auto;
+    margin-inline: -0.25rem;
+  }
+  table {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100%;
+    font-size: 0.95rem;
+  }
+  th,
+  td {
+    padding: 0.6rem 0.5rem;
+    border-bottom: 1px solid var(--line);
+    text-align: center;
+    min-width: 92px;
+  }
+  thead th {
+    font-size: 0.88rem;
+    line-height: 1.25;
+    vertical-align: bottom;
+  }
+  thead .price {
+    display: block;
+    font-size: 1rem;
+  }
+  th[scope='row'],
+  thead th:first-child {
+    text-align: left;
+    font-weight: 500;
+    position: sticky;
+    left: 0;
+    background: var(--panel-solid);
+    min-width: 132px;
+    z-index: 1;
+  }
+  .yes,
+  .no {
+    font-weight: 700;
+    font-size: 1.15rem;
+    line-height: 1;
+  }
+  .yes {
+    color: var(--ok);
+  }
+  .no {
+    color: var(--bad);
+  }
+  .lim {
+    display: block;
+    font-size: 0.82rem;
+  }
+</style>

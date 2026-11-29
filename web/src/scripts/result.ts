@@ -71,10 +71,10 @@ export function score(paper: PaperData, list: Item[], answers: Answers): Outcome
 }
 
 /** Body for POST /api/attempts. */
-export function attemptBody(paper: PaperData, list: Item[], answers: Answers, o: Outcome) {
+export function attemptBody(paper: PaperData, list: Item[], answers: Answers, o: Outcome, detail?: unknown) {
   const topics: Record<string, [number, number]> = {};
   for (const t of o.topics) topics[t.topic.en] = [t.right, t.total];
-  return { exam: paper.exam, paper: paper.id, answers: list.map((it) => answers[it.i] ?? null), score: o.score, total: o.max, topics };
+  return { exam: paper.exam, paper: paper.id, answers: list.map((it) => answers[it.i] ?? null), score: o.score, total: o.max, topics, detail };
 }
 
 function pct(n: number, d: number) {
@@ -129,7 +129,8 @@ export function optionList(q: Question, chosen: number | null, reveal: boolean):
     .join('')}</ol>`;
 }
 
-export function solutionsHtml(list: Item[], answers: Answers, marked?: boolean[]): string {
+/** ms = time per question, if it was measured. */
+export function solutionsHtml(list: Item[], answers: Answers, marked?: boolean[], ms?: number[]): string {
   const filters = `<div class="seg" role="group" aria-label="Filter" data-sol-filter>
     <button type="button" class="seg-b" aria-pressed="true" data-f="all">${bi(tr('All', 'सभी'))}</button>
     <button type="button" class="seg-b" aria-pressed="false" data-f="wrong">${bi(tr('Wrong', 'गलत'))}</button>
@@ -142,7 +143,7 @@ export function solutionsHtml(list: Item[], answers: Answers, marked?: boolean[]
       const v = verdict(it.q, a);
       const badge = v === 'right' ? `<span class="tag tag-ok">${bi(tr('Right', 'सही'))}</span>` : v === 'wrong' ? `<span class="tag tag-bad">${bi(tr('Wrong', 'गलत'))}</span>` : `<span class="tag">${bi(tr('Skipped', 'छोड़ा'))}</span>`;
       return `<article class="sol" data-v="${v}" data-m="${marked?.[it.i] ? 1 : 0}">
-        <header class="sol-h"><span class="qno">Q${it.n}</span>${badge}<span class="muted small">${bi(it.q.topic)}</span></header>
+        <header class="sol-h"><span class="qno">Q${it.n}</span>${badge}${ms && ms[it.i] > 0 ? `<span class="tag">${fmtTime(ms[it.i] / 1000)}</span>` : ''}<span class="muted small">${bi(it.q.topic)}</span></header>
         <div class="q-text">${bi(it.q.text, 'p')}</div>
         ${optionList(it.q, a, true)}
         <div class="expl"><strong>${bi(tr('Explanation', 'व्याख्या'))}:</strong> ${bi(it.q.explanation)}</div>

@@ -3,6 +3,13 @@
 
 mod api;
 mod auth;
+mod chatbot;
+mod google;
+mod limits;
+mod checkout;
+mod openrouter;
+mod plan;
+mod pyq;
 mod claude;
 mod content;
 mod db;
@@ -31,6 +38,7 @@ pub struct Config {
     pub free_papers_dir: PathBuf,
     pub paid_papers_dir: PathBuf,
     pub bank_dir: PathBuf,
+    pub pyq_dir: PathBuf,
     pub site_url: String,
     pub admin_username: String,
     pub admin_phone: String,
@@ -38,7 +46,21 @@ pub struct Config {
     pub automation_key: String,
     pub anthropic_key: String,
     pub chat_model: String,
+    pub google_id: String,
+    pub google_secret: String,
+    pub google_auth_url: String,
+    pub google_token_url: String,
+    pub openrouter_key: String,
+    pub openrouter_api: String,
+    /// Free models in the order they are tried; "!" = only where prompts are not used for training.
+    pub chat_free_models: Vec<String>,
+    /// Requests a day to OpenRouter (its free tier stops at 1000).
+    pub chat_daily_limit: u32,
+    pub razorpay_key_id: String,
+    pub razorpay_key_secret: String,
+    /// Webhook secret.
     pub razorpay_secret: String,
+    pub razorpay_api: String,
     pub pass_days: i64,
     pub cors_origins: Vec<String>,
     pub secure_cookies: bool,
@@ -63,6 +85,7 @@ impl Config {
             web_dist: PathBuf::from(env_or("WEB_DIST", &root.join("web/dist").to_string_lossy())),
             free_papers_dir: PathBuf::from(env_or("FREE_PAPERS_DIR", &root.join("web/src/data/papers").to_string_lossy())),
             paid_papers_dir: PathBuf::from(env_or("PAID_PAPERS_DIR", &root.join("content/papers").to_string_lossy())),
+            pyq_dir: PathBuf::from(env_or("PYQ_DIR", &root.join("content/pyq_papers").to_string_lossy())),
             bank_dir: PathBuf::from(env_or("BANK_DIR", &root.join("content/bank").to_string_lossy())),
             site_url: env_or("PUBLIC_SITE_URL", "http://localhost:8787").trim_end_matches('/').to_string(),
             admin_username: env_or("ADMIN_USERNAME", "admin"),
@@ -70,8 +93,26 @@ impl Config {
             admin_password: env_or("ADMIN_PASSWORD", ""),
             automation_key: env_or("AUTOMATION_KEY", ""),
             anthropic_key: env_or("ANTHROPIC_API_KEY", ""),
+            google_id: env_or("GOOGLE_CLIENT_ID", ""),
+            google_secret: env_or("GOOGLE_CLIENT_SECRET", ""),
+            google_auth_url: env_or("GOOGLE_AUTH_URL", "https://accounts.google.com/o/oauth2/v2/auth"),
+            google_token_url: env_or("GOOGLE_TOKEN_URL", "https://oauth2.googleapis.com/token"),
+            openrouter_key: env_or("OPENROUTER_API_KEY", ""),
+            openrouter_api: env_or("OPENROUTER_API_BASE", "https://openrouter.ai/api/v1").trim_end_matches('/').to_string(),
+            chat_free_models: env_or(
+                "CHAT_FREE_MODELS",
+                "google/gemma-4-31b-it:free!,google/gemma-4-26b-a4b-it:free!,nvidia/nemotron-3.5-super-vl:free,nvidia/nemotron-3-ultra-550b-a55b:free",
+            )
+            .split(',')
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty())
+            .collect(),
+            chat_daily_limit: env_or("CHAT_DAILY_LIMIT", "900").parse().unwrap_or(900),
             chat_model: env_or("CHAT_MODEL", "claude-opus-5-5"),
+            razorpay_key_id: env_or("RAZORPAY_KEY_ID", ""),
+            razorpay_key_secret: env_or("RAZORPAY_KEY_SECRET", ""),
             razorpay_secret: env_or("RAZORPAY_WEBHOOK_SECRET", ""),
+            razorpay_api: env_or("RAZORPAY_API_BASE", "https://api.razorpay.com/v1").trim_end_matches('/').to_string(),
             pass_days: env_or("PASS_DAYS", "365").parse().unwrap_or(365),
             cors_origins: env_or("CORS_ORIGINS", "")
                 .split(',')
@@ -107,6 +148,12 @@ pub struct AppState {
     pub http: reqwest::Client,
     /// ip -> (window start, count) for the public chatbot
     pub rate: Arc<Mutex<HashMap<String, (i64, u32)>>>,
+    pub chat: Arc<chatbot::ChatState>,
+    pub limits: Arc<limits::Limits>,
+    /// Compared against when a sign-in names an unknown number.
+    pub dummy_hash: Arc<str>,
+    /// Signs five-minute file links; new on every start.
+    pub link_key: Arc<[u8; 32]>,
     /// question id -> bank file it lives in
     pub qfiles: Arc<Mutex<HashMap<String, PathBuf>>>,
     /// Held while a bank file is read, edited and written back, so two status
@@ -151,8 +198,8 @@ async fn main() {
         }
         _ => tracing::warn!("ADMIN_PHONE (10 digits) / ADMIN_PASSWORD not set: no admin account will be created"),
     }
-    if cfg.anthropic_key.is_empty() {
-        tracing::warn!("ANTHROPIC_API_KEY not set: the chatbot will answer with a fallback message");
+    if cfg.anthropic_key.is_empty() && cfg.openrouter_key.is_empty() {
+        tracing::warn!("OPENROUTER_API_KEY / ANTHROPIC_API_KEY not set: the chatbot will answer with a fallback message");
     }
 
     let state = AppState {
@@ -163,6 +210,10 @@ async fn main() {
             .build()
             .expect("http client"),
         rate: Arc::new(Mutex::new(HashMap::new())),
+        chat: Arc::default(),
+        limits: Arc::default(),
+        dummy_hash: auth::hash_password("not a real password").into(),
+        link_key: Arc::new(rand::random()),
         qfiles: Arc::new(Mutex::new(HashMap::new())),
         bank_write: Arc::new(Mutex::new(())),
     };
@@ -175,27 +226,42 @@ async fn main() {
     let api = Router::new()
         .route("/auth/login", post(api::login))
         .route("/auth/register", post(api::register))
+        .route("/auth/google/start", get(google::start))
+        .route("/auth/google/callback", get(google::callback))
+        .route("/auth/phone", post(google::set_phone))
         .route("/auth/logout", post(api::logout))
         .route("/auth/me", get(api::me))
         .route("/leads", post(api::create_lead))
         .route("/attempts", post(api::create_attempt))
-        .route("/chat", post(api::chat))
+        .route("/chat", post(chatbot::chat))
         .route("/papers/{exam}", get(api::list_papers))
         .route("/papers/{exam}/{id}", get(api::get_paper))
         .route("/practice/{exam}/topics", get(api::practice_topics))
         .route("/practice/{exam}/questions", get(api::practice_questions))
+        .route("/pyq/{exam}", get(pyq::list_route))
+        .route("/pyq/{exam}/{id}", get(pyq::get))
+        .route("/pyq/{exam}/{id}/{file}", get(pyq::file))
+        .route("/pyq/{exam}/{id}/{file}/link", get(pyq::link))
+        .route("/plan/{exam}", get(plan::get).post(plan::save))
         .route("/me/attempts", get(api::my_attempts))
         .route("/whatsapp/webhook", get(api::wa_verify).post(api::wa_webhook))
         .route("/bot/whatsapp", post(api::bot_whatsapp))
         .route("/automation/followups", get(api::due_followups))
         .route("/automation/followups/{lead_id}", post(api::mark_followup))
+        .route("/exams/status", get(chatbot::status))
+        .route("/automation/exam-updates", post(chatbot::ingest))
+        .route("/admin/exam-info", get(chatbot::admin_list).post(chatbot::admin_note))
+        .route("/admin/exam-info/facts/{exam}", post(chatbot::admin_fact))
+        .route("/admin/exam-info/updates/{id}", post(chatbot::admin_hide))
         .route("/admin/stats", get(api::admin_stats))
         .route("/admin/leads", get(api::admin_leads))
         .route("/admin/questions", get(api::admin_questions))
         .route("/admin/questions/{id}", patch(api::admin_update_question))
         .route("/admin/attempts", get(api::admin_attempts))
         .route("/admin/reload", post(api::admin_reload))
-        .route("/payments/razorpay", post(api::razorpay_webhook))
+        .route("/payments/razorpay", post(checkout::webhook))
+        .route("/checkout/order", post(checkout::create_order))
+        .route("/checkout/verify", post(checkout::verify))
         .route("/health", get(|| async { "ok" }));
 
     let mut origins: Vec<HeaderValue> = ["tauri://localhost", "http://tauri.localhost", "https://tauri.localhost"]
@@ -222,6 +288,7 @@ async fn main() {
     let app = Router::new()
         .nest("/api", api.with_state(state))
         .fallback_service(static_files)
+        .layer(axum::middleware::map_response(security_headers))
         .layer(cors);
 
     let addr = SocketAddr::from(([0, 0, 0, 0], port));
@@ -233,4 +300,22 @@ async fn main() {
         })
         .await
         .expect("server");
+}
+
+/// Same policy as web/vercel.json (the production site is served by Vercel).
+const CSP: &str = "default-src 'self'; script-src 'self' 'unsafe-inline' https://checkout.razorpay.com https://cdn.razorpay.com https://connect.facebook.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.razorpay.com https://www.facebook.com; font-src 'self' data:; connect-src 'self' https://*.razorpay.com https://www.facebook.com https://connect.facebook.net; frame-src https://*.razorpay.com; object-src 'none'; base-uri 'self'; form-action 'self' https://*.razorpay.com; frame-ancestors 'none'";
+
+async fn security_headers<B>(mut res: axum::http::Response<B>) -> axum::http::Response<B> {
+    let h = res.headers_mut();
+    for (k, v) in [
+        ("x-content-type-options", "nosniff"),
+        ("x-frame-options", "DENY"),
+        ("referrer-policy", "strict-origin-when-cross-origin"),
+        ("permissions-policy", "camera=(), microphone=(), geolocation=()"),
+        ("strict-transport-security", "max-age=31536000"),
+        ("content-security-policy", CSP),
+    ] {
+        h.entry(k).or_insert(HeaderValue::from_static(v));
+    }
+    res
 }

@@ -10,7 +10,7 @@ export const DESCRIPTION =
 /** API origin. Empty = same origin (the Rust server serves this build). The native app sets a full URL. */
 export const API_BASE: string = (import.meta.env.PUBLIC_API_BASE ?? '').replace(/\/+$/, '');
 /** WhatsApp number in international format without +, e.g. 919876543210. Empty = link hidden. */
-export const WHATSAPP_NUMBER: string = (import.meta.env.PUBLIC_WHATSAPP_NUMBER ?? '').replace(/\D/g, '');
+export const WHATSAPP_NUMBER: string = (import.meta.env.PUBLIC_WHATSAPP_NUMBER || '916393742470').replace(/\D/g, '');
 export const META_PIXEL_ID: string = (import.meta.env.PUBLIC_META_PIXEL_ID ?? '').trim();
 
 export function whatsappUrl(text?: string): string | undefined {
