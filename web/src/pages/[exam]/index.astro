@@ -72,6 +72,10 @@ const tiles: { name: { en: string; hi: string }; note: { en: string; hi: string 
     <PricingLadder exam={exam} compare={false} />
   </section>
 
+  <section class="container block" id="compare" aria-label="Compare packs">
+    <Checklist exam={exam} />
+  </section>
+
   <section class="container block" id="papers" aria-labelledby="papers-h">
     <h2 id="papers-h"><L en="Papers" hi="प्रश्नपत्र" /></h2>
     <div class="panel papers-box">
@@ -102,9 +106,6 @@ const tiles: { name: { en: string; hi: string }; note: { en: string; hi: string 
       <p class="muted small syl-foot"><L en="Summarised from published syllabi. The official notification is final." hi="प्रकाशित पाठ्यक्रम का सार। आधिकारिक अधिसूचना ही अंतिम है।" /></p>
     </details>
   </section>
-  <section class="container block" id="compare" aria-label="Compare packs">
-    <Checklist exam={exam} />
-  </section>
 </Base>
 
 <script>
@@ -115,6 +116,10 @@ const tiles: { name: { en: string; hi: string }; note: { en: string; hi: string 
 </script>
 
 <style>
+  /* "See all packs" stops below the sticky header. */
+  section[id] {
+    scroll-margin-top: 5.75rem;
+  }
   .lead {
     font-size: 1.1rem;
     color: var(--ink-2);
@@ -141,7 +146,7 @@ const tiles: { name: { en: string; hi: string }; note: { en: string; hi: string 
   .meta dd {
     margin: 0;
   }
-  /* Closed by default, so the comparison is one short scroll below the papers. */
+  /* Closed by default, to keep the page short. */
   .syl summary {
     cursor: pointer;
     min-height: var(--tap);

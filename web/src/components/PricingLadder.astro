@@ -6,7 +6,7 @@ import { BUNDLES, BUNDLE_INFO, BUNDLE_SAVING, TIER_INFO, includesFor, leadTier, 
 
 interface Props {
   exam: Exam;
-  /** The exam page shows the comparison itself, at the end. */
+  /** The exam page shows the comparison itself, right after the packs. */
   compare?: boolean;
 }
 const { exam, compare = true } = Astro.props;
