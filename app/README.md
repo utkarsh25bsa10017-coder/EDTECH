@@ -8,11 +8,11 @@ A Tauri 2 shell written in Rust. It bundles the website build (`../web/dist`), s
 
 | System | Versions | Download |
 |---|---|---|
-| Android | 7.0 to 15, all four processor types | one APK |
+| Android | 8.0 to 15, all four processor types | one APK |
 | Windows | Server 2022 and 2025 (same base as Windows 10/11), Windows 11 ARM | x64, x86 (32-bit), ARM64 installers |
-| macOS | 14, 15 (Intel and Apple silicon), 26; built for 10.15 and later | one universal .dmg |
+| macOS | 15 (Intel and Apple silicon), 26; built for 10.15 and later | one universal .dmg |
 
-Windows 7 and 8.1 can't run it: Microsoft ended WebView2 for them and Rust no longer supports them. The website works there.
+Android 7 and older can't run it (a Tauri library needs Android 8). Windows 7 and 8.1 can't either: Microsoft ended WebView2 for them and Rust no longer supports them. The website works there.
 
 ## Signing
 

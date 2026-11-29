@@ -3,7 +3,7 @@
 set -euo pipefail
 APK=$1; P=in.prashnottar.app; mkdir -p shots
 adb install -r "$APK"
-adb logcat -c
+adb logcat -c || true
 start() { adb shell monkey -p $P -c android.intent.category.LAUNCHER 1 >/dev/null; }
 alive() { [ -n "$(adb shell pidof $P | tr -d '\r')" ]; }
 start; sleep 25
@@ -23,15 +23,13 @@ alive || { adb logcat -d | tail -150; echo "FAIL: not running after restart"; ex
 adb exec-out screencap -p > shots/4-restart.png
 adb logcat -d > shots/logcat.txt
 if grep -E "FATAL EXCEPTION|Fatal signal|ANR in $P" shots/logcat.txt | head; grep -qE "FATAL EXCEPTION.*|Fatal signal" shots/logcat.txt && grep -A3 -E "FATAL EXCEPTION|Fatal signal" shots/logcat.txt | grep -q "$P"; then echo "FAIL: crash"; exit 1; fi
-python3 - <<'P'
-import subprocess,sys
-try:
-    from PIL import Image
-except ImportError:
-    subprocess.check_call([sys.executable,"-m","pip","install","-q","--break-system-packages","pillow"]); from PIL import Image
-im=Image.open("shots/1-start.png").convert("L"); n=len(set(im.resize((200,300)).getdata()))
-print("distinct shades on start screen:",n)
-sys.exit("FAIL: blank screen" if n<24 else 0)
-P
+python3 - <<'PY'
+import sys
+from PIL import Image
+im = Image.open("shots/1-start.png").convert("L")
+n = len(set(im.resize((200, 300)).getdata()))
+print("distinct shades on start screen:", n)
+sys.exit("FAIL: blank screen" if n < 24 else 0)
+PY
 adb uninstall $P
 echo PASS

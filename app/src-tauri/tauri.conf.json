@@ -25,6 +25,6 @@
       "nsis": { "installMode": "currentUser", "languages": ["English", "Hindi"], "displayLanguageSelector": false }
     },
     "macOS": { "minimumSystemVersion": "10.15", "signingIdentity": "-" },
-    "android": { "minSdkVersion": 24, "versionCode": 10000 }
+    "android": { "minSdkVersion": 26, "versionCode": 10000 }
   }
 }

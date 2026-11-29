@@ -1,6 +1,6 @@
 # Builds the native app for Android, Windows and macOS, then installs and starts
 # every build on real systems: Windows Server 2022/2025 and Windows 11 ARM, macOS
-# 14/15/26 and Android 7 to 15. Runs on demand, on tags app-v*, and when the app,
+# 15 (Intel and Apple silicon) and 26, and Android 8 to 15. Runs on demand, on tags app-v*, and when the app,
 # the site or this file changes on a branch other than main.
 name: App builds
 
@@ -58,6 +58,7 @@ jobs:
           npm install
           npx tauri icon app-icon.svg
           npx tauri android init --ci
+          cp android/MainActivity.kt src-tauri/gen/android/app/src/main/java/in/prashnottar/app/MainActivity.kt
           npx tauri android build --apk --aab
       - name: Collect, and sign a copy with a throwaway key for the emulator tests
         run: |
@@ -80,11 +81,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [24, 26, 28, 30, 31, 33, 34, 35]
+        api: [26, 28, 29, 30, 31, 33, 34, 35]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { name: android-test, path: test }
+      - run: pip install --break-system-packages -q pillow || pip install -q pillow
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
@@ -177,7 +179,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-14, macos-15, macos-15-intel, macos-26]
+        os: [macos-15, macos-15-intel, macos-26]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4

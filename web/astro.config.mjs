@@ -32,4 +32,10 @@ export default defineConfig({
   build: { format: 'directory' },
   integrations: site ? [sitemap()] : [],
   devToolbar: { enabled: false },
+  // The apps run on the system's own browser engine: Safari 13 on macOS 10.15 and
+  // unpatched Android 8-10 WebViews need older syntax than Vite's default.
+  vite: {
+    css: { transformer: 'lightningcss', lightningcss: { targets: { chrome: 60 << 16, safari: 13 << 16, firefox: 78 << 16 } } },
+    build: { target: ['chrome64', 'safari13'], cssMinify: 'lightningcss' },
+  },
 });
