@@ -82,6 +82,13 @@ jobs:
       fail-fast: false
       matrix:
         api: [26, 28, 29, 30, 31, 33, 34, 35]
+        run: [1]
+        include:
+          # Android 13 once failed to start in CI without a crash: run it more often.
+          - { api: 33, run: 2 }
+          - { api: 33, run: 3 }
+          - { api: 33, run: 4 }
+          - { api: 33, run: 5 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -99,7 +106,7 @@ jobs:
           script: bash app/test/android.sh test/app.apk
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: "shots-android-${{ matrix.api }}", path: shots }
+        with: { name: "shots-android-${{ matrix.api }}-${{ matrix.run }}", path: shots }
 
   windows:
     needs: web
