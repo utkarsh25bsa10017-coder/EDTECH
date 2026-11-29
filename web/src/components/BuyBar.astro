@@ -29,7 +29,8 @@ const t = TIER_INFO[leadTier(exam)];
     position: sticky;
     bottom: 0;
     z-index: 30;
-    padding: 0.6rem 12px calc(0.6rem + env(safe-area-inset-bottom));
+    padding: 0.6rem 12px;
+    padding-bottom: calc(0.6rem + env(safe-area-inset-bottom));
     pointer-events: none;
     transition: opacity 0.2s, transform 0.2s;
   }

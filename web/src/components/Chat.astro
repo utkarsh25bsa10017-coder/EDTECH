@@ -48,6 +48,7 @@ const chips = [
   .chat {
     position: fixed;
     right: 16px;
+    bottom: 16px;
     bottom: calc(16px + env(safe-area-inset-bottom));
     z-index: 50;
     display: flex;
@@ -165,6 +166,7 @@ const chips = [
   @media (max-width: 520px) {
     .chat {
       right: 12px;
+      bottom: 12px;
       bottom: calc(12px + env(safe-area-inset-bottom));
     }
     .chat-panel {
@@ -174,6 +176,7 @@ const chips = [
   }
   /* Exam pages have the Buy bar at the bottom: keep clear of it. */
   :global(body:has(.buybar:not(.away))) .chat:not(.is-open) {
+    bottom: 92px;
     bottom: calc(92px + env(safe-area-inset-bottom));
   }
   @media print {

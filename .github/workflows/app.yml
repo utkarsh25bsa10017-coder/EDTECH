@@ -94,7 +94,7 @@ jobs:
         with:
           api-level: ${{ matrix.api }}
           arch: ${{ matrix.api < 28 && 'x86' || 'x86_64' }}
-          target: ${{ matrix.api >= 30 && 'google_apis' || 'default' }}
+          target: ${{ (matrix.api >= 30 || matrix.api == 26) && 'google_apis' || 'default' }}
           disable-animations: true
           script: bash app/test/android.sh test/app.apk
       - if: always()

@@ -2455,7 +2455,8 @@ textarea {
   :root[data-theme] {
     --blur: blur(14px) saturate(1.4);
   }
-  .panel .panel,
+  /* On phones only the bars blur: a page of blurred panels runs cheap GPUs out of memory. */
+  .panel:not(.glass-bar),
   .paper-item,
   .stat {
     -webkit-backdrop-filter: none;
@@ -2489,4 +2490,10 @@ textarea {
     display: grid;
     grid-template-columns: 1fr 1fr;
   }
+}
+
+/* Prices in the system font: Mukta's rupee sign touches the next digit on old engines. */
+.price,
+.buy-cta {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }

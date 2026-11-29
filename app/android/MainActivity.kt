@@ -17,6 +17,11 @@ class MainActivity : TauriActivity() {
     val content = findViewById<View>(android.R.id.content)
     content.setBackgroundColor(Color.parseColor(if (night) "#0e1118" else "#e9eef7"))
     WindowCompat.setDecorFitsSystemWindows(window, false)
+    @Suppress("DEPRECATION")
+    run {
+      window.statusBarColor = Color.TRANSPARENT
+      window.navigationBarColor = Color.TRANSPARENT
+    }
     WindowCompat.getInsetsController(window, window.decorView).apply {
       isAppearanceLightStatusBars = !night
       isAppearanceLightNavigationBars = !night

@@ -610,31 +610,31 @@
           "difficulty": "easy",
           "type": "single",
           "text": {
-            "en": "How many days of wage employment in a financial year does MGNREGA guarantee to every rural household?",
-            "hi": "मनरेगा प्रत्येक ग्रामीण परिवार को एक वित्तीय वर्ष में कितने दिन के मज़दूरी रोज़गार की गारंटी देता है?"
+            "en": "How many days of wage employment in a financial year did MGNREGA guarantee to every rural household before it was repealed on 1 July 2026?",
+            "hi": "1 जुलाई 2026 को निरस्त होने से पहले मनरेगा प्रत्येक ग्रामीण परिवार को एक वित्तीय वर्ष में कितने दिन के मज़दूरी रोज़गार की गारंटी देता था?"
           },
           "options": [
             {
-              "en": "150 days / 150 दिन",
-              "hi": "150 days / 150 दिन"
+              "en": "150 days",
+              "hi": "150 दिन"
             },
             {
-              "en": "50 days / 50 दिन",
-              "hi": "50 days / 50 दिन"
+              "en": "50 days",
+              "hi": "50 दिन"
             },
             {
-              "en": "100 days / 100 दिन",
-              "hi": "100 days / 100 दिन"
+              "en": "100 days",
+              "hi": "100 दिन"
             },
             {
-              "en": "200 days / 200 दिन",
-              "hi": "200 days / 200 दिन"
+              "en": "200 days",
+              "hi": "200 दिन"
             }
           ],
           "answer": 2,
           "explanation": {
-            "en": "The Act guarantees at least 100 days of unskilled manual work to adult members of every rural household that asks for it.",
-            "hi": "यह अधिनियम माँगने वाले प्रत्येक ग्रामीण परिवार के वयस्क सदस्यों को कम से कम 100 दिन के अकुशल शारीरिक कार्य की गारंटी देता है।"
+            "en": "MGNREGA guaranteed at least 100 days of unskilled manual work to every rural household whose adult members asked for it. The VB-G RAM G Act, which replaced it from 1 July 2026, guarantees 125 days.",
+            "hi": "मनरेगा प्रत्येक ऐसे ग्रामीण परिवार को, जिसके वयस्क सदस्य काम माँगें, कम से कम 100 दिन के अकुशल शारीरिक कार्य की गारंटी देता था। 1 जुलाई 2026 से इसका स्थान लेने वाला वीबी-जी राम जी अधिनियम 125 दिन की गारंटी देता है।"
           }
         },
         {
