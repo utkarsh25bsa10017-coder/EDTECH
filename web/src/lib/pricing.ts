@@ -18,7 +18,7 @@ export const MAINS_PACKS = ['mains', 'prelims-mains'] as const;
 export type MainsPack = (typeof MAINS_PACKS)[number];
 
 /** Full mocks and sample papers in every exam (pipeline/assemble.py). */
-export const MOCKS = 5;
+export const MOCKS = 8;
 export const SAMPLES = 10;
 /** MPPSC has more papers than the other exams. */
 export const mocksFor = (exam: Exam) => (exam === 'mppsc' ? MPPSC.gsMocks : MOCKS);

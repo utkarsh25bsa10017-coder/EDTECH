@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import assemble as A, patterns, validate  # noqa: E402
 from common import EXAMS, PAPERS, REPORTS, load_bank, subject_slug, write_json_atomic  # noqa: E402
 
-TARGET = {"mock": 5, "sample": 10}
+TARGET = {"mock": 8, "sample": 10}
 TITLE = {"mock": ("Full Mock Test {}", "फुल मॉक टेस्ट {}"), "sample": ("Sample Paper {}", "नमूना प्रश्न-पत्र {}")}
 
 
