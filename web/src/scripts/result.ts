@@ -70,6 +70,32 @@ export function score(paper: PaperData, list: Item[], answers: Answers): Outcome
   };
 }
 
+const DIFF: Record<string, [Bi, string]> = {
+  easy: [tr('Easy', 'आसान'), 'tag-ok'],
+  medium: [tr('Medium', 'मध्यम'), 'tag-accent'],
+  hard: [tr('Hard', 'कठिन'), 'tag-bad'],
+};
+
+/** Easy / Medium / Hard label; shown with practice questions and solutions, never during a timed test. */
+export function diffTag(q: Question): string {
+  const d = DIFF[q.difficulty ?? ''];
+  return d ? `<span class="tag ${d[1]}">${bi(d[0])}</span>` : '';
+}
+
+/** Right / total by difficulty, for papers that carry the labels. */
+export function difficultyTable(list: Item[], answers: Answers): string {
+  const rows = Object.entries(DIFF)
+    .map(([k, [name]]) => {
+      const qs = list.filter((it) => it.q.difficulty === k);
+      const right = qs.filter((it) => verdict(it.q, answers[it.i] ?? null) === 'right').length;
+      return qs.length ? `<tr><td>${bi(name)}</td><td>${right}/${qs.length}</td><td>${pct(right, qs.length)}%</td></tr>` : '';
+    })
+    .join('');
+  return rows
+    ? `<h3>${bi(tr('By difficulty', 'कठिनाई के अनुसार'))}</h3><div class="table-wrap"><table class="data"><thead><tr><th>${bi(tr('Level', 'स्तर'))}</th><th>${bi(tr('Right', 'सही'))}</th><th>${bi(tr('Score', 'प्रतिशत'))}</th></tr></thead><tbody>${rows}</tbody></table></div>`
+    : '';
+}
+
 /** Body for POST /api/attempts. */
 export function attemptBody(paper: PaperData, list: Item[], answers: Answers, o: Outcome, detail?: unknown) {
   const topics: Record<string, [number, number]> = {};
@@ -143,7 +169,7 @@ export function solutionsHtml(list: Item[], answers: Answers, marked?: boolean[]
       const v = verdict(it.q, a);
       const badge = v === 'right' ? `<span class="tag tag-ok">${bi(tr('Right', 'सही'))}</span>` : v === 'wrong' ? `<span class="tag tag-bad">${bi(tr('Wrong', 'गलत'))}</span>` : `<span class="tag">${bi(tr('Skipped', 'छोड़ा'))}</span>`;
       return `<article class="sol" data-v="${v}" data-m="${marked?.[it.i] ? 1 : 0}">
-        <header class="sol-h"><span class="qno">Q${it.n}</span>${badge}${ms && ms[it.i] > 0 ? `<span class="tag">${fmtTime(ms[it.i] / 1000)}</span>` : ''}<span class="muted small">${bi(it.q.topic)}</span></header>
+        <header class="sol-h"><span class="qno">Q${it.n}</span>${badge}${ms && ms[it.i] > 0 ? `<span class="tag">${fmtTime(ms[it.i] / 1000)}</span>` : ''}${diffTag(it.q)}<span class="muted small">${bi(it.q.topic)}</span></header>
         <div class="q-text">${bi(it.q.text, 'p')}</div>
         ${optionList(it.q, a, true)}
         <div class="expl"><strong>${bi(tr('Explanation', 'व्याख्या'))}:</strong> ${bi(it.q.explanation)}</div>

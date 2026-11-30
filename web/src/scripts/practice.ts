@@ -3,7 +3,7 @@ import { postAttempt } from './api.ts';
 import { leadHtml, wireLead } from './lead.ts';
 import { bi, esc, forget, items, LETTERS, load, save, tr, type PaperData } from './paper.ts';
 import { detailOf, QTimer } from './qtimer.ts';
-import { attemptBody, isSkipOption, score, solutionsHtml, summaryHtml, topicTable, wireSolutionFilter } from './result.ts';
+import { attemptBody, diffTag, difficultyTable, isSkipOption, score, solutionsHtml, summaryHtml, topicTable, wireSolutionFilter } from './result.ts';
 
 interface State {
   answers: (number | null)[];
@@ -86,7 +86,7 @@ export function mountPractice(root: HTMLElement, paper: PaperData, opts: Practic
     const a = st.answers[i];
     const answered = a !== null;
     qEl.innerHTML = `
-      <header class="q-head"><span class="qno">${bi(tr(`Question ${it.n + OFF} of ${ALL}`, `प्रश्न ${it.n + OFF} / ${ALL}`))}</span><span class="muted small">${bi(it.q.topic)}</span></header>
+      <header class="q-head"><span class="qno">${bi(tr(`Question ${it.n + OFF} of ${ALL}`, `प्रश्न ${it.n + OFF} / ${ALL}`))}</span>${diffTag(it.q)}<span class="muted small">${bi(it.q.topic)}</span></header>
       <div class="q-text">${bi(it.q.text, 'p')}</div>
       <div class="opts" role="group" aria-label="Options">
         ${it.q.options
@@ -137,7 +137,7 @@ export function mountPractice(root: HTMLElement, paper: PaperData, opts: Practic
       </div>
       ${opts.finishHtml ?? ''}
       ${paper.free ? `<div data-lead-slot>${leadHtml(paper.exam, 'p', o)}</div>` : ''}
-      <div class="panel">${topicTable(o)}</div>
+      <div class="panel">${difficultyTable(list, st.answers)}${topicTable(o)}</div>
       <div class="panel">${solutionsHtml(list, st.answers, undefined, ms)}</div>`;
     wireSolutionFilter(done);
     const slot = done.querySelector<HTMLElement>('[data-lead-slot]');

@@ -1,7 +1,7 @@
 {
   "name": "prashnottar-app",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Native shell (Tauri 2) for Android, Windows and macOS. Bundles ../web/dist.",
   "scripts": {
     "tauri": "tauri",
