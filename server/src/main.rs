@@ -6,6 +6,7 @@ mod auth;
 mod chatbot;
 mod google;
 mod limits;
+mod meta;
 mod checkout;
 mod openrouter;
 mod plan;
@@ -65,6 +66,10 @@ pub struct Config {
     pub cors_origins: Vec<String>,
     pub secure_cookies: bool,
     pub meta_app_secret: String,
+    /// Conversions API. Both must be set, or nothing is sent to Meta from the server.
+    pub meta_dataset_id: String,
+    pub meta_capi_token: String,
+    pub meta_test_code: String,
     pub wa_verify_token: String,
     pub n8n_inbound_url: String,
     /// Question statuses topic practice serves (PRACTICE_STATUSES, default "reviewed").
@@ -121,6 +126,9 @@ impl Config {
                 .collect(),
             secure_cookies: env_or("SECURE_COOKIES", "false") == "true",
             meta_app_secret: env_or("META_APP_SECRET", ""),
+            meta_dataset_id: env_or("META_DATASET_ID", ""),
+            meta_capi_token: env_or("META_CAPI_TOKEN", ""),
+            meta_test_code: env_or("META_TEST_EVENT_CODE", ""),
             wa_verify_token: env_or("WHATSAPP_VERIFY_TOKEN", ""),
             n8n_inbound_url: env_or("N8N_INBOUND_URL", "http://n8n:5678/webhook/wa-inbound"),
             practice_statuses: practice_statuses(&env_or("PRACTICE_STATUSES", "reviewed")),
@@ -260,6 +268,8 @@ async fn main() {
         .route("/admin/attempts", get(api::admin_attempts))
         .route("/admin/reload", post(api::admin_reload))
         .route("/payments/razorpay", post(checkout::webhook))
+        // The address the owner registered in Razorpay; same handler, same signature check.
+        .route("/webhooks/razorpay", post(checkout::webhook))
         .route("/checkout/order", post(checkout::create_order))
         .route("/checkout/verify", post(checkout::verify))
         .route("/health", get(|| async { "ok" }));

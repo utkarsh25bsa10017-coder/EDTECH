@@ -3,7 +3,7 @@ interface Bi {
   en: string;
   hi: string;
 }
-export type TierId = 'fast2' | 'pass' | 'probable' | 'complete' | 'tre-ctet' | 'tre-stet';
+export type TierId = 'fast2' | 'pass' | 'probable' | 'complete' | 'tre-ctet' | 'tre-stet' | 'mains' | 'prelims-mains';
 
 export interface ClientConfig {
   base: string;
@@ -13,6 +13,9 @@ export interface ClientConfig {
   basis: Bi;
   noProbable: string[];
   counts: { mocks: number; samples: number };
+  /** Pack contents where an exam has its own. */
+  includes: Record<string, Record<string, Bi[]>>;
+  countsFor: Record<string, { mocks: number; samples: number }>;
   exams: Record<string, { en: string; hi: string }>;
 }
 
@@ -23,7 +26,7 @@ export function config(): ClientConfig {
   try {
     cached = JSON.parse(document.getElementById('pq-config')?.textContent || '') as ClientConfig;
   } catch {
-    cached = { base: '', whatsapp: '', tiers: {} as ClientConfig['tiers'], basis: { en: '', hi: '' }, noProbable: [], counts: { mocks: 0, samples: 0 }, exams: {} };
+    cached = { base: '', whatsapp: '', tiers: {} as ClientConfig['tiers'], basis: { en: '', hi: '' }, noProbable: [], counts: { mocks: 0, samples: 0 }, countsFor: {}, includes: {}, exams: {} };
   }
   return cached;
 }

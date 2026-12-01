@@ -1,0 +1,34 @@
+---
+import Base from '../../layouts/Base.astro';
+import L from '../../components/L.astro';
+import Dates from '../../components/Dates.astro';
+import PackList from '../../components/PackList.astro';
+import Syllabus from '../../components/Syllabus.astro';
+import { papersFor } from '../../lib/exams.ts';
+import { href, modeUrl } from '../../lib/url.ts';
+import { MPPSC } from '../../lib/mppsc.ts';
+import { PYQ_COUNTS } from '../../lib/pricing.ts';
+const first = papersFor('mppsc')[0];
+const n = PYQ_COUNTS.mppsc;
+const b = (en: string, hi: string) => ({ en, hi });
+const rows = [
+  { t: b('GS full tests (Paper I)', 'सामान्य अध्ययन पूरे टेस्ट (प्रश्नपत्र I)'), d: b(`${MPPSC.gsMocks} tests · 100 questions · 300 marks · 2 hours`, `${MPPSC.gsMocks} टेस्ट · 100 प्रश्न · 300 अंक · 2 घंटे`), u: href('/mppsc/mocks/?show=mock') },
+  { t: b('CSAT (Paper II)', 'सीसैट (प्रश्नपत्र II)'), d: b(`${MPPSC.csatMocks} tests · 100 questions · 2 hours`, `${MPPSC.csatMocks} टेस्ट · 100 प्रश्न · 2 घंटे`), u: href('/mppsc/mocks/?show=csat') },
+  { t: b('Topic practice', 'विषयवार अभ्यास'), d: b('Ten questions at a time, answers explained', 'एक बार में दस प्रश्न, व्याख्या सहित'), u: href('/mppsc/practice/') },
+  { t: b('Past papers', 'पिछले प्रश्नपत्र'), d: b(`${n.solved} with the official answer key, ${n.unsolved} without`, `${n.solved} आधिकारिक उत्तर कुंजी सहित, ${n.unsolved} बिना कुंजी`), u: href('/mppsc/pyq/') },
+  { t: b('Study plan', 'अध्ययन योजना'), d: b('A day-by-day plan for 2 or 3 months', '2 या 3 महीने की रोज़ की योजना'), u: href('/mppsc/plan/') },
+];
+---
+<Base title="MPPSC Prelims: mock tests in Hindi and English" description="MPPSC State Service Prelims: GS and CSAT mock tests with the current marking, topic practice and past papers in Hindi and English. Independent practice platform." exam="mppsc" page="mppsc" viewContent buyerTab="home">
+  <section class="container narrow home-hero">
+    <h1><L en="MPPSC Prelims" hi="एमपीपीएससी प्रारंभिक परीक्षा" /></h1>
+    <p class="sub"><L en="GS and CSAT tests with 3 marks per right answer and 1 mark off per wrong one." hi="सामान्य अध्ययन और सीसैट टेस्ट: सही उत्तर पर 3 अंक, गलत पर 1 अंक कटेगा।" /></p>
+    {first && <a class="btn btn-primary btn-lg btn-block" href={modeUrl('mppsc', first.id, 'test')}><L en="Take a free test" hi="मुफ़्त टेस्ट दें" /></a>}
+  </section>
+  <section class="container narrow block"><h2><L en="What's inside" hi="क्या-क्या है" /></h2>
+    <ul class="rows panel">{rows.map((r) => <li><a href={r.u}><span><strong><L t={r.t} /></strong><span class="muted"><L t={r.d} /></span></span><span class="chev" aria-hidden="true">›</span></a></li>)}</ul>
+  </section>
+  <section class="container narrow block"><h2><L en="Exam dates" hi="परीक्षा तिथियां" /></h2><div class="panel"><Dates stage="prelims" /></div></section>
+  <section class="container narrow block" id="pricing"><h2><L en="Packs" hi="पैक" /></h2><PackList /></section>
+  <section class="container narrow block"><details class="panel syl"><summary><h2><L en="Syllabus and pattern" hi="पाठ्यक्रम और पैटर्न" /></h2></summary><Syllabus exam="mppsc" /><p class="muted"><L en="Summary only. The official notification is final." hi="केवल सार। आधिकारिक अधिसूचना ही अंतिम है।" /></p></details></section>
+</Base>

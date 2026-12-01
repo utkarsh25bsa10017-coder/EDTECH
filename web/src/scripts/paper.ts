@@ -29,7 +29,7 @@ export interface PaperData {
   id: string;
   exam: string;
   title: Bi;
-  kind: 'free' | 'mock' | 'sample' | 'probable' | 'pyq';
+  kind: 'free' | 'mock' | 'sample' | 'probable' | 'pyq' | 'mains';
   free: boolean;
   status?: 'draft' | 'reviewed';
   duration_minutes: number;

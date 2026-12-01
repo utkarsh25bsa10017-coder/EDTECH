@@ -164,7 +164,7 @@ function rememberPacks(m: Me) {
 }
 
 /** Where a student's material lives: the dashboard, on one exam and tab. */
-export type DashTab = 'papers' | 'mocks' | 'practice' | 'plan' | 'progress';
+export type DashTab = 'papers' | 'mocks' | 'mains' | 'practice' | 'plan' | 'progress';
 export function dashHref(exam?: string, tab?: DashTab, more: Record<string, string> = {}): string {
   const q = new URLSearchParams({ ...(exam ? { exam } : {}), ...(tab ? { tab } : {}), ...more }).toString();
   return `${import.meta.env.BASE_URL.replace(/\/+$/, '')}/dashboard/${q ? `?${q}` : ''}`;
@@ -180,21 +180,24 @@ export function unlocks(m: Me | null, exam: string, kind: string): boolean {
   return (m.packs ?? []).some(
     (p) =>
       p.exam === exam &&
-      (FULL.includes(p.tier) ||
+      (p.tier === 'prelims-mains' ||
+        (p.tier === 'mains' ? kind === 'mains' : kind !== 'mains') &&
+        (FULL.includes(p.tier) ||
+        p.tier === 'mains' ||
         kind === 'pyq' ||
         (p.tier === 'pass' && kind !== 'probable') ||
         (p.tier === 'fast2' && kind === 'mock') ||
-        (p.tier === 'probable' && kind === 'probable')),
+        (p.tier === 'probable' && kind === 'probable'))),
   );
 }
 
 /** Already has this pack, or one that includes it, for every exam it covers. */
 export function owns(m: Me, exams: string[], tier: string): boolean {
-  return exams.every((e) => (m.packs ?? []).some((p) => p.exam === e && (p.tier === tier || FULL.includes(p.tier) || (p.tier === 'pass' && tier === 'fast2'))));
+  return exams.every((e) => (m.packs ?? []).some((p) => p.exam === e && (p.tier === tier || p.tier === 'prelims-mains' || (FULL.includes(p.tier) && tier !== 'mains' && tier !== 'prelims-mains') || (p.tier === 'pass' && tier === 'fast2'))));
 }
 
 /** Cheapest pack that opens a paper of this kind. */
-export const tierFor = (kind: string) => (kind === 'probable' ? 'probable' : kind === 'mock' ? 'fast2' : 'pass');
+export const tierFor = (kind: string) => (kind === 'mains' ? 'mains' : kind === 'probable' ? 'probable' : kind === 'mock' ? 'fast2' : 'pass');
 
 /** True if nobody has signed in on this device, so "Create account" should come first. */
 export function needsRegister(): boolean {

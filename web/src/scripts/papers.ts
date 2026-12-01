@@ -16,7 +16,7 @@ const bi = (en: string, hi: string) => `<span class="l-en" lang="en">${en}</span
 const KIND: Record<string, [string, string]> = {
   free: ['Free set', 'मुफ़्त सेट'],
   mock: ['Full mock', 'फ़ुल मॉक'],
-  sample: ['Sample paper', 'सैंपल पेपर'],
+  sample: ['Revision paper', 'रिवीज़न पेपर'],
   probable: ['Most-probable set', 'संभावित प्रश्न सेट'],
   pyq: ['Past paper', 'पिछला प्रश्नपत्र'],
 };

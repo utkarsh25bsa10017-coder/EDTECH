@@ -8,7 +8,7 @@ import Pixel from '../components/Pixel.astro';
 import { DESCRIPTION, SITE_NAME, WHATSAPP_NUMBER } from '../config.ts';
 import { href } from '../lib/url.ts';
 import { EXAMS, EXAM_INFO, type Exam } from '../lib/exams.ts';
-import { BUNDLES, BUNDLE_INFO, MOCKS, NO_PROBABLE, PROBABLE_BASIS, SAMPLES, TIERS, TIER_INFO } from '../lib/pricing.ts';
+import { BUNDLES, BUNDLE_INFO, MAINS_INFO, MAINS_PACKS, MOCKS, NO_PROBABLE, PROBABLE_BASIS, SAMPLES, TIERS, TIER_INFO, includesFor, mocksFor, samplesFor } from '../lib/pricing.ts';
 
 interface Props {
   /** Page title; the site name is appended unless it is already present. */
@@ -50,6 +50,7 @@ location.replace(${JSON.stringify(href('/dashboard/'))}+(t?'?'+t:''));
 
 const tiers = Object.fromEntries([
   ...TIERS.map((t) => [t, { price: TIER_INFO[t].price, name: TIER_INFO[t].name, includes: TIER_INFO[t].includes }] as const),
+  ...MAINS_PACKS.map((m) => [m, { price: MAINS_INFO[m].price, name: MAINS_INFO[m].name, includes: MAINS_INFO[m].includes, exams: ['mppsc'] }] as const),
   ...BUNDLES.map((b) => [b, { price: BUNDLE_INFO[b].price, name: BUNDLE_INFO[b].name, includes: BUNDLE_INFO[b].includes, exams: BUNDLE_INFO[b].exams }] as const),
 ]);
 const exams = Object.fromEntries(EXAMS.map((e) => [e, EXAM_INFO[e].short]));
@@ -60,6 +61,8 @@ const clientConfig = JSON.stringify({
   basis: PROBABLE_BASIS,
   noProbable: NO_PROBABLE,
   counts: { mocks: MOCKS, samples: SAMPLES },
+  countsFor: { mppsc: { mocks: mocksFor('mppsc'), samples: samplesFor('mppsc') } },
+  includes: { mppsc: Object.fromEntries(TIERS.map((t) => [t, includesFor('mppsc', t)])) },
   exams,
 }).replace(/</g, '\\u003c');
 ---
@@ -107,16 +110,17 @@ const clientConfig = JSON.stringify({
       <slot />
     </main>
     {!bare && <Footer />}
-    {exam && !bare && page !== 'buy' && <BuyBar exam={exam} />}
+    {exam && exam !== 'mppsc' && !bare && page !== 'buy' && <BuyBar exam={exam} />}
     {chat && <Chat />}
     <script>
       import { initNative } from '../scripts/native.ts';
       import { initPrefs } from '../scripts/prefs.ts';
       import { initChat } from '../scripts/chat.ts';
-      import { track, wireBuyButtons } from '../scripts/track.ts';
+      import { saveUtm, track, wireBuyButtons } from '../scripts/track.ts';
       import { cachedUser, flushAttempts, me, packsKnown } from '../scripts/api.ts';
       // Signed in before packs were remembered on this device: look them up once.
       if (cachedUser() && !packsKnown()) void me().then((m) => m?.packs?.length && m.role !== 'admin' && location.reload());
+      saveUtm();
       initNative();
       initPrefs();
       initChat();

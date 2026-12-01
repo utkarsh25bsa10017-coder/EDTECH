@@ -1,6 +1,5 @@
 ---
-import { EXAMS, EXAM_INFO } from '../lib/exams.ts';
-import { accountUrl, examUrl, href, pricingUrl } from '../lib/url.ts';
+import { accountUrl, href, pricingUrl } from '../lib/url.ts';
 import { SITE_NAME, whatsappUrl } from '../config.ts';
 import L from './L.astro';
 
@@ -13,15 +12,17 @@ const year = new Date().getFullYear();
       <p class="foot-brand">{SITE_NAME}</p>
       <p class="muted small">
         <L
-          en="Prashnottar is an independent practice platform. We are not affiliated with, endorsed by or connected to BPSC, MPPSC, RPSC, BSEB, CBSE, CG Vyapam or any government body. Always check dates and patterns in the official notice."
-          hi="प्रश्नोत्तर एक स्वतंत्र अभ्यास मंच है। हमारा बीपीएससी, एमपीपीएससी, आरपीएससी, बीएसईबी, सीबीएसई, सीजी व्यापम या किसी सरकारी संस्था से कोई संबंध नहीं है। तिथियां और पैटर्न हमेशा आधिकारिक सूचना में जांचें।"
+          en="Prashnottar is an independent practice platform. Not connected to MPPSC or any government body. Check dates and patterns in the official notice."
+          hi="प्रश्नोत्तर एक स्वतंत्र अभ्यास मंच है। एमपीपीएससी या किसी सरकारी संस्था से कोई संबंध नहीं। तिथियां और पैटर्न आधिकारिक सूचना में जांचें।"
         />
       </p>
     </div>
     <nav aria-label="Exams" class="no-buyer">
       <p class="foot-h"><L en="Exams" hi="परीक्षाएं" /></p>
       <ul>
-        {EXAMS.map((e) => <li><a href={examUrl(e)}><L t={EXAM_INFO[e].short} /></a></li>)}
+        <li><a href={href('/mppsc/')}><L en="MPPSC Prelims" hi="एमपीपीएससी प्रारंभिक" /></a></li>
+        <li><a href={href('/mppsc/mains/')}><L en="MPPSC Mains" hi="एमपीपीएससी मुख्य" /></a></li>
+        <li><a href={href('/other-exams/')}><L en="Other exams" hi="अन्य परीक्षाएं" /></a></li>
       </ul>
     </nav>
     <nav aria-label="Help">

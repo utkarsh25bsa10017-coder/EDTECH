@@ -21,7 +21,10 @@ const id = /^\d{5,20}$/.test(META_PIXEL_ID) ? META_PIXEL_ID : '';
       s = b.getElementsByTagName(e)[0];
       s.parentNode.insertBefore(t, s);
     })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+    var off = navigator.globalPrivacyControl;
+    try { off = off || localStorage.getItem('pq-ads') === 'off'; } catch (e) { off = true; }
+    if (off) fbq('consent', 'revoke');
     fbq('init', id);
-    fbq('track', 'PageView');
+    if (!off) fbq('track', 'PageView');
   </script>
 )}

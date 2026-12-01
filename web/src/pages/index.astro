@@ -1,230 +1,61 @@
 ---
 import Base from '../layouts/Base.astro';
 import L from '../components/L.astro';
-import { EXAMS, EXAM_INFO, papersFor, questionCount } from '../lib/exams.ts';
-import { examUrl, href, modeUrl, pricingUrl } from '../lib/url.ts';
-import { BUNDLE_INFO, MOCKS, SAMPLES, TIER_INFO, buyUrl, leadTier, rupees } from '../lib/pricing.ts';
+import Dates from '../components/Dates.astro';
+import { papersFor } from '../lib/exams.ts';
+import { href, modeUrl } from '../lib/url.ts';
+import { MPPSC } from '../lib/mppsc.ts';
+import { MAINS_INFO, TIER_INFO, rupees } from '../lib/pricing.ts';
 import { DESCRIPTION, SITE_NAME } from '../config.ts';
 
-const cards = EXAMS.map((e) => {
-  const first = papersFor(e)[0];
-  return { exam: e, info: EXAM_INFO[e], start: first ? modeUrl(e, first.id, 'practice') : examUrl(e), count: first ? questionCount(first) : 0 };
-});
-
-const trust = [
-  { t: { en: 'Built on past papers', hi: 'पिछले प्रश्नपत्रों पर आधारित' }, d: { en: 'Topics and difficulty follow what the commission has actually asked in recent years.', hi: 'विषय और कठिनाई वही, जो आयोग ने हाल के वर्षों में वास्तव में पूछा है।' } },
-  { t: { en: 'Explained in Hindi and English', hi: 'हिन्दी और अंग्रेज़ी में व्याख्या' }, d: { en: 'Every question has a short explanation. Switch language any time.', hi: 'हर प्रश्न की छोटी व्याख्या। कभी भी भाषा बदलें।' } },
-  { t: { en: 'Feels like the real exam', hi: 'असली परीक्षा जैसा अनुभव' }, d: { en: 'Timed mock test with palette and negative marking, or a printed paper with an OMR sheet.', hi: 'पैलेट और ऋणात्मक अंकन वाला समयबद्ध मॉक टेस्ट, या ओएमआर शीट के साथ छपा प्रश्नपत्र।' } },
-  { t: { en: 'Checked by people', hi: 'लोगों द्वारा जांचा गया' }, d: { en: 'Subject reviewers check answers before a paid pack goes live. Spot a mistake? Tell us and we fix it.', hi: 'पेड पैक से पहले विषय समीक्षक उत्तर जांचते हैं। गलती दिखे तो बताइए, हम सुधारेंगे।' } },
-];
-
+const first = papersFor('mppsc')[0];
 const faq = [
-  { q: { en: 'Is Prashnottar official?', hi: 'क्या प्रश्नोत्तर आधिकारिक है?' }, a: { en: 'No. We are an independent practice platform, not connected to any commission or board. Always check dates and patterns in the official notice.', hi: 'नहीं। हम एक स्वतंत्र अभ्यास मंच हैं, किसी आयोग या बोर्ड से जुड़े नहीं। तिथियां और पैटर्न हमेशा आधिकारिक सूचना में देखें।' } },
-  { q: { en: 'Do I need to sign up?', hi: 'क्या साइन-अप ज़रूरी है?' }, a: { en: 'Not for the free questions. You only need an account to open a pack you have bought.', hi: 'मुफ़्त प्रश्नों के लिए नहीं। खरीदा हुआ पैक खोलने के लिए ही खाता चाहिए।' } },
-  { q: { en: 'What if the pack is not for me?', hi: 'अगर पैक मेरे काम का न हो?' }, a: { en: 'Ask for a refund within 7 days of buying. See the refund policy for details.', hi: 'खरीद के 7 दिन के भीतर रिफ़ंड मांगें। विवरण रिफ़ंड नीति में देखें।' } },
+  { q: { en: 'Is this an official MPPSC site?', hi: 'क्या यह एमपीपीएससी की आधिकारिक साइट है?' }, a: { en: 'No. Prashnottar is independent. For forms, admit cards and results, use mppsc.mp.gov.in.', hi: 'नहीं। प्रश्नोत्तर स्वतंत्र है। फ़ॉर्म, प्रवेश पत्र और परिणाम के लिए mppsc.mp.gov.in देखें।' } },
+  { q: { en: 'Can I try before paying?', hi: 'क्या खरीदने से पहले आज़मा सकते हैं?' }, a: { en: 'Yes. The free test needs no payment and no sign-up.', hi: 'हां। मुफ़्त टेस्ट के लिए भुगतान या साइन-अप नहीं चाहिए।' } },
+  { q: { en: 'Is everything in Hindi?', hi: 'क्या सब कुछ हिन्दी में है?' }, a: { en: 'Yes. Questions are in Hindi and English, and you can switch any time. Language papers stay in their own language.', hi: 'हां। प्रश्न हिन्दी और अंग्रेज़ी में हैं, कभी भी बदल सकते हैं। भाषा के प्रश्न अपनी भाषा में रहते हैं।' } },
+  { q: { en: 'Who writes the questions?', hi: 'प्रश्न कौन बनाता है?' }, a: { en: 'They are original, written with AI help after studying past papers, and checked by software and a second AI pass. They can still contain mistakes: report one and we fix it within 24 hours.', hi: 'प्रश्न मौलिक हैं। पिछले प्रश्नपत्र देखकर एआई की मदद से लिखे गए और सॉफ़्टवेयर व दोबारा एआई से जांचे गए हैं। फिर भी गलती हो सकती है: बताइए, हम 24 घंटे में सुधारेंगे।' } },
+  { q: { en: 'Are Mains answers checked by a teacher?', hi: 'क्या मुख्य परीक्षा के उत्तर शिक्षक जांचते हैं?' }, a: { en: 'No. You get a model answer and a checklist, and you mark your own answer.', hi: 'नहीं। आपको आदर्श उत्तर और जांच सूची मिलती है, और आप खुद अंक देते हैं।' } },
+  { q: { en: 'What if I want my money back?', hi: 'पैसे वापस चाहिए तो?' }, a: { en: 'Ask within 7 days of buying. The refund policy has the details.', hi: 'खरीद के 7 दिन के भीतर बताएं। विवरण रिफ़ंड नीति में है।' } },
 ];
 ---
-<Base title={`${SITE_NAME}: free practice questions and mock tests in Hindi and English`} description={DESCRIPTION} buyerTab="home">
-  <section class="container hero">
-    <h1>
-      <L en="Walk into your exam having already sat it." hi="परीक्षा में ऐसे जाएं, जैसे पहले दे चुके हों।" />
-    </h1>
-    <p class="sub">
-      <L en={`${MOCKS} full mocks and ${SAMPLES} sample papers for every exam, in Hindi and English, with every answer explained. One payment, 7-day refund policy.`} hi={`हर परीक्षा के ${MOCKS} फ़ुल मॉक और ${SAMPLES} सैंपल पेपर, हिन्दी और अंग्रेज़ी में, हर उत्तर की व्याख्या के साथ। एक भुगतान, 7 दिन की रिफ़ंड नीति।`} />
-    </p>
-
-    <h2 class="sr-only"><L en="Choose your exam" hi="अपनी परीक्षा चुनें" /></h2>
-    <ul class="exam-grid">
-      {cards.map((c) => (
-        <li class="panel exam-card">
-          <a class="exam-link" href={examUrl(c.exam)}>
-            <span class="exam-top">
-              <span class="exam-name"><L t={c.info.short} /></span>
-              <span class="muted small"><L t={c.info.state} /></span>
-            </span>
-            <span class="muted small exam-when"><L t={c.info.timing} /></span>
-          </a>
-          <a class="btn btn-primary btn-block buy-cta" href={buyUrl(c.exam, leadTier(c.exam))} data-buy={leadTier(c.exam)} data-exam={c.exam} data-price={TIER_INFO[leadTier(c.exam)].price}><L en={`Buy now · ${rupees(TIER_INFO[leadTier(c.exam)].price)}`} hi={`अभी खरीदें · ${rupees(TIER_INFO[leadTier(c.exam)].price)}`} /></a>
-          <a class="exam-free small" href={c.start}><L en="or try 20 questions free" hi="या 20 प्रश्न मुफ़्त आज़माएं" /></a>
-        </li>
-      ))}
-    </ul>
-    <p class="muted small"><L en="Exam dates are tentative. Confirm with the official notice." hi="परीक्षा तिथियां संभावित हैं। आधिकारिक सूचना से पुष्टि करें।" /></p>
+<Base title={`${SITE_NAME}: MPPSC Prelims and Mains practice in Hindi and English`} description={DESCRIPTION} buyerTab="home" page="home">
+  <section class="container narrow home-hero">
+    <h1><L en="MPPSC practice, in Hindi and English" hi="एमपीपीएससी की तैयारी, हिन्दी और अंग्रेज़ी में" /></h1>
+    <p class="sub"><L en="Full tests in the current exam pattern. Every answer explained." hi="मौजूदा परीक्षा पैटर्न पर पूरे टेस्ट। हर उत्तर की व्याख्या।" /></p>
+    <a class="btn btn-primary btn-lg btn-block" href={first ? modeUrl('mppsc', first.id, 'test') : href('/mppsc/')}><L en="Take a free test" hi="मुफ़्त टेस्ट दें" /></a>
+    <p class="muted center"><L en="20 questions. No sign-up." hi="20 प्रश्न। साइन-अप नहीं।" /></p>
   </section>
 
-  <section class="container block" aria-labelledby="how-h">
-    <h2 id="how-h"><L en="How it works" hi="यह कैसे काम करता है" /></h2>
-    <ol class="steps">
-      <li class="panel"><strong><L en="Answer free questions" hi="मुफ़्त प्रश्न हल करें" /></strong><p class="muted"><L en="See the right answer and why, straight after each one." hi="हर प्रश्न के बाद सही उत्तर और उसका कारण देखें।" /></p></li>
-      <li class="panel"><strong><L en="See your score" hi="अपना स्कोर देखें" /></strong><p class="muted"><L en="Find the topics you are weak in, section by section." hi="खण्डवार देखें कि किन विषयों में आप कमज़ोर हैं।" /></p></li>
-      <li class="panel"><strong><L en="Go deeper when ready" hi="तैयार हों तो आगे बढ़ें" /></strong><p class="muted"><L en="Most-probable sets, full mocks and a study plan, if you want them." hi="संभावित प्रश्न सेट, फ़ुल मॉक और अध्ययन योजना, अगर आप चाहें।" /></p></li>
+  <section class="container narrow block">
+    <h2><L en="Choose your stage" hi="अपना चरण चुनें" /></h2>
+    <div class="stages">
+      <a class="panel stage" href={href('/mppsc/')}>
+        <h3><L en="Prelims" hi="प्रारंभिक परीक्षा" /></h3>
+        <p><L en={`${MPPSC.gsMocks} GS tests, ${MPPSC.csatMocks} CSAT tests, topic practice`} hi={`${MPPSC.gsMocks} सामान्य अध्ययन टेस्ट, ${MPPSC.csatMocks} सीसैट टेस्ट, विषयवार अभ्यास`} /></p>
+        <span class="stage-go"><L en={`From ${rupees(TIER_INFO.fast2.price)}`} hi={`${rupees(TIER_INFO.fast2.price)} से`} /></span>
+      </a>
+      <a class="panel stage" href={href('/mppsc/mains/')}>
+        <h3><L en="Mains" hi="मुख्य परीक्षा" /></h3>
+        <p><L en={`${MPPSC.mainsPapers} written papers with model answers`} hi={`${MPPSC.mainsPapers} लिखित प्रश्नपत्र, आदर्श उत्तर सहित`} /></p>
+        <span class="stage-go">{rupees(MAINS_INFO.mains.price)}</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="container narrow block"><h2><L en="Exam dates 2027" hi="परीक्षा तिथियां 2027" /></h2><div class="panel"><Dates /></div></section>
+
+  <section class="container narrow block">
+    <h2><L en="How it works" hi="यह कैसे काम करता है" /></h2>
+    <ol class="how">
+      <li><L en="Take the free test and see your score." hi="मुफ़्त टेस्ट दें और स्कोर देखें।" /></li>
+      <li><L en="Find your weak topics and practise them." hi="कमज़ोर टॉपिक पहचानें और उनका अभ्यास करें।" /></li>
+      <li><L en="Take full tests with the real time limit and negative marking." hi="असली समय सीमा और ऋणात्मक अंकन के साथ पूरे टेस्ट दें।" /></li>
     </ol>
   </section>
 
-  <section class="container block" aria-labelledby="why-h">
-    <h2 id="why-h"><L en="Why students use it" hi="छात्र इसे क्यों चुनते हैं" /></h2>
-    <div class="trust">
-      {trust.map((x) => (
-        <div class="panel"><h3 class="h-sm"><L t={x.t} /></h3><p class="muted small"><L t={x.d} /></p></div>
-      ))}
-    </div>
-  </section>
-
-  <section class="container block" aria-labelledby="price-h">
-    <div class="panel price-strip">
-      <div>
-        <h2 id="price-h" class="h-md"><L en="Simple prices" hi="सरल कीमतें" /></h2>
-        <p class="muted">
-          <L
-            en={`2-month fast-track ${rupees(TIER_INFO.fast2.price)}, 3-month fast-track ${rupees(TIER_INFO.pass.price)}, most-probable set ${rupees(TIER_INFO.probable.price)}, Complete bundle ${rupees(TIER_INFO.complete.price)}. Per exam, one-time. TRE + CTET or TRE + STET bundle ${rupees(BUNDLE_INFO['tre-ctet'].price)}.`}
-            hi={`2 महीने का फ़ास्ट-ट्रैक ${rupees(TIER_INFO.fast2.price)}, 3 महीने का ${rupees(TIER_INFO.pass.price)}, संभावित प्रश्न सेट ${rupees(TIER_INFO.probable.price)}, कम्प्लीट बंडल ${rupees(TIER_INFO.complete.price)}। प्रति परीक्षा, एक बार भुगतान। टीआरई + सीटीईटी या टीआरई + एसटीईटी बंडल ${rupees(BUNDLE_INFO['tre-ctet'].price)}।`}
-          />
-        </p>
-      </div>
-      <a class="btn" href={pricingUrl()}><L en="Compare packs" hi="पैक की तुलना करें" /></a>
-    </div>
-  </section>
-
-  <section class="container block" aria-labelledby="faq-h">
-    <h2 id="faq-h"><L en="Questions" hi="सवाल" /></h2>
-    <div class="panel faq">
-      {faq.map((f) => (
-        <details>
-          <summary><L t={f.q} /></summary>
-          <p class="muted"><L t={f.a} /></p>
-        </details>
-      ))}
-      <p class="small"><a href={href('/refund/')}><L en="Refund policy" hi="रिफ़ंड नीति" /></a> · <a href={href('/contact/')}><L en="Contact" hi="संपर्क" /></a></p>
-    </div>
+  <section class="container narrow block">
+    <h2><L en="Common questions" hi="आम सवाल" /></h2>
+    <div class="panel faq">{faq.map((f) => <details><summary><L t={f.q} /></summary><p><L t={f.a} /></p></details>)}</div>
+    <p class="center"><a href={href('/other-exams/')}><L en="Preparing for another exam?" hi="किसी और परीक्षा की तैयारी है?" /></a></p>
   </section>
 </Base>
-
-<style>
-  .hero {
-    padding-top: 2rem;
-    padding-bottom: 1rem;
-  }
-  .hero h1 {
-    max-width: 22ch;
-  }
-  .sub {
-    font-size: 1.12rem;
-    color: var(--ink-2);
-    max-width: 52ch;
-  }
-  .exam-grid {
-    list-style: none;
-    padding: 0;
-    margin: 1.25rem 0 0.75rem;
-    display: grid;
-    gap: 0.75rem;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
-  }
-  .exam-card {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    padding: 1rem 1.1rem 0.8rem;
-  }
-  .exam-grid .panel + .panel {
-    margin-top: 0;
-  }
-  .exam-link {
-    display: block;
-    flex: 1;
-    color: inherit;
-    text-decoration: none;
-  }
-  .exam-link:hover .exam-name {
-    color: var(--accent);
-  }
-  .exam-free {
-    display: block;
-    text-align: center;
-    padding: 0.35rem;
-  }
-  .exam-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 0.5rem;
-  }
-  .exam-name {
-    font-weight: 700;
-    font-size: 1.15rem;
-  }
-  .steps {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    gap: 0.75rem;
-    counter-reset: s;
-  }
-  @media (min-width: 760px) {
-    .steps {
-      grid-template-columns: repeat(3, 1fr);
-    }
-  }
-  .steps .panel + .panel,
-  .trust .panel + .panel {
-    margin-top: 0;
-  }
-  .steps li {
-    counter-increment: s;
-  }
-  .steps li::before {
-    content: counter(s);
-    display: inline-grid;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    border: 1.5px solid var(--accent);
-    color: var(--accent);
-    font-weight: 700;
-    margin-bottom: 0.4rem;
-  }
-  .steps strong {
-    display: block;
-  }
-  .steps p {
-    margin: 0.2rem 0 0;
-  }
-  .trust {
-    display: grid;
-    gap: 0.75rem;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
-  }
-  .trust p {
-    margin: 0;
-  }
-  .price-strip {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .price-strip p {
-    margin: 0;
-    max-width: 60ch;
-  }
-  .faq details {
-    border-bottom: 1px solid var(--line);
-    padding: 0.25rem 0;
-  }
-  .faq summary {
-    cursor: pointer;
-    font-weight: 600;
-    min-height: var(--tap);
-    display: flex;
-    align-items: center;
-  }
-  .faq p {
-    margin: 0 0 0.75rem;
-  }
-  .faq > p {
-    margin-top: 1rem;
-  }
-</style>

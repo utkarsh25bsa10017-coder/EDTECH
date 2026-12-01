@@ -83,7 +83,7 @@ export const EXAM_INFO: Record<Exam, ExamInfo> = {
   mppsc: {
     slug: 'mppsc',
     short: b('MPPSC', 'एमपीपीएससी'),
-    name: b('MPPSC State Service Exam (Prelims)', 'एमपीपीएससी राज्य सेवा परीक्षा (प्रारंभिक)'),
+    name: b('MPPSC State Service Exam', 'एमपीपीएससी राज्य सेवा परीक्षा'),
     body: b('Madhya Pradesh Public Service Commission (MPPSC)', 'मध्यप्रदेश लोक सेवा आयोग (एमपीपीएससी)'),
     website: 'https://mppsc.mp.gov.in',
     state: b('Madhya Pradesh', 'मध्यप्रदेश'),
@@ -100,7 +100,7 @@ export const EXAM_INFO: Record<Exam, ExamInfo> = {
       b('Current Affairs', 'समसामयिकी'),
       b('General Aptitude (CSAT)', 'सामान्य अभिरुचि (सीसैट)'),
     ],
-    timing: b('Prelims about 24 January and 2 May 2027', 'प्रारंभिक लगभग 24 जनवरी और 2 मई 2027'),
+    timing: b('Prelims 24 January and 2 May 2027', 'प्रारंभिक 24 जनवरी और 2 मई 2027'),
     track: 'core',
   },
   ras: {
@@ -189,15 +189,16 @@ export const EXAM_INFO: Record<Exam, ExamInfo> = {
 
 /* ------------------------------------------------------------------ papers */
 
-export const PAPER_KINDS = ['free', 'mock', 'sample', 'probable', 'pyq'] as const;
+export const PAPER_KINDS = ['free', 'mock', 'sample', 'probable', 'pyq', 'mains'] as const;
 export type PaperKind = (typeof PAPER_KINDS)[number];
 
 export const KIND_LABEL: Record<PaperKind, Bi> = {
   free: b('Free set', 'मुफ़्त सेट'),
   mock: b('Full mock', 'फ़ुल मॉक'),
-  sample: b('Sample paper', 'सैंपल पेपर'),
+  sample: b('Revision paper', 'रिवीज़न पेपर'),
   probable: b('Most-probable set', 'संभावित प्रश्न सेट'),
   pyq: b('Past paper', 'पिछला प्रश्नपत्र'),
+  mains: b('Mains paper', 'मुख्य परीक्षा प्रश्नपत्र'),
 };
 
 const bi = z.object({ en: z.string().min(1), hi: z.string().min(1) });

@@ -1,0 +1,11 @@
+---
+import L from './L.astro';
+import { DATES_NOTE, MPPSC_DATES } from '../lib/mppsc.ts';
+interface Props { stage?: 'prelims' | 'mains' }
+const { stage } = Astro.props;
+const rows = MPPSC_DATES.filter((d) => !stage || d.stage === stage);
+---
+<ul class="dates">
+  {rows.map((d) => <li><span><L t={d.name} /></span><strong><time datetime={d.iso}><L t={d.date} /></time></strong></li>)}
+</ul>
+<p class="muted dates-note"><L t={DATES_NOTE} /></p>

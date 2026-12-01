@@ -1,0 +1,22 @@
+---
+// Compact packs: name, price and one line each; contents open on tap.
+import L from './L.astro';
+import { PROBABLE_BASIS, buyUrl, includesFor, MAINS_INFO, packInfo, rupees, tiersFor, type Pack, type Tier } from '../lib/pricing.ts';
+interface Props { packs?: Pack[]; lead?: Pack }
+const { packs = tiersFor('mppsc'), lead = 'complete' } = Astro.props;
+const items = packs.map((id) => ({ ...packInfo(id), inc: id in MAINS_INFO ? packInfo(id).includes : includesFor('mppsc', id as Tier), basis: id === 'probable' || id === 'complete' || id === 'prelims-mains' }));
+---
+<ul class="packs">
+  {items.map((p) => (
+    <li class:list={['panel', 'pack', { lead: p.id === lead }]}>
+      <div class="pack-top"><h3><L t={p.name} /></h3><span class="price">{rupees(p.price)}</span></div>
+      <p class="muted pack-sum"><L t={p.summary} /></p>
+      <details><summary><L en="What's included" hi="क्या मिलेगा" /></summary>
+        <ul class="list-check">{p.inc.map((i) => <li><L t={i} /></li>)}</ul>
+        {p.basis && <p class="muted"><L t={PROBABLE_BASIS} /></p>}
+      </details>
+      <a class:list={['btn', 'btn-block', 'btn-lg', { 'btn-primary': p.id === lead }]} href={buyUrl('mppsc', p.id)} data-buy={p.id} data-exam="mppsc" data-price={p.price}><L en={`Buy for ${rupees(p.price)}`} hi={`${rupees(p.price)} में खरीदें`} /></a>
+    </li>
+  ))}
+</ul>
+<p class="muted"><L en="One payment, no subscription. 7-day refund policy." hi="एक बार भुगतान, कोई सब्सक्रिप्शन नहीं। 7 दिन की रिफ़ंड नीति।" /></p>

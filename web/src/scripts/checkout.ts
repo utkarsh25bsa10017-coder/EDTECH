@@ -3,7 +3,7 @@
 import { api, ApiError, dashHref, me, needsRegister, owns, type Me } from './api.ts';
 import { config, type TierId } from './config.ts';
 import { bi, tr, type Bi } from './paper.ts';
-import { track } from './track.ts';
+import { adsOk, savedUtm, track } from './track.ts';
 
 const BASE = import.meta.env.BASE_URL.replace(/\/+$/, '');
 const SDK = 'https://checkout.razorpay.com/v1/checkout.js';
@@ -56,7 +56,9 @@ export async function initCheckout() {
   let tier = (qs.get('tier') ?? '') as TierId;
   if (!c.exams[exam] || !ids.includes(tier)) return location.replace(`${BASE}/pricing/`);
   if (tier === 'probable' && c.noProbable.includes(exam)) return location.replace(`${BASE}/pricing/?exam=${exam}`);
+  // Someone with the Prelims bundle only needs the Mains pack.
   const bundle = c.tiers[tier].exams;
+  const mains = tier === 'mains' || tier === 'prelims-mains';
   if (bundle && !bundle.includes(exam)) exam = bundle[0];
 
   const here = () => `${BASE}/buy/?exam=${exam}&tier=${tier}`;
@@ -89,13 +91,15 @@ export async function initCheckout() {
     $('[data-name]').innerHTML = bi(t.name);
     $('[data-price]').textContent = inr(t.price);
     $('[data-total]').textContent = inr(t.price);
-    $('[data-includes]').innerHTML = t.includes.filter((i) => bundle || !(c.noProbable.includes(exam) && i.en.startsWith('Most-probable'))).map((i) => `<li>${bi(i)}</li>`).join('');
-    const basis = tier === 'probable' || (tier === 'complete' && !c.noProbable.includes(exam)) || !!bundle;
+    $('[data-includes]').innerHTML = (c.includes[exam]?.[tier] ?? t.includes).filter((i) => bundle || !(c.noProbable.includes(exam) && i.en.startsWith('Most-probable'))).map((i) => `<li>${bi(i)}</li>`).join('');
+    const basis = tier === 'prelims-mains' || tier === 'probable' || (tier === 'complete' && !c.noProbable.includes(exam)) || (!!bundle && !mains);
     $('[data-basis]').hidden = !basis;
     $('[data-upsell-box]').hidden = baseTier === 'complete' || !!bundle || c.noProbable.includes(exam);
     $('[data-exam-field]').hidden = !!bundle;
     const diff = c.tiers.complete.price - c.tiers[baseTier].price;
     $('[data-upsell-diff]').innerHTML = bi(tr(`+${inr(diff)}`, `+${inr(diff)}`));
+    const hasPrelims = tier === 'prelims-mains' && owns(user!, ['mppsc'], 'complete') && !owns(user!, ['mppsc'], 'mains');
+    if (hasPrelims) return location.replace(`${BASE}/buy/?exam=mppsc&tier=mains`);
     if (!user!.phone) return toLogin(); // Google account without a number yet
     $('[data-phone]').textContent = `+91 ${user!.phone}`;
     const have = owns(user!, bundle ?? [exam], tier);
@@ -140,7 +144,7 @@ export async function initCheckout() {
           body: { order_id: order.order_id, payment_id: r.razorpay_payment_id, signature: r.razorpay_signature },
         });
         if (v.paid) {
-          track('Purchase', { content_name: tier, content_category: exam, value: total, currency: 'INR' });
+          track('Purchase', { content_name: tier, content_category: exam, value: total, currency: 'INR' }, order.order_id);
           return done(true);
         }
       } catch {
@@ -165,7 +169,7 @@ export async function initCheckout() {
     track('InitiateCheckout', { content_name: tier, content_category: exam, value: t.price, currency: 'INR' });
     let order: Order;
     try {
-      [order] = await Promise.all([api<Order>('/api/checkout/order', { body: { exam, tier, price: t.price }, timeout: 30000 }), loadSdk()]);
+      [order] = await Promise.all([api<Order>('/api/checkout/order', { body: { exam, tier, price: t.price, utm: savedUtm(), ads_ok: adsOk() }, timeout: 30000 }), loadSdk()]);
     } catch (e) {
       const s = e instanceof ApiError ? e.status : -1;
       if (s === 401) return toLogin();

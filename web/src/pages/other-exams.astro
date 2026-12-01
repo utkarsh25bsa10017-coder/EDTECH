@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import L from '../components/L.astro';
+import { EXAMS, EXAM_INFO, TENTATIVE } from '../lib/exams.ts';
+import { examUrl } from '../lib/url.ts';
+---
+<Base title="Other exams" description="Practice for BPSC TRE, BPSC CCE, RAS, Bihar STET, CTET and CG TET in Hindi and English.">
+  <section class="container narrow block">
+    <h1><L en="Other exams" hi="अन्य परीक्षाएं" /></h1>
+    <ul class="dates panel others">
+      {EXAMS.filter((e) => e !== 'mppsc').map((e) => <li><a href={examUrl(e)}><strong><L t={EXAM_INFO[e].short} /></strong><span class="muted"><L t={EXAM_INFO[e].timing} /></span></a></li>)}
+    </ul>
+    <p class="muted"><L t={TENTATIVE} /></p>
+  </section>
+</Base>

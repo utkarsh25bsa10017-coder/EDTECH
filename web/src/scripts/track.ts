@@ -6,9 +6,36 @@ declare global {
   }
 }
 
-export function track(event: 'ViewContent' | 'Lead' | 'AddToCart' | 'InitiateCheckout' | 'Purchase', params: Record<string, unknown> = {}) {
+/** False once the visitor turns ad measurement off (privacy page) or sends Global Privacy Control. */
+export function adsOk(): boolean {
   try {
-    window.fbq?.('track', event, params);
+    return localStorage.getItem('pq-ads') !== 'off' && !(navigator as { globalPrivacyControl?: boolean }).globalPrivacyControl;
+  } catch {
+    return false;
+  }
+}
+
+/** Keeps the campaign tags of the latest ad click for this visit; they go on the order. */
+export function saveUtm() {
+  try {
+    if (/[?&]utm_/.test(location.search)) sessionStorage.setItem('pq-utm', location.search.slice(1, 500));
+  } catch {
+    /* ignore */
+  }
+}
+export function savedUtm(): string {
+  try {
+    return sessionStorage.getItem('pq-utm') ?? '';
+  } catch {
+    return '';
+  }
+}
+
+export function track(event: 'ViewContent' | 'Lead' | 'AddToCart' | 'InitiateCheckout' | 'Purchase', params: Record<string, unknown> = {}, eventID?: string) {
+  if (!adsOk()) return;
+  try {
+    // The server sends the same purchase with the same id, so Meta counts it once.
+    window.fbq?.('track', event, params, eventID ? { eventID } : undefined);
   } catch {
     /* blocked by an extension: ignore */
   }

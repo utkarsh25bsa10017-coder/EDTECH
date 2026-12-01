@@ -1,8 +1,8 @@
 ---
-import { EXAMS, EXAM_INFO, type Exam } from '../lib/exams.ts';
-import { accountUrl, examUrl, href, pricingUrl } from '../lib/url.ts';
+import type { Exam } from '../lib/exams.ts';
+import { accountUrl, href, pricingUrl } from '../lib/url.ts';
 import { SITE_NAME, SITE_NAME_HI } from '../config.ts';
-import { buyUrl, leadTier } from '../lib/pricing.ts';
+
 import Icon from './Icon.astro';
 import Logo from './Logo.astro';
 import L from './L.astro';
@@ -23,7 +23,7 @@ const { exam, page } = Astro.props;
       </span>
     </a>
     <div class="actions">
-      {page !== 'pricing' && <a class="btn btn-primary head-buy no-buyer" href={exam ? buyUrl(exam, leadTier(exam)) : pricingUrl()}><L en="Buy now" hi="खरीदें" /></a>}
+      {page !== 'pricing' && <a class="btn btn-primary head-buy no-buyer" href={exam ? pricingUrl() + '?exam=' + exam : pricingUrl()}><L en="See packs" hi="पैक देखें" /></a>}
       <button class="chip lang-btn" type="button" data-lang-toggle>
         <span class="l-en" lang="hi">हिन्दी</span>
         <span class="l-hi" lang="en">English</span>
@@ -44,18 +44,16 @@ const { exam, page } = Astro.props;
       </button>
     </div>
   </div>
-  <nav class="exam-nav no-buyer" aria-label="Exams">
+  <nav class="exam-nav no-buyer" aria-label="Main">
     <div class="container exam-row">
-      {EXAMS.map((e) => (
-        <a href={examUrl(e)} aria-current={exam === e ? 'page' : undefined}>
-          <L t={EXAM_INFO[e].short} />
-        </a>
-      ))}
+      <a href={href('/mppsc/')} aria-current={page === 'mppsc' ? 'page' : undefined}><L en="Prelims" hi="प्रारंभिक" /></a>
+      <a href={href('/mppsc/mains/')} aria-current={page === 'mains' ? 'page' : undefined}><L en="Mains" hi="मुख्य" /></a>
+      <a href={href('/mppsc/mocks/')} aria-current={page === 'mocks' ? 'page' : undefined}><L en="Tests" hi="टेस्ट" /></a>
       <a class="progress-link" href={href('/progress/')} aria-current={page === 'progress' ? 'page' : undefined} data-progress-link hidden>
         <L en="Progress" hi="प्रगति" />
       </a>
       <a class="pricing-link" href={pricingUrl()} aria-current={page === 'pricing' ? 'page' : undefined}>
-        <L en="Pricing" hi="कीमत" />
+        <L en="Packs" hi="पैक" />
       </a>
     </div>
   </nav>

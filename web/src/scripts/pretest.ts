@@ -36,14 +36,14 @@ export function showChoice(root: HTMLElement, paper: PaperData, link: (m: 'pract
   const go = (m: 'practice' | 'test', cls: string, en: string, hi: string) =>
     `<a class="btn btn-block ${cls}" href="${esc(link(m))}" data-free="${m}">${bi(tr(en, hi))}</a>`;
   const top = c.noProbable.includes(paper.exam) ? ('pass' as const) : ('complete' as const);
-  const { mocks, samples } = c.counts;
+  const { mocks, samples } = c.countsFor[paper.exam] ?? c.counts;
   root.innerHTML = `<div class="container page-pad pretest">
     <p class="eyebrow">${bi(c.exams[paper.exam] ?? tr(paper.exam, paper.exam))}</p>
     <h1 class="h-md">${bi(tr('How do you want to start?', 'आप कैसे शुरू करना चाहेंगे?'))}</h1>
     <div class="pretest-grid">
       <section class="panel buy-hero">
         <h2>${bi(tr('Prepare with everything', 'पूरी तैयारी, एक जगह'))}</h2>
-        <p>${bi(tr(`${mocks} full mocks, ${samples} sample papers, every practice question and a day-by-day plan. Know what to study each day, and see your score move.`, `${mocks} फ़ुल मॉक, ${samples} सैंपल पेपर, सभी अभ्यास प्रश्न और रोज़ की योजना। हर दिन क्या पढ़ना है पता हो, और स्कोर बढ़ता दिखे।`))}</p>
+        <p>${bi(tr(`${mocks} full mocks, ${samples} revision papers, every practice question and a day-by-day plan. Know what to study each day, and see your score move.`, `${mocks} फ़ुल मॉक, ${samples} रिवीज़न पेपर, सभी अभ्यास प्रश्न और रोज़ की योजना। हर दिन क्या पढ़ना है पता हो, और स्कोर बढ़ता दिखे।`))}</p>
         <div class="stack">${buy(top, 'btn-primary buy-btn buy-cta')}<a class="btn btn-block" href="${BASE}/pricing/?exam=${esc(paper.exam)}">${bi(tr(`All packs, from ${inr(c.tiers.fast2.price)}`, `सभी पैक, ${inr(c.tiers.fast2.price)} से`))}</a></div>
         <p class="buy-assure small">${bi(tr('One payment, no subscription. 7-day refund policy.', 'एक भुगतान, कोई सब्सक्रिप्शन नहीं। 7 दिन की रिफ़ंड नीति।'))}</p>
       </section>

@@ -45,7 +45,16 @@ export interface ListedPaper {
   status?: string;
   questions: number;
   duration_minutes: number;
+  /** Added 2 Dec 2026; an older API doesn't send them. */
+  marks?: number;
+  negative_marking?: number;
 }
+
+/** Older paper files still call the revision papers "Sample Paper". */
+export const paperTitle = (p: { id: string; title: Bi | string }): Bi => {
+  const t = asBi(p.title, p.id);
+  return { en: t.en.replace(/^Sample Paper/i, 'Revision Paper'), hi: t.hi.replace(/^सैंपल पेपर/, 'रिवीज़न पेपर') };
+};
 
 /* ------------------------------------------------------------------ urls */
 
@@ -87,9 +96,10 @@ export const signInHref = (next = location.pathname + location.search) => `${BAS
 export const KIND: Record<string, Bi> = {
   free: tr('Free set', 'मुफ़्त सेट'),
   mock: tr('Full mock', 'फ़ुल मॉक'),
-  sample: tr('Sample paper', 'सैंपल पेपर'),
+  sample: tr('Revision paper', 'रिवीज़न पेपर'),
   probable: tr('Most-probable set', 'संभावित प्रश्न सेट'),
   pyq: tr('Past paper', 'पिछला प्रश्नपत्र'),
+  mains: tr('Mains paper', 'मुख्य परीक्षा प्रश्नपत्र'),
 };
 
 export const asBi = (t: Bi | string | undefined | null, fallback = ''): Bi =>

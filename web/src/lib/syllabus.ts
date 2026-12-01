@@ -177,10 +177,16 @@ export const SYLLABUS: Record<Exam, { stages: Stage[]; note?: Bi }> = {
           },
         ],
       },
-      { name: b('Mains', 'मुख्य परीक्षा'), papers: [{ name: b('Descriptive papers', 'वर्णनात्मक प्रश्नपत्र'), subjects: [b('GS I–IV, Hindi & essay', 'सामान्य अध्ययन I–IV, हिन्दी एवं निबंध')] }] },
+      { name: b('Mains', 'मुख्य परीक्षा'), papers: [
+        { name: b('Written papers, 1,500 marks', 'लिखित प्रश्नपत्र, 1,500 अंक'), subjects: [
+          b('GS I: History, Geography (300)', 'सामान्य अध्ययन I: इतिहास, भूगोल (300)'), b('GS II: Polity, Sociology (300)', 'सामान्य अध्ययन II: राजव्यवस्था, समाजशास्त्र (300)'),
+          b('GS III: Economy, Science and Health (300)', 'सामान्य अध्ययन III: अर्थव्यवस्था, विज्ञान एवं स्वास्थ्य (300)'), b('GS IV: Ethics, Management (300)', 'सामान्य अध्ययन IV: नीतिशास्त्र, प्रबंधन (300)'),
+          b('Paper V: General Hindi (200)', 'प्रश्नपत्र V: सामान्य हिन्दी (200)'), b('Paper VI: Hindi essay and drafting (100)', 'प्रश्नपत्र VI: हिन्दी निबंध एवं प्रारूप लेखन (100)'),
+        ] },
+      ] },
       { name: b('Interview', 'साक्षात्कार'), papers: [{ name: b('Personality test', 'व्यक्तित्व परीक्षण'), subjects: [b('Interview', 'साक्षात्कार')] }] },
     ],
-    note: b('Our practice sets cover the prelims.', 'हमारे अभ्यास सेट प्रारंभिक परीक्षा पर आधारित हैं।'),
+    note: b('Prelims: 100 questions per paper, 3 marks each, 1 mark off per wrong answer.', 'प्रारंभिक: हर प्रश्नपत्र में 100 प्रश्न, प्रत्येक 3 अंक, गलत उत्तर पर 1 अंक की कटौती।'),
   },
   ras: {
     stages: [

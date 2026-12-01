@@ -1,5 +1,6 @@
 import counts from '../data/pyq-counts.json';
 import type { Bi, Exam } from './exams.ts';
+import { MPPSC } from './mppsc.ts';
 import { href } from './url.ts';
 
 /**
@@ -11,11 +12,17 @@ export const TIERS = ['fast2', 'pass', 'probable', 'complete'] as const;
 export type Tier = (typeof TIERS)[number];
 export const BUNDLES = ['tre-ctet', 'tre-stet'] as const;
 export type Bundle = (typeof BUNDLES)[number];
-export type Pack = Tier | Bundle;
+export type Pack = Tier | Bundle | MainsPack;
+/** Written-paper packs, sold for MPPSC only (server/src/checkout.rs). */
+export const MAINS_PACKS = ['mains', 'prelims-mains'] as const;
+export type MainsPack = (typeof MAINS_PACKS)[number];
 
 /** Full mocks and sample papers in every exam (pipeline/assemble.py). */
 export const MOCKS = 5;
 export const SAMPLES = 10;
+/** MPPSC has more papers than the other exams. */
+export const mocksFor = (exam: Exam) => (exam === 'mppsc' ? MPPSC.gsMocks : MOCKS);
+export const samplesFor = (exam: Exam) => (exam === 'mppsc' ? MPPSC.revision : SAMPLES);
 /** No most-probable set is sold for these (server/src/checkout.rs refuses it too). */
 export const NO_PROBABLE: readonly Exam[] = ['ctet', 'bihar-stet'];
 export const tiersFor = (exam: Exam): Tier[] => TIERS.filter((t) => t !== 'probable' || !NO_PROBABLE.includes(exam));
@@ -68,7 +75,7 @@ export const TIER_INFO: Record<Tier, PackInfo> = {
     summary: b('Mocks plus topic-by-topic practice.', 'मॉक के साथ विषयवार अभ्यास।'),
     includes: [
       b('Everything in the 2-month fast-track', '2 महीने के फ़ास्ट-ट्रैक की हर चीज़'),
-      b(`${SAMPLES} sample papers`, `${SAMPLES} सैंपल पेपर`),
+      b(`${SAMPLES} revision papers`, `${SAMPLES} रिवीज़न पेपर`),
       b('All topic-wise practice questions', 'सभी विषयवार अभ्यास प्रश्न'),
       PLAN3,
     ],
@@ -87,7 +94,7 @@ export const TIER_INFO: Record<Tier, PackInfo> = {
     summary: b('Everything for this exam, in one payment.', 'इस परीक्षा की हर चीज़, एक ही भुगतान में।'),
     includes: [
       b('Most-probable set with solutions', 'संभावित प्रश्न सेट, हल के साथ'),
-      b(`${MOCKS} full mocks and ${SAMPLES} sample papers`, `${MOCKS} फ़ुल मॉक और ${SAMPLES} सैंपल पेपर`),
+      b(`${MOCKS} full mocks and ${SAMPLES} revision papers`, `${MOCKS} फ़ुल मॉक और ${SAMPLES} रिवीज़न पेपर`),
       b('All topic-wise practice questions', 'सभी विषयवार अभ्यास प्रश्न'),
       PYQ,
       PLAN3,
@@ -97,11 +104,33 @@ export const TIER_INFO: Record<Tier, PackInfo> = {
 
 const BOTH = [
   b('Full Pass for both exams', 'दोनों परीक्षाओं का पूरा पास'),
-  b(`${MOCKS} mocks and ${SAMPLES} sample papers per exam, all topic practice`, `हर परीक्षा के ${MOCKS} मॉक और ${SAMPLES} सैंपल पेपर, सारा विषयवार अभ्यास`),
+  b(`${MOCKS} mocks and ${SAMPLES} revision papers per exam, all topic practice`, `हर परीक्षा के ${MOCKS} मॉक और ${SAMPLES} रिवीज़न पेपर, सारा विषयवार अभ्यास`),
   b('Most-probable set for BPSC TRE', 'बीपीएससी टीआरई का संभावित प्रश्न सेट'),
   PYQ,
   PLAN3,
 ];
+
+export const MAINS_INFO: Record<MainsPack, PackInfo> = {
+  mains: {
+    id: 'mains',
+    price: 999,
+    name: b('Mains', 'मुख्य परीक्षा'),
+    summary: b('Written practice for all six Mains papers.', 'मुख्य परीक्षा के सभी छह प्रश्नपत्रों का लिखित अभ्यास।'),
+    includes: [
+      b(`${MPPSC.mainsPapers} full papers: GS I–IV, Hindi, essay`, `${MPPSC.mainsPapers} पूरे प्रश्नपत्र: सामान्य अध्ययन I–IV, हिन्दी, निबंध`),
+      b('Model answer for every question', 'हर प्रश्न का आदर्श उत्तर'),
+      b('Marks and word limit on each question', 'हर प्रश्न पर अंक और शब्द सीमा'),
+      b('Checklist to mark your own answers', 'अपने उत्तर खुद जांचने की सूची'),
+    ],
+  },
+  'prelims-mains': {
+    id: 'prelims-mains',
+    price: 1999,
+    name: b('Prelims + Mains', 'प्रारंभिक + मुख्य परीक्षा'),
+    summary: b('The Complete bundle and the Mains pack together.', 'कम्प्लीट बंडल और मुख्य परीक्षा पैक, एक साथ।'),
+    includes: [b('Everything in the Complete bundle', 'कम्प्लीट बंडल की हर चीज़'), b('Everything in the Mains pack', 'मुख्य परीक्षा पैक की हर चीज़')],
+  },
+};
 
 export const BUNDLE_INFO: Record<Bundle, BundleInfo> = {
   'tre-ctet': {
@@ -123,9 +152,20 @@ export const BUNDLE_INFO: Record<Bundle, BundleInfo> = {
 };
 
 /** Pack contents as sold for one exam. */
-export const includesFor = (exam: Exam, t: Tier): Bi[] => TIER_INFO[t].includes.filter((i) => !(t === 'complete' && NO_PROBABLE.includes(exam) && i.en.startsWith('Most-probable')));
+export const includesFor = (exam: Exam, t: Tier): Bi[] => (exam === 'mppsc' ? MPPSC_INCLUDES[t] : TIER_INFO[t].includes).filter((i) => !(t === 'complete' && NO_PROBABLE.includes(exam) && i.en.startsWith('Most-probable')));
 
-export const packInfo = (p: Pack): PackInfo => (p in TIER_INFO ? TIER_INFO[p as Tier] : BUNDLE_INFO[p as Bundle]);
+const GS = b(`${MPPSC.gsMocks} GS mocks (Paper I), no repeated questions`, `${MPPSC.gsMocks} सामान्य अध्ययन मॉक (प्रश्नपत्र I), कोई प्रश्न दोहराया नहीं`);
+const CSAT = b(`${MPPSC.csatMocks} CSAT mocks (Paper II)`, `${MPPSC.csatMocks} सीसैट मॉक (प्रश्नपत्र II)`);
+const REV = b(`${MPPSC.revision} revision papers, made from the mock questions`, `${MPPSC.revision} रिवीज़न पेपर, मॉक के प्रश्नों से बने`);
+/** MPPSC has its own counts, and a CSAT paper the other exams don't have. */
+const MPPSC_INCLUDES: Record<Tier, Bi[]> = {
+  fast2: [GS, CSAT, PYQ, PLAN2, REPORT, PRINT],
+  pass: [b('Everything in the 2-month fast-track', '2 महीने के फ़ास्ट-ट्रैक की हर चीज़'), b('All topic-wise practice questions', 'सभी विषयवार अभ्यास प्रश्न'), REV, PLAN3],
+  probable: TIER_INFO.probable.includes,
+  complete: [GS, CSAT, b('All topic-wise practice questions', 'सभी विषयवार अभ्यास प्रश्न'), b('Most-probable set with solutions', 'संभावित प्रश्न सेट, हल के साथ'), REV, PYQ, PLAN3],
+};
+
+export const packInfo = (p: Pack): PackInfo => (p in TIER_INFO ? TIER_INFO[p as Tier] : p in MAINS_INFO ? MAINS_INFO[p as MainsPack] : BUNDLE_INFO[p as Bundle]);
 
 /** Checklist under the packs: true = included, false = not, text = included with a limit. */
 export interface Feature {
@@ -137,9 +177,10 @@ const M2 = b('2 months', '2 महीने');
 const M3 = b('3 months', '3 महीने');
 export const features = (exam: Exam): Feature[] => [
   { name: pyqLabel(exam), has: all },
-  { name: b(`${MOCKS} full timed mock tests`, `${MOCKS} समयबद्ध फ़ुल मॉक टेस्ट`), has: { ...all, probable: false } },
+  { name: b(`${mocksFor(exam)} full timed mock tests`, `${mocksFor(exam)} समयबद्ध फ़ुल मॉक टेस्ट`), has: { ...all, probable: false } },
+  ...(exam === 'mppsc' ? [{ name: CSAT, has: { ...all, probable: false } as const }] : []),
   { name: b('Study plan', 'अध्ययन योजना'), has: { fast2: M2, pass: M3, probable: false, complete: M3, bundle: M3 } },
-  { name: b(`${SAMPLES} sample papers`, `${SAMPLES} सैंपल पेपर`), has: { ...all, fast2: false, probable: false } },
+  { name: b(`${SAMPLES} revision papers`, `${SAMPLES} रिवीज़न पेपर`), has: { ...all, fast2: false, probable: false } },
   { name: b('All topic-wise practice questions', 'सभी विषयवार अभ्यास प्रश्न'), has: { ...all, fast2: false, probable: false } },
   ...(NO_PROBABLE.includes(exam) ? [] : [{ name: b('Most-probable set with solutions', 'संभावित प्रश्न सेट, हल के साथ'), has: { fast2: false, pass: false, probable: true, complete: true, bundle: true } as const }]),
   { name: b('Score report and time per question', 'स्कोर रिपोर्ट और प्रति प्रश्न समय'), has: all },

@@ -1,0 +1,30 @@
+---
+import Base from '../../layouts/Base.astro';
+import L from '../../components/L.astro';
+import Dates from '../../components/Dates.astro';
+import PackList from '../../components/PackList.astro';
+import { MPPSC } from '../../lib/mppsc.ts';
+import { href } from '../../lib/url.ts';
+const b = (en: string, hi: string) => ({ en, hi });
+const papers = [
+  { t: b('GS I: History and Geography', 'सामान्य अध्ययन I: इतिहास और भूगोल'), m: 300 },
+  { t: b('GS II: Polity and Sociology', 'सामान्य अध्ययन II: राजव्यवस्था और समाजशास्त्र'), m: 300 },
+  { t: b('GS III: Economy, Science and Health', 'सामान्य अध्ययन III: अर्थव्यवस्था, विज्ञान और स्वास्थ्य'), m: 300 },
+  { t: b('GS IV: Ethics and Management', 'सामान्य अध्ययन IV: नीतिशास्त्र और प्रबंधन'), m: 300 },
+  { t: b('Paper V: General Hindi', 'प्रश्नपत्र V: सामान्य हिन्दी'), m: 200 },
+  { t: b('Paper VI: Hindi essay and drafting', 'प्रश्नपत्र VI: हिन्दी निबंध और प्रारूप लेखन'), m: 100 },
+];
+---
+<Base title="MPPSC Mains: written practice with model answers" description="MPPSC State Service Mains: six written practice papers with model answers and self-marking checklists. Independent practice platform." exam="mppsc" page="mains" viewContent>
+  <section class="container narrow home-hero">
+    <h1><L en="MPPSC Mains" hi="एमपीपीएससी मुख्य परीक्षा" /></h1>
+    <p class="sub"><L en="Mains is a written exam. Write your answer on paper, then compare it with the model answer and mark it yourself." hi="मुख्य परीक्षा लिखित होती है। उत्तर काग़ज़ पर लिखें, आदर्श उत्तर से मिलाएं और खुद अंक दें।" /></p>
+    <a class="btn btn-primary btn-lg btn-block" href="#pricing"><L en="See Mains packs" hi="मुख्य परीक्षा के पैक देखें" /></a>
+  </section>
+  <section class="container narrow block"><h2><L en={`${MPPSC.mainsPapers} papers`} hi={`${MPPSC.mainsPapers} प्रश्नपत्र`} /></h2>
+    <ul class="dates panel">{papers.map((p) => <li><span><L t={p.t} /></span><strong><L en={`${p.m} marks`} hi={`${p.m} अंक`} /></strong></li>)}</ul>
+    <p class="muted"><a href={href('/mppsc/mocks/?show=mains')}><L en="Open the papers" hi="प्रश्नपत्र खोलें" /></a></p>
+  </section>
+  <section class="container narrow block"><h2><L en="Exam dates" hi="परीक्षा तिथियां" /></h2><div class="panel"><Dates stage="mains" /></div></section>
+  <section class="container narrow block" id="pricing"><h2><L en="Packs" hi="पैक" /></h2><PackList packs={['mains', 'prelims-mains']} lead="mains" /></section>
+</Base>

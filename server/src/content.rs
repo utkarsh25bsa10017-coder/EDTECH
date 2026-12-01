@@ -184,6 +184,8 @@ pub fn list_papers(state: &AppState, exam: &str) -> Vec<Value> {
                 "status": p["status"],
                 "questions": questions,
                 "duration_minutes": p["duration_minutes"],
+                "marks": p["marks"].as_f64().unwrap_or(questions as f64 * p["marks_per_question"].as_f64().unwrap_or(1.0)),
+                "negative_marking": p["negative_marking"],
             }));
         }
     }

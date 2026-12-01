@@ -1,11 +1,11 @@
 export const SITE_NAME = 'Prashnottar';
 export const SITE_NAME_HI = 'प्रश्नोत्तर';
 export const TAGLINE = {
-  en: 'Practice papers and mock tests for teacher and state service exams',
-  hi: 'शिक्षक एवं राज्य सेवा परीक्षाओं के अभ्यास प्रश्नपत्र और मॉक टेस्ट',
+  en: 'MPPSC Prelims and Mains practice',
+  hi: 'एमपीपीएससी प्रारंभिक और मुख्य परीक्षा का अभ्यास',
 };
 export const DESCRIPTION =
-  'Free practice questions, timed mock tests and printable papers in Hindi and English for BPSC TRE, BPSC CCE, MPPSC, RAS, Bihar STET, CTET and CG TET. Independent; not affiliated with any commission or board.';
+  'MPPSC Prelims and Mains practice in Hindi and English: full tests, CSAT, topic practice and written papers with model answers. Independent; not connected to MPPSC or any government body.';
 
 /** API origin. Empty = same origin (the Rust server serves this build). The native app sets a full URL. */
 export const API_BASE: string = (import.meta.env.PUBLIC_API_BASE ?? '').replace(/\/+$/, '');

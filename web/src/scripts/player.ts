@@ -1,6 +1,6 @@
 // Entry point for every paper view. Free papers: static page with embedded
 // JSON. Paid papers: /play/?exam=&paper=&mode= fetches from the API.
-import { dashHref, ownsExam } from './api.ts';
+import { api, ApiError, dashHref, ownsExam } from './api.ts';
 import { config } from './config.ts';
 import { BASE, loadErrorHtml, loadPaper, PaperLoadError, tr } from './paper.ts';
 import { initPrefs } from './prefs.ts';
@@ -9,6 +9,24 @@ import { needsChoice, showChoice } from './pretest.ts';
 type Mode = 'practice' | 'test' | 'omr' | 'booklet' | 'sheet';
 const MODES: Mode[] = ['practice', 'test', 'omr', 'booklet', 'sheet'];
 
+/** Written papers have no options or answer key, so they have their own screen. */
+async function startMains(root: HTMLElement, exam: string, id: string) {
+  const home = ownsExam(exam) ? dashHref(exam, 'mains') : `${BASE}/${exam}/mains/`;
+  try {
+    if (!/^[a-z0-9-]+$/.test(exam) || !/^[a-z0-9-]+$/.test(id)) throw new PaperLoadError('notfound');
+    const { isMains, mountMains } = await import('./mains.ts');
+    const p = await api<unknown>(`/api/papers/${exam}/${id}`);
+    if (!isMains(p)) throw new PaperLoadError('bad');
+    document.title = `${p.title.en} | Prashnottar`;
+    mountMains(root, p, { examHref: home });
+  } catch (e) {
+    const s = e instanceof ApiError ? e.status : -1;
+    const kind = e instanceof PaperLoadError ? e.kind : s === 401 ? 'signin' : s === 402 || s === 403 ? 'nopass' : s === 404 ? 'notfound' : s === 0 ? 'offline' : 'bad';
+    root.innerHTML = `<div class="container narrow page-pad">${loadErrorHtml(kind, exam, BASE)}</div>`;
+  }
+  initPrefs(root);
+}
+
 export async function startPlayer() {
   const root = document.getElementById('app');
   if (!root) return;
@@ -16,6 +34,8 @@ export async function startPlayer() {
   const embedded = !!document.getElementById('paper-data');
   const modeRaw = root.dataset.mode || qs.get('mode') || 'practice';
   const mode: Mode = (MODES as string[]).includes(modeRaw) ? (modeRaw as Mode) : 'practice';
+
+  if (qs.get('mode') === 'mains') return startMains(root, qs.get('exam') ?? '', qs.get('paper') ?? '');
 
   let paper;
   try {

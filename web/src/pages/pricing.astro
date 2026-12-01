@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import L from '../components/L.astro';
+import PackList from '../components/PackList.astro';
 import PricingLadder from '../components/PricingLadder.astro';
 import { EXAMS, EXAM_INFO, type Exam } from '../lib/exams.ts';
 import { BUNDLES, BUNDLE_INFO, TIERS, TIER_INFO, rupees } from '../lib/pricing.ts';
@@ -8,20 +9,20 @@ import { href } from '../lib/url.ts';
 ---
 <Base title="Pricing: fast-track plans, most-probable set and Complete bundle" page="pricing" description={`Per exam: ${TIERS.map((t) => `${TIER_INFO[t].name.en} ${rupees(TIER_INFO[t].price)}`).join(', ')}. ${BUNDLES.map((b) => `${BUNDLE_INFO[b].name.en} ${rupees(BUNDLE_INFO[b].price)}`).join(', ')}.`}>
   <section class="container block">
-    <h1><L en="Pricing" hi="कीमत" /></h1>
-    <p class="muted lead"><L en="The same simple ladder for every exam. Pay once; no subscription. The free questions stay free." hi="हर परीक्षा के लिए एक जैसी सरल कीमतें। एक बार भुगतान; कोई सब्सक्रिप्शन नहीं। मुफ़्त प्रश्न हमेशा मुफ़्त।" /></p>
+    <h1><L en="Packs" hi="पैक" /></h1>
+    <p class="muted lead"><L en="Pay once. No subscription. The free test stays free." hi="एक बार भुगतान। कोई सब्सक्रिप्शन नहीं। मुफ़्त टेस्ट हमेशा मुफ़्त।" /></p>
 
     <div class="panel picker">
       <label class="field" for="exam-pick"><span><L en="Choose your exam" hi="अपनी परीक्षा चुनें" /></span>
         <select id="exam-pick" data-exam-pick>
-          {EXAMS.map((e) => <option value={e}>{EXAM_INFO[e].short.en} · {EXAM_INFO[e].short.hi}</option>)}
+          {[...EXAMS].sort((a, b) => Number(b === 'mppsc') - Number(a === 'mppsc')).map((e) => <option value={e}>{EXAM_INFO[e].short.en} · {EXAM_INFO[e].short.hi}</option>)}
         </select>
       </label>
     </div>
 
-    {EXAMS.map((e, i) => (
-      <div class="exam-ladder" data-ladder={e} hidden={i !== 0}>
-        <PricingLadder exam={e as Exam} />
+    {EXAMS.map((e) => (
+      <div class="exam-ladder" data-ladder={e} hidden={e !== 'mppsc'}>
+        {e === 'mppsc' ? <><h2 class="h-sm"><L en="Prelims" hi="प्रारंभिक परीक्षा" /></h2><PackList /><h2 class="h-sm"><L en="Mains" hi="मुख्य परीक्षा" /></h2><PackList packs={['mains', 'prelims-mains']} lead="mains" /></> : <PricingLadder exam={e as Exam} />}
       </div>
     ))}
   </section>

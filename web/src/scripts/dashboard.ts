@@ -4,12 +4,13 @@
 import { api, ApiError, dashHref, fetchMe, unlocks, type DashTab, type Me } from './api.ts';
 import { config, type TierId } from './config.ts';
 import { initPrefs } from './prefs.ts';
-import { asBi, BASE, bi, durationBi, errorPanel, esc, examName, myAttempts, pricingHref, scoreLine, signInHref, tr, type Bi, type ListedPaper, type MyAttempt } from './study.ts';
+import { BASE, bi, durationBi, errorPanel, esc, examName, myAttempts, paperTitle, pricingHref, scoreLine, signInHref, tr, type Bi, type ListedPaper, type MyAttempt } from './study.ts';
 
-const PLAN_TIERS = ['fast2', 'pass', 'complete', 'tre-ctet', 'tre-stet'];
+const PLAN_TIERS = ['fast2', 'pass', 'complete', 'tre-ctet', 'tre-stet', 'prelims-mains'];
 const TAB: Record<DashTab, Bi> = {
   papers: tr('Papers', 'प्रश्नपत्र'),
   mocks: tr('Mock tests', 'मॉक टेस्ट'),
+  mains: tr('Mains', 'मुख्य परीक्षा'),
   practice: tr('Topic practice', 'विषयवार अभ्यास'),
   plan: tr('Study plan', 'अध्ययन योजना'),
   progress: tr('Progress', 'प्रगति'),
@@ -17,7 +18,7 @@ const TAB: Record<DashTab, Bi> = {
 type Sub = 'pyq' | 'sample' | 'probable';
 const SUB: Record<Sub, Bi> = {
   pyq: tr('PYQ', 'पीवाईक्यू'),
-  sample: tr('Sample papers', 'सैंपल पेपर'),
+  sample: tr('Revision papers', 'रिवीज़न पेपर'),
   probable: tr('Most-probable', 'संभावित'),
 };
 
@@ -83,6 +84,8 @@ export async function initDashboard() {
         ? subsOf(e).length
         : t === 'mocks'
           ? unlocks(user, e, 'mock')
+          : t === 'mains'
+            ? e === 'mppsc' && unlocks(user, e, 'mains')
           : t === 'practice'
             ? unlocks(user, e, 'practice')
             : t === 'plan'
@@ -94,7 +97,8 @@ export async function initDashboard() {
     const play = (m: string) => `${BASE}/play/?exam=${exam}&paper=${encodeURIComponent(p.id)}&mode=${m}`;
     const d = durationBi(Number(p.duration_minutes) || 0);
     const n = Number(p.questions) || 0;
-    return `<li class="panel"><h2>${bi(asBi(p.title, p.id))}</h2><p class="muted small">${bi(tr(`${n} questions · ${d.en}`, `${n} प्रश्न · ${d.hi}`))}</p>${scoreLine(attempts, p.id)}
+    if (p.kind === 'mains') return `<li class="panel"><h2>${bi(paperTitle(p))}</h2><p class="muted small">${bi(tr(`${n} questions · ${d.en}`, `${n} प्रश्न · ${d.hi}`))}</p><div class="row-actions"><a class="btn btn-primary" href="${play('mains')}">${bi(tr('Open paper', 'प्रश्नपत्र खोलें'))}</a></div></li>`;
+    return `<li class="panel"><h2>${bi(paperTitle(p))}</h2><p class="muted small">${bi(tr(`${n} questions · ${d.en}`, `${n} प्रश्न · ${d.hi}`))}</p>${scoreLine(attempts, p.id)}
       <div class="row-actions"><a class="btn btn-primary" href="${play('test')}">${bi(tr('Start', 'शुरू करें'))}</a><a class="btn" href="${play('practice')}">${bi(tr('Practise', 'अभ्यास'))}</a><a class="btn btn-quiet" href="${play('booklet')}">${bi(tr('Print', 'प्रिंट'))}</a></div></li>`;
   }
 
@@ -146,6 +150,7 @@ export async function initDashboard() {
     pane.append(box);
     try {
       if (tab === 'mocks') await list(box, 'mock');
+      else if (tab === 'mains') await list(box, 'mains');
       else if (tab === 'papers') {
         if (sub === 'pyq') await (await import('./pyqpage.ts')).initPyq(box);
         else await list(box, sub);

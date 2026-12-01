@@ -2,7 +2,7 @@
 import Policy from '../components/Policy.astro';
 ---
 <Policy title="Privacy policy" titleHi="गोपनीयता नीति" summaryHi="हम केवल वही जानकारी लेते हैं जो सेवा के लिए ज़रूरी है: फ़ोन नंबर, नाम (वैकल्पिक) और आपके टेस्ट के परिणाम। हम आपका डेटा बेचते नहीं हैं। व्हाट्सऐप संदेश केवल आपकी सहमति से, और STOP लिखकर कभी भी बंद।">
-  <p>Effective date: [EFFECTIVE DATE]</p>
+  <p>Effective date: 1 December 2026</p>
   <p>This policy explains what Prashnottar ("we") collects through Prashnottar and how we use it.</p>
   <h2>What we collect</h2>
   <ul>
@@ -10,7 +10,7 @@ import Policy from '../components/Policy.astro';
     <li><strong>Test results</strong>: answers, score and topic-wise performance, so we can show reports and improve questions.</li>
     <li><strong>Chat messages</strong> you send to the "Ask" assistant, to answer you. They are sent to an outside AI service (through OpenRouter). Phone numbers, emails and card-like numbers are removed first. Some of the free AI models we use may keep messages and use them to train, so please don't share personal details. We don't store website chats on our server.</li>
     <li><strong>Payment records</strong> from our payment partner (order id, amount, status). We never see or store card or UPI details.</li>
-    <li><strong>Basic technical data</strong> such as device type and pages visited. If Meta Pixel is enabled, Meta receives events such as page views and sign-ups to measure our ads.</li>
+    <li><strong>Basic technical data</strong> such as device type and pages visited. To measure our ads, Meta may receive events such as page views and purchases through the Meta Pixel and, for purchases, from our server with your phone number in hashed form. You can turn this off below.</li>
   </ul>
   <h2>How we use it</h2>
   <ul>
@@ -23,7 +23,24 @@ import Policy from '../components/Policy.astro';
   <h2>Storage and retention</h2>
   <p>Data is stored on servers we control or rent. We keep it while your account is active or as long as needed for the purposes above and our legal obligations. Your device also keeps your test progress and language choice in local storage.</p>
   <h2>Your choices</h2>
-  <p>You can ask us to see, correct or delete your data by writing to [SUPPORT EMAIL]. We reply within 30 days. This policy is written with India's Digital Personal Data Protection Act, 2023 in mind.</p>
+  <p>You can ask us to see, correct or delete your data by messaging us on WhatsApp at +91 63937 42470. We reply within 30 days. This policy is written with India's Digital Personal Data Protection Act, 2023 in mind.</p>
+  <h2 id="ads">Ad measurement</h2>
+  <p>Ad measurement is on unless you turn it off here or your browser sends Global Privacy Control. Turning it off stops both the Pixel and the server event for this device.</p>
+  <p><button class="btn" type="button" data-ads-toggle>Turn off ad measurement</button> <span data-ads-state role="status"></span></p>
+  <script>
+    const btn = document.querySelector<HTMLButtonElement>('[data-ads-toggle]');
+    const state = document.querySelector<HTMLElement>('[data-ads-state]');
+    const show = () => {
+      const off = localStorage.getItem('pq-ads') === 'off';
+      if (btn) btn.textContent = off ? 'Turn on ad measurement' : 'Turn off ad measurement';
+      if (state) state.textContent = off ? 'Off on this device.' : 'On on this device.';
+    };
+    btn?.addEventListener('click', () => {
+      localStorage.setItem('pq-ads', localStorage.getItem('pq-ads') === 'off' ? 'on' : 'off');
+      show();
+    });
+    show();
+  </script>
   <h2>Contact</h2>
-  <p>Grievance officer: [NAME], Prashnottar, Bhopal, MP, India. Email: [SUPPORT EMAIL].</p>
+  <p>Grievances: message Prashnottar, Bhopal, MP, India on WhatsApp at +91 63937 42470.</p>
 </Policy>

@@ -10,7 +10,8 @@ import { modeUrl } from '../../lib/url.ts';
 import { MOCKS, NO_PROBABLE, SAMPLES, TIER_INFO, buyUrl, leadTier, pyqLabel, rupees, type Tier } from '../../lib/pricing.ts';
 
 export function getStaticPaths() {
-  return EXAMS.map((exam) => ({ params: { exam } }));
+  // MPPSC has its own pages (pages/mppsc).
+  return EXAMS.filter((e) => e !== 'mppsc').map((exam) => ({ params: { exam } }));
 }
 
 const exam = Astro.params.exam as Exam;
@@ -29,7 +30,7 @@ const feats = [
 const tiles: { name: { en: string; hi: string }; note: { en: string; hi: string }; free?: string; tier?: Tier }[] = [
   ...(first ? [{ name: b('Free set', 'मुफ़्त सेट'), note: b(`${questionCount(first)} questions`, `${questionCount(first)} प्रश्न`), free: first.id }] : []),
   { name: b('Full mocks', 'फ़ुल मॉक'), note: b(`${MOCKS} timed papers`, `${MOCKS} समयबद्ध प्रश्नपत्र`), tier: 'fast2' as const },
-  { name: b('Sample papers', 'सैंपल पेपर'), note: b(`${SAMPLES} papers`, `${SAMPLES} प्रश्नपत्र`), tier: 'pass' as const },
+  { name: b('Revision papers', 'रिवीज़न पेपर'), note: b(`${SAMPLES} papers from the mock questions`, `${SAMPLES} प्रश्नपत्र, मॉक के प्रश्नों से`), tier: 'pass' as const },
   ...(NO_PROBABLE.includes(exam) ? [] : [{ name: b('Most-probable set', 'संभावित प्रश्न सेट'), note: b('1 full paper, solved', '1 पूरा हल प्रश्नपत्र'), tier: 'probable' as const }]),
 ];
 ---

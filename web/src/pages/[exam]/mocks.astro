@@ -17,16 +17,17 @@ const free = papersFor(exam);
 ---
 <Base
   title={`${info.short.en}: mock tests`}
-  description={`${info.name.en}: full-length timed mock tests, sample papers and most-probable sets in Hindi and English.`}
+  description={`${info.name.en}: full-length timed mock tests, revision papers and most-probable sets in Hindi and English.`}
   exam={exam}
+  page="mocks"
   buyerTab="mocks"
 >
   <div class="container narrow">
     <Breadcrumbs items={[{ label: info.short, href: examUrl(exam) }, { label: { en: 'Mock tests', hi: 'मॉक टेस्ट' }, href: '' }]} />
   </div>
   <section class="container narrow block">
-    <h1><L en="Mock tests" hi="मॉक टेस्ट" /></h1>
-    <p class="muted"><L en="Timed papers that work like the real exam: sections, question palette, mark for review and negative marking." hi="असली परीक्षा जैसे समयबद्ध प्रश्नपत्र: खण्ड, प्रश्न पैलेट, समीक्षा के लिए चिह्नित करें और नकारात्मक अंकन।" /></p>
+    <h1><L en="Tests" hi="टेस्ट" /></h1>
+    <p class="muted"><L en="Pick a test. Timer and negative marking work as in the exam." hi="टेस्ट चुनें। टाइमर और ऋणात्मक अंकन परीक्षा जैसे ही हैं।" /></p>
     <div data-mocks data-exam={exam} data-static={free.map((p) => p.id).join(',')}>
       <ul class="paper-list">
         {free.map((p) => (

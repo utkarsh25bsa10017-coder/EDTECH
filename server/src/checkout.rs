@@ -22,14 +22,24 @@ use crate::{
 
 /// Packs per exam, price in rupees. Keep in step with web/src/lib/pricing.ts
 /// (create_order refuses a price the page didn't show).
-const PACKS: [(&str, i64); 6] =
-    [("fast2", 499), ("pass", 999), ("probable", 699), ("complete", 1499), ("tre-ctet", 799), ("tre-stet", 799)];
+const PACKS: [(&str, i64); 8] = [
+    ("fast2", 499),
+    ("pass", 999),
+    ("probable", 699),
+    ("complete", 1499),
+    ("tre-ctet", 799),
+    ("tre-stet", 799),
+    ("mains", 999),
+    ("prelims-mains", 1999),
+];
 
 /// The exams a pack covers: two for the teacher bundles, else the one chosen.
 fn exams_of<'a>(tier: &str, exam: &'a str) -> Option<Vec<&'a str>> {
     match tier {
         "tre-ctet" => matches!(exam, "bpsc-tre" | "ctet").then(|| vec!["bpsc-tre", "ctet"]),
         "tre-stet" => matches!(exam, "bpsc-tre" | "bihar-stet").then(|| vec!["bpsc-tre", "bihar-stet"]),
+        // Written papers exist for MPPSC only.
+        "mains" | "prelims-mains" => (exam == "mppsc").then(|| vec![exam]),
         _ => Some(vec![exam]),
     }
 }
@@ -38,7 +48,7 @@ fn exams_of<'a>(tier: &str, exam: &'a str) -> Option<Vec<&'a str>> {
 pub fn plan_weeks(tier: &str) -> usize {
     match tier {
         "fast2" => 8,
-        "pass" | "complete" | "tre-ctet" | "tre-stet" => 12,
+        "pass" | "complete" | "tre-ctet" | "tre-stet" | "prelims-mains" => 12,
         _ => 0,
     }
 }
@@ -50,6 +60,10 @@ fn price_of(tier: &str) -> Option<i64> {
 /// What a pack opens. `what` is a paper kind, or "practice" for the full topic bank.
 pub fn unlocks(tier: &str, what: &str) -> bool {
     match tier {
+        "prelims-mains" => true,
+        "mains" => what == "mains",
+        // Prelims packs never open the Mains papers.
+        _ if what == "mains" => false,
         "complete" | "tre-ctet" | "tre-stet" => true,
         "pass" => matches!(what, "mock" | "sample" | "pyq" | "practice"),
         "fast2" => matches!(what, "mock" | "pyq"),
@@ -60,7 +74,10 @@ pub fn unlocks(tier: &str, what: &str) -> bool {
 
 /// True if a buyer holding `owned` gains nothing from `wanted`.
 fn covers(owned: &str, wanted: &str) -> bool {
-    owned == wanted || matches!(owned, "complete" | "tre-ctet" | "tre-stet") || (owned == "pass" && wanted == "fast2")
+    owned == wanted
+        || owned == "prelims-mains"
+        || (matches!(owned, "complete" | "tre-ctet" | "tre-stet") && !matches!(wanted, "mains" | "prelims-mains"))
+        || (owned == "pass" && wanted == "fast2")
 }
 
 fn hmac_ok(secret: &str, data: &[u8], signature_hex: &str) -> bool {
@@ -92,6 +109,12 @@ pub struct OrderReq {
     tier: String,
     /// Rupees shown to the buyer.
     price: i64,
+    /// Campaign tags the visitor arrived with (utm_*), kept on the order. Optional.
+    #[serde(default)]
+    utm: Option<String>,
+    /// True only if the visitor allowed ad measurement.
+    #[serde(default)]
+    ads_ok: bool,
 }
 
 pub async fn create_order(State(state): State<AppState>, headers: HeaderMap, Json(req): Json<OrderReq>) -> ApiResult<Json<Value>> {
@@ -142,13 +165,14 @@ pub async fn create_order(State(state): State<AppState>, headers: HeaderMap, Jso
         ApiError(StatusCode::BAD_GATEWAY, "the payment service did not respond".into())
     })?;
     let order_id = order["id"].as_str().ok_or_else(|| ApiError::internal("order without id"))?;
-    sqlx::query("INSERT INTO orders (id, phone, exam, tier, amount, status, created_at) VALUES ($1, $2, $3, $4, $5, 'created', $6)")
+    sqlx::query("INSERT INTO orders (id, phone, exam, tier, amount, status, created_at, attribution) VALUES ($1, $2, $3, $4, $5, 'created', $6, $7)")
         .bind(order_id)
         .bind(&phone)
         .bind(&req.exam)
         .bind(&req.tier)
         .bind(price * 100)
         .bind(t)
+        .bind(crate::meta::attribution(&headers, req.utm.as_deref(), req.ads_ok))
         .execute(&state.db)
         .await
         .map_err(ApiError::internal)?;
@@ -166,13 +190,13 @@ pub async fn create_order(State(state): State<AppState>, headers: HeaderMap, Jso
 /// and the webhook gets here first.
 async fn grant(state: &AppState, order_id: &str, payment_id: &str, amount: i64) -> ApiResult<bool> {
     let mut tx = state.db.begin().await.map_err(ApiError::internal)?;
-    let row: Option<(String, String, String, i64, String)> =
-        sqlx::query_as("SELECT phone, exam, tier, amount, status FROM orders WHERE id = $1 FOR UPDATE")
+    let row: Option<(String, String, String, i64, String, Option<Value>)> =
+        sqlx::query_as("SELECT phone, exam, tier, amount, status, attribution FROM orders WHERE id = $1 FOR UPDATE")
             .bind(order_id)
             .fetch_optional(&mut *tx)
             .await
             .map_err(ApiError::internal)?;
-    let Some((phone, exam, tier, due, status)) = row else { return Ok(false) };
+    let Some((phone, exam, tier, due, status, attribution)) = row else { return Ok(false) };
     if amount != due || payment_id.is_empty() {
         tracing::error!("order {order_id}: paid {amount}, expected {due}");
         return Ok(false);
@@ -205,6 +229,7 @@ async fn grant(state: &AppState, order_id: &str, payment_id: &str, amount: i64) 
     }
     tx.commit().await.map_err(ApiError::internal)?;
     tracing::info!("order {order_id} paid: {tier} for {exam}");
+    crate::meta::purchase(state, order_id, &phone, &exam, &tier, amount, attribution);
     Ok(true)
 }
 
@@ -299,5 +324,41 @@ pub async fn webhook(State(state): State<AppState>, headers: HeaderMap, body: By
             Ok(Json(json!({ "ok": true, "refunded": true })))
         }
         _ => Ok(Json(json!({ "ok": true, "ignored": true }))),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn mains_is_its_own_product() {
+        for t in ["fast2", "pass", "probable", "complete", "tre-ctet", "tre-stet"] {
+            assert!(!unlocks(t, "mains"), "{t} must not open Mains");
+        }
+        for w in ["mock", "sample", "pyq", "practice", "probable"] {
+            assert!(!unlocks("mains", w), "mains must not open {w}");
+            assert!(unlocks("prelims-mains", w));
+            assert!(unlocks("complete", w));
+        }
+        assert!(unlocks("mains", "mains") && unlocks("prelims-mains", "mains"));
+    }
+
+    #[test]
+    fn mains_is_sold_for_mppsc_only() {
+        assert_eq!(exams_of("mains", "mppsc"), Some(vec!["mppsc"]));
+        for e in ["ras", "bpsc-cce", "ctet"] {
+            assert_eq!(exams_of("mains", e), None);
+            assert_eq!(exams_of("prelims-mains", e), None);
+        }
+        assert_eq!((price_of("mains"), price_of("prelims-mains")), (Some(999), Some(1999)));
+    }
+
+    #[test]
+    fn owning_prelims_does_not_block_buying_mains() {
+        assert!(!covers("complete", "mains") && !covers("complete", "prelims-mains"));
+        assert!(!covers("mains", "complete"));
+        assert!(covers("prelims-mains", "mains") && covers("prelims-mains", "complete"));
+        assert!(covers("complete", "fast2") && covers("pass", "fast2"));
     }
 }

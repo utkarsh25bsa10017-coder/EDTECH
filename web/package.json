@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "version": "0.1.0",
-  "description": "Prashnottar: free practice questions, mock tests and printable papers for BPSC TRE, BPSC CCE, MPPSC, RAS, Bihar STET, CTET and CG TET",
+  "description": "Prashnottar: MPPSC Prelims and Mains practice in Hindi and English",
   "engines": {
     "node": ">=22.23.4"
   },

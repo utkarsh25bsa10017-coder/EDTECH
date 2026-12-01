@@ -35,7 +35,7 @@ export function leadHtml(exam: string, idSuffix = 'r', r?: Result): string {
   const total = r ? r.right + r.wrong + r.skipped : 0;
   const lost = r ? r.wrong + r.skipped : 0;
   const weak = r ? r.topics.filter((x) => x.right < x.total).slice(0, 3) : [];
-  const { mocks, samples } = c.counts;
+  const { mocks, samples } = c.countsFor[exam] ?? c.counts;
   const head = !r || !total
     ? tr('Ready for the full exam?', 'पूरी परीक्षा के लिए तैयार हैं?')
     : lost === 0
@@ -43,13 +43,13 @@ export function leadHtml(exam: string, idSuffix = 'r', r?: Result): string {
       : tr(`You lost ${lost} of ${total}. You can fix that before the exam.`, `${total} में से ${lost} छूटे। परीक्षा से पहले इन्हें सुधार सकते हैं।`);
   const why = weak.length
     ? tr(`Work on ${weak.map((w) => w.topic.en).join(', ')} first. The pack has every practice question on these topics, plus ${mocks} full mocks to check you have improved.`, `पहले ${weak.map((w) => w.topic.hi).join(', ')} पर काम करें। पैक में इन टॉपिक के सभी अभ्यास प्रश्न हैं, और सुधार जांचने के लिए ${mocks} फ़ुल मॉक।`)
-    : tr(`${mocks} full mocks and ${samples} sample papers show whether you can hold this score for the whole paper.`, `${mocks} फ़ुल मॉक और ${samples} सैंपल पेपर बताएंगे कि यह स्कोर पूरे पेपर में टिकता है या नहीं।`);
+    : tr(`${mocks} full mocks and ${samples} revision papers show whether you can hold this score for the whole paper.`, `${mocks} फ़ुल मॉक और ${samples} रिवीज़न पेपर बताएंगे कि यह स्कोर पूरे पेपर में टिकता है या नहीं।`);
   return `<section class="next-step" aria-labelledby="${id('h')}">
     <div class="panel buy-hero">
       <p class="eyebrow">${bi(examName)} · ${bi(i.name)}</p>
       <h2 id="${id('h')}">${bi(head)}</h2>
       <p class="buy-why">${bi(why)}</p>
-      <ul class="list-check">${i.includes.filter((x) => !(c.noProbable.includes(exam) && x.en.startsWith('Most-probable'))).map((x) => `<li>${bi(x)}</li>`).join('')}</ul>
+      <ul class="list-check">${(c.includes[exam]?.[t] ?? i.includes).filter((x) => !(c.noProbable.includes(exam) && x.en.startsWith('Most-probable'))).map((x) => `<li>${bi(x)}</li>`).join('')}</ul>
       <a class="btn btn-block btn-primary buy-btn buy-cta" href="${url(t)}" data-buy="${t}" data-exam="${esc(exam)}" data-price="${i.price}">${bi(tr(`Buy now · ${inr(i.price)}`, `अभी खरीदें · ${inr(i.price)}`))}</a>
       <p class="buy-assure small">${bi(tr('One payment, no subscription. 7-day refund policy. Opens right after payment.', 'एक भुगतान, कोई सब्सक्रिप्शन नहीं। 7 दिन की रिफ़ंड नीति। भुगतान के तुरंत बाद खुलता है।'))}</p>
       <p class="buy-other small">${bi(tr('Smaller packs:', 'छोटे पैक:'))} <a href="${url('fast2')}" data-buy="fast2" data-exam="${esc(exam)}" data-price="${c.tiers.fast2.price}">${bi(c.tiers.fast2.name)} ${inr(c.tiers.fast2.price)}</a>${c.noProbable.includes(exam) ? '' : ` · <a href="${url('probable')}" data-buy="probable" data-exam="${esc(exam)}" data-price="${c.tiers.probable.price}">${bi(c.tiers.probable.name)} ${inr(c.tiers.probable.price)}</a> <span class="muted">(${bi(c.basis)})</span>`}</p>
