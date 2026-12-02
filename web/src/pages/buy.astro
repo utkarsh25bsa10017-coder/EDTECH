@@ -42,6 +42,10 @@ import { href, pricingUrl } from '../lib/url.ts';
       <div class="panel pay">
         <div class="total"><span><L en="Total" hi="कुल" /></span><span class="price" data-total></span></div>
         <p class="note" data-owned hidden><L en="You already have this pack for this exam." hi="इस परीक्षा का यह पैक आपके पास पहले से है।" /> <a href={href('/account/')}><L en="Open it" hi="खोलें" /></a></p>
+        <label class="field" data-phone-field hidden><span><L en="Mobile number" hi="मोबाइल नंबर" /></span>
+          <span class="phone-in"><span class="cc" aria-hidden="true">+91</span><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="10-digit number" data-phone-input /></span>
+          <span class="muted small"><L en="Your pack is linked to this number. It is saved to your account." hi="आपका पैक इसी नंबर से जुड़ा रहेगा। यह आपके खाते में सहेजा जाएगा।" /></span>
+        </label>
         <div class="pay-bar">
           <p class="form-err" role="alert" data-err hidden></p>
           <button class="btn btn-primary btn-block pay-btn" type="button" data-pay></button>
@@ -52,7 +56,7 @@ import { href, pricingUrl } from '../lib/url.ts';
           <li><L en="Opens as soon as the payment is confirmed" hi="भुगतान की पुष्टि होते ही खुलता है" /></li>
           <li><a href={href('/refund/')}><L en="7-day refund policy" hi="7 दिन की रिफ़ंड नीति" /></a></li>
         </ul>
-        <p class="muted small"><L en="Pack goes to" hi="पैक इस नंबर पर मिलेगा:" /> <strong data-phone></strong>. <a href={pricingUrl()}><L en="Change pack" hi="पैक बदलें" /></a></p>
+        <p class="muted small"><span data-phone-line><L en="Pack goes to" hi="पैक इस नंबर पर मिलेगा:" /> <strong data-phone></strong>. </span><a href={pricingUrl()}><L en="Change pack" hi="पैक बदलें" /></a></p>
       </div>
     </div>
 

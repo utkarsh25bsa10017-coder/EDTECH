@@ -175,9 +175,9 @@ async fn finish(state: &AppState, headers: &HeaderMap, q: CallbackQ) -> Result<(
     .fetch_one(&state.db)
     .await
     .map_err(|e| e.to_string())?;
+    // No phone step here: a number is asked for only when buying, because packs follow it.
     let token = auth::new_session(&state.db, id).await.map_err(|e| e.to_string())?;
-    let phone: Option<String> = sqlx::query_scalar("SELECT phone FROM users WHERE id = $1").bind(id).fetch_one(&state.db).await.map_err(|e| e.to_string())?;
-    Ok((token, if phone.is_some() { next } else { format!("/account/?next={}", enc(&next)) }))
+    Ok((token, next))
 }
 
 #[derive(Deserialize)]
@@ -185,8 +185,8 @@ pub struct PhoneReq {
     phone: String,
 }
 
-/// First mobile number for an account that signed up with Google. It can't be
-/// changed here, and a number another account uses is refused.
+/// First mobile number for an account that has none (Google or email sign-up).
+/// It can't be changed here, and a number another account uses is refused.
 pub async fn set_phone(State(state): State<AppState>, headers: HeaderMap, Json(req): Json<PhoneReq>) -> ApiResult<Json<Value>> {
     let user = auth::current_user(&state, &headers).await.ok_or_else(ApiError::unauthorized)?;
     let phone = auth::normalize_phone(&req.phone).ok_or_else(|| ApiError::bad("enter a valid 10-digit mobile number"))?;

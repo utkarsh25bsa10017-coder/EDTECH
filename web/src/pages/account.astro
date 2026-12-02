@@ -15,14 +15,14 @@ import { href, pricingUrl } from '../lib/url.ts';
         <div class="auth-head">
           <Logo size={44} />
           <h1 class="h-md"><L en="Sign in" hi="साइन इन करें" /></h1>
-          <p class="muted"><L en="Use your mobile number and password." hi="अपना मोबाइल नंबर और पासवर्ड डालें।" /></p>
+          <p class="muted"><L en="Use your mobile number or email, and your password." hi="अपना मोबाइल नंबर या ईमेल, और पासवर्ड डालें।" /></p>
         </div>
         <div data-order></div>
         <GoogleButton />
-        <div class="or"><span><L en="or use your mobile number" hi="या मोबाइल नंबर से" /></span></div>
+        <div class="or"><span><L en="or use your mobile number or email" hi="या मोबाइल नंबर या ईमेल से" /></span></div>
         <form class="form" data-auth-form="login" novalidate>
-          <label class="field"><span><L en="Mobile number" hi="मोबाइल नंबर" /></span>
-            <span class="phone-in"><span class="cc" aria-hidden="true">+91</span><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" pattern="[0-9]{10}" placeholder="10-digit number" required /></span>
+          <label class="field"><span><L en="Mobile number or email" hi="मोबाइल नंबर या ईमेल" /></span>
+            <input name="login" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="200" placeholder="10-digit number or email" required />
           </label>
           <label class="field"><span><L en="Password" hi="पासवर्ड" /></span>
             <span class="pw-in"><input name="password" type="password" autocomplete="current-password" required /><button type="button" class="pw-toggle" data-pw-toggle aria-label="Show password">Show</button></span>
@@ -40,15 +40,18 @@ import { href, pricingUrl } from '../lib/url.ts';
         <div class="auth-head">
           <Logo size={44} />
           <h1 class="h-md"><L en="Create account" hi="खाता बनाएं" /></h1>
-          <p class="muted"><L en="Your packs stay linked to this number." hi="आपके पैक इसी नंबर से जुड़े रहेंगे।" /></p>
+          <p class="muted"><L en="Add your mobile number, your email, or both. You can sign in with either." hi="अपना मोबाइल नंबर, ईमेल या दोनों डालें। किसी से भी साइन इन कर सकते हैं।" /></p>
         </div>
         <div data-order></div>
         <GoogleButton />
-        <div class="or"><span><L en="or use your mobile number" hi="या मोबाइल नंबर से" /></span></div>
+        <div class="or"><span><L en="or use your mobile number or email" hi="या मोबाइल नंबर या ईमेल से" /></span></div>
         <form class="form" data-auth-form="register" novalidate>
           <label class="field"><span><L en="Name" hi="नाम" /></span><input name="name" type="text" autocomplete="name" maxlength="60" required /></label>
           <label class="field"><span><L en="Mobile number" hi="मोबाइल नंबर" /></span>
-            <span class="phone-in"><span class="cc" aria-hidden="true">+91</span><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" pattern="[6-9][0-9]{9}" placeholder="10-digit number" required /></span>
+            <span class="phone-in"><span class="cc" aria-hidden="true">+91</span><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" pattern="[6-9][0-9]{9}" placeholder="10-digit number" /></span>
+          </label>
+          <label class="field"><span><L en="Email" hi="ईमेल" /></span>
+            <input name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="200" placeholder="you@example.com" />
           </label>
           <label class="field"><span><L en="Password" hi="पासवर्ड" /> <span class="muted small hint"><L en="(at least 8 characters)" hi="(कम से कम 8 अक्षर)" /></span></span>
             <span class="pw-in"><input name="password" type="password" autocomplete="new-password" minlength="8" required /><button type="button" class="pw-toggle" data-pw-toggle aria-label="Show password">Show</button></span>
@@ -62,25 +65,33 @@ import { href, pricingUrl } from '../lib/url.ts';
     </div>
 
     <p class="note" role="alert" data-google-msg hidden></p>
-    <div class="panel auth-card" data-need-phone hidden>
-      <div class="auth-head">
-        <Logo size={44} />
-        <h1 class="h-md"><L en="One last step" hi="बस एक कदम और" /></h1>
-        <p class="muted"><L en="Add your mobile number. Your packs stay linked to it." hi="अपना मोबाइल नंबर डालें। आपके पैक इसी से जुड़े रहेंगे।" /></p>
-      </div>
-      <form class="form" data-phone-form novalidate>
-        <label class="field"><span><L en="Mobile number" hi="मोबाइल नंबर" /></span>
-          <span class="phone-in"><span class="cc" aria-hidden="true">+91</span><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="10-digit number" required /></span>
-        </label>
-        <p class="form-err" role="alert" hidden></p>
-        <button class="btn btn-primary btn-block btn-lg" type="submit"><L en="Continue" hi="जारी रखें" /></button>
-      </form>
-    </div>
-
     <div class="panel auth-card" data-me hidden>
       <p class="eyebrow"><L en="Signed in" hi="साइन इन" /></p>
       <h1 class="h-md" data-me-name></h1>
-      <p class="muted" data-me-phone></p>
+      <h2 class="h-sm"><L en="Profile" hi="प्रोफ़ाइल" /></h2>
+      <div class="prof">
+        <div class="prof-row">
+          <span class="muted small"><L en="Mobile number" hi="मोबाइल नंबर" /></span>
+          <strong data-me-phone></strong>
+          <form class="prof-form" data-phone-form hidden novalidate>
+            <span class="phone-in"><span class="cc" aria-hidden="true">+91</span><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="10-digit number" aria-label="Mobile number" /></span>
+            <button class="btn" type="submit"><L en="Add" hi="जोड़ें" /></button>
+            <p class="form-err" role="alert" hidden></p>
+            <p class="muted small"><L en="Needed only to buy a pack: packs are linked to this number. Once added, it can be changed only through support." hi="केवल पैक खरीदने के लिए ज़रूरी: पैक इसी नंबर से जुड़े रहते हैं। जोड़ने के बाद इसे सिर्फ़ सहायता टीम बदल सकती है।" /></p>
+          </form>
+        </div>
+        <div class="prof-row">
+          <span class="muted small"><L en="Email" hi="ईमेल" /></span>
+          <span><strong data-me-email></strong> <button type="button" class="linkish" data-email-edit hidden></button></span>
+          <p class="muted small" data-email-google hidden><L en="From your Google account." hi="आपके Google खाते से।" /></p>
+          <form class="prof-form" data-email-form hidden novalidate>
+            <input name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="200" placeholder="you@example.com" aria-label="Email" />
+            <button class="btn" type="submit"><L en="Save" hi="सहेजें" /></button>
+            <p class="form-err" role="alert" hidden></p>
+            <p class="muted small"><L en="You can then sign in with this email and your password." hi="फिर आप इस ईमेल और अपने पासवर्ड से साइन इन कर सकते हैं।" /></p>
+          </form>
+        </div>
+      </div>
       <h2 class="h-sm"><L en="Your packs" hi="आपके पैक" /></h2>
       <ul class="pass-list" data-me-passes></ul>
       <div class="row-actions">
@@ -200,6 +211,39 @@ import { href, pricingUrl } from '../lib/url.ts';
     font-weight: 600;
     cursor: pointer;
     min-height: var(--tap);
+  }
+  .prof {
+    display: grid;
+    gap: 0.9rem;
+    margin-bottom: 1.4rem;
+  }
+  .prof-row {
+    display: grid;
+    gap: 0.25rem;
+  }
+  .prof-row p {
+    margin: 0;
+  }
+  .prof-form {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.5rem;
+    align-items: center;
+    margin-top: 0.25rem;
+  }
+  .prof-form > p {
+    grid-column: 1 / -1;
+  }
+  .prof-form input[type='email'] {
+    min-width: 0;
+    min-height: var(--tap);
+    width: 100%;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: var(--panel-solid);
+    color: var(--ink);
+    font: inherit;
+    padding: 0.45rem 0.75rem;
   }
   .pass-list {
     list-style: none;

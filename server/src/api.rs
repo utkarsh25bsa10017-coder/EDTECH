@@ -99,14 +99,20 @@ const LOGIN_WINDOW: i64 = 900;
 
 #[derive(Deserialize)]
 pub struct LoginReq {
-    #[serde(alias = "username")]
-    phone: String,
+    /// A 10-digit phone number or an email. Older apps send it as "phone".
+    #[serde(alias = "phone", alias = "username")]
+    login: String,
     password: String,
 }
 
-/// Everyone, admin included, signs in with a 10-digit phone number and password.
+/// Everyone, admin included, signs in with a phone number or email, and a password.
 pub async fn login(State(state): State<AppState>, ConnectInfo(addr): ConnectInfo<SocketAddr>, headers: HeaderMap, Json(req): Json<LoginReq>) -> ApiResult<Response> {
-    let phone = auth::login_phone(&req.phone).ok_or_else(|| ApiError::bad("enter your 10-digit phone number"))?;
+    let by_email = req.login.contains('@');
+    let phone = if by_email {
+        auth::normalize_email(&req.login).ok_or_else(|| ApiError::bad("enter a valid email address"))?
+    } else {
+        auth::login_phone(&req.login).ok_or_else(|| ApiError::bad("enter your 10-digit phone number or your email"))?
+    };
     let ip = client_ip(&headers, &addr);
     let (k_pair, k_phone, k_ip) = (format!("login:{phone}:{ip}"), format!("login:{phone}"), format!("login-ip:{ip}"));
     let l = &state.limits;
@@ -114,7 +120,11 @@ pub async fn login(State(state): State<AppState>, ConnectInfo(addr): ConnectInfo
         return Err(ApiError(StatusCode::TOO_MANY_REQUESTS, "too many tries; wait 15 minutes".into()));
     }
     let row: Option<(i64, String, Option<String>, String, String)> =
-        sqlx::query_as("SELECT id, name, phone, role, password_hash FROM users WHERE phone = $1")
+        sqlx::query_as(if by_email {
+            "SELECT id, name, phone, role, password_hash FROM users WHERE lower(email) = $1 AND password_hash LIKE '$argon2%'"
+        } else {
+            "SELECT id, name, phone, role, password_hash FROM users WHERE phone = $1"
+        })
             .bind(&phone)
             .fetch_optional(db(&state))
             .await
@@ -130,7 +140,7 @@ pub async fn login(State(state): State<AppState>, ConnectInfo(addr): ConnectInfo
         for k in [&k_pair, &k_phone, &k_ip] {
             l.allow(k, 0, LOGIN_WINDOW);
         }
-        return Err(ApiError(StatusCode::UNAUTHORIZED, "wrong phone number or password".into()));
+        return Err(ApiError(StatusCode::UNAUTHORIZED, "wrong phone number, email or password".into()));
     };
     l.clear(&k_pair);
     let token = auth::new_session(db(&state), id).await.map_err(ApiError::internal)?;
@@ -141,7 +151,11 @@ pub async fn login(State(state): State<AppState>, ConnectInfo(addr): ConnectInfo
 #[derive(Deserialize)]
 pub struct RegisterReq {
     name: String,
-    phone: String,
+    /// A phone number, an email, or both.
+    #[serde(default)]
+    phone: Option<String>,
+    #[serde(default)]
+    email: Option<String>,
     password: String,
 }
 
@@ -153,7 +167,18 @@ pub async fn register(State(state): State<AppState>, ConnectInfo(addr): ConnectI
     if name.is_empty() || name.chars().count() > 80 {
         return Err(ApiError::bad("enter your name"));
     }
-    let phone = auth::normalize_phone(&req.phone).ok_or_else(|| ApiError::bad("enter a valid 10-digit mobile number"))?;
+    let given = |v: &Option<String>| v.as_deref().map(str::trim).filter(|s| !s.is_empty()).map(str::to_string);
+    let phone = match given(&req.phone) {
+        Some(p) => Some(auth::normalize_phone(&p).ok_or_else(|| ApiError::bad("enter a valid 10-digit mobile number"))?),
+        None => None,
+    };
+    let email = match given(&req.email) {
+        Some(e) => Some(auth::normalize_email(&e).ok_or_else(|| ApiError::bad("enter a valid email address"))?),
+        None => None,
+    };
+    if phone.is_none() && email.is_none() {
+        return Err(ApiError::bad("enter your mobile number or your email"));
+    }
     if req.password.len() > 200 {
         return Err(ApiError::bad("password is too long"));
     }
@@ -165,23 +190,24 @@ pub async fn register(State(state): State<AppState>, ConnectInfo(addr): ConnectI
         let pw = req.password.clone();
         tokio::task::spawn_blocking(move || auth::hash_password(&pw)).await.map_err(ApiError::internal)?
     };
-    // ON CONFLICT also covers two sign-ups for the same number at once.
+    // ON CONFLICT covers a number or email that is taken, also two sign-ups at once.
     let id: Option<i64> = sqlx::query_scalar(
-        "INSERT INTO users (name, phone, password_hash, role, created_at) VALUES ($1, $2, $3, 'student', $4)
-         ON CONFLICT (phone) DO NOTHING RETURNING id",
+        "INSERT INTO users (name, phone, email, password_hash, role, created_at) VALUES ($1, $2, $3, $4, 'student', $5)
+         ON CONFLICT DO NOTHING RETURNING id",
     )
     .bind(name)
     .bind(&phone)
+    .bind(&email)
     .bind(hash)
     .bind(now())
     .fetch_optional(db(&state))
     .await
     .map_err(ApiError::internal)?;
     let Some(id) = id else {
-        return Err(ApiError(StatusCode::CONFLICT, "this number already has an account; sign in instead".into()));
+        return Err(ApiError(StatusCode::CONFLICT, "this number or email already has an account; sign in instead".into()));
     };
     let token = auth::new_session(db(&state), id).await.map_err(ApiError::internal)?;
-    let user = User { id, name: name.to_string(), phone: Some(phone), role: "student".into() };
+    let user = User { id, name: name.to_string(), phone, role: "student".into() };
     Ok(session_response(&state, token, &user))
 }
 
@@ -203,7 +229,41 @@ pub async fn me(State(state): State<AppState>, headers: HeaderMap) -> ApiResult<
     let mut exams: Vec<&String> = passes.iter().map(|(exam, _)| exam).collect();
     exams.sort();
     exams.dedup();
-    Ok(Json(json!({ "role": user.role, "name": user.name, "phone": user.phone, "passes": exams, "packs": packs })))
+    let (email, google, hash): (Option<String>, bool, String) = sqlx::query_as("SELECT email, google_sub IS NOT NULL, password_hash FROM users WHERE id = $1")
+        .bind(user.id)
+        .fetch_one(db(&state))
+        .await
+        .map_err(ApiError::internal)?;
+    let email = email.filter(|e| !e.is_empty());
+    Ok(Json(json!({ "role": user.role, "name": user.name, "phone": user.phone, "email": email, "google": google, "password": hash.starts_with("$argon2"), "passes": exams, "packs": packs })))
+}
+
+#[derive(Deserialize)]
+pub struct EmailReq {
+    email: String,
+}
+
+/// Adds or changes the email of a password account, so it can also sign in with it.
+/// A Google account's email comes from Google and is refreshed at every sign-in.
+pub async fn set_email(State(state): State<AppState>, headers: HeaderMap, Json(req): Json<EmailReq>) -> ApiResult<Json<Value>> {
+    let user = auth::current_user(&state, &headers).await.ok_or_else(ApiError::unauthorized)?;
+    let email = auth::normalize_email(&req.email).ok_or_else(|| ApiError::bad("enter a valid email address"))?;
+    if !state.limits.allow(&format!("email:{}", user.id), 10, 3600) {
+        return Err(ApiError(StatusCode::TOO_MANY_REQUESTS, "too many tries, wait a while".into()));
+    }
+    let hash: String = sqlx::query_scalar("SELECT password_hash FROM users WHERE id = $1")
+        .bind(user.id)
+        .fetch_one(db(&state))
+        .await
+        .map_err(ApiError::internal)?;
+    if !hash.starts_with("$argon2") {
+        return Err(ApiError::bad("this account signs in with Google, which gives its email"));
+    }
+    match sqlx::query("UPDATE users SET email = $1 WHERE id = $2").bind(&email).bind(user.id).execute(db(&state)).await {
+        Ok(_) => Ok(Json(json!({ "ok": true, "email": email }))),
+        Err(sqlx::Error::Database(e)) if e.is_unique_violation() => Err(ApiError(StatusCode::CONFLICT, "this email already has an account".into())),
+        Err(e) => Err(ApiError::internal(e)),
+    }
 }
 
 // ------------------------------------------------------------------ leads, attempts

@@ -154,6 +154,22 @@ pub fn login_phone(raw: &str) -> Option<String> {
     (d.len() == 10).then(|| d.to_string())
 }
 
+/// A sign-in email: trimmed and lower-cased, one '@', a dotted domain, no spaces.
+pub fn normalize_email(raw: &str) -> Option<String> {
+    let e = raw.trim().to_lowercase();
+    let (local, domain) = e.split_once('@')?;
+    let ok = !local.is_empty()
+        && local.len() <= 64
+        && (3..=190).contains(&domain.len())
+        && !domain.contains('@')
+        && domain.contains('.')
+        && !domain.starts_with('.')
+        && !domain.ends_with('.')
+        && !domain.contains("..")
+        && e.chars().all(|c| c.is_ascii_graphic());
+    ok.then_some(e)
+}
+
 /// Indian mobile number: 10 digits starting 6-9, optional +91 / 91 / 0 prefix.
 pub fn normalize_phone(raw: &str) -> Option<String> {
     let digits: String = raw.chars().filter(|c| c.is_ascii_digit()).collect();
@@ -168,5 +184,17 @@ pub fn normalize_phone(raw: &str) -> Option<String> {
         Some(d.to_string())
     } else {
         None
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn emails() {
+        assert_eq!(normalize_email("  Asha.K@Gmail.com ").as_deref(), Some("asha.k@gmail.com"));
+        for bad in ["", "a", "a@b", "@gmail.com", "a@.com", "a@gmail.", "a@gm..com", "a b@gmail.com", "a@b@c.com", "9876543210"] {
+            assert_eq!(normalize_email(bad), None, "{bad}");
+        }
     }
 }

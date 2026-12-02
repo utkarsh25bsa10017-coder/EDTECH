@@ -23,6 +23,9 @@ CREATE TABLE IF NOT EXISTS users (
 );
 ALTER TABLE users ADD COLUMN IF NOT EXISTS google_sub TEXT UNIQUE;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS email TEXT;
+-- Email sign-in: one password account per email. Google accounts keep Google's
+-- email and are matched by google_sub, so they are left out of this index.
+CREATE UNIQUE INDEX IF NOT EXISTS users_login_email ON users (lower(email)) WHERE password_hash LIKE '$argon2%';
 CREATE TABLE IF NOT EXISTS sessions (
     token TEXT PRIMARY KEY,
     user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,

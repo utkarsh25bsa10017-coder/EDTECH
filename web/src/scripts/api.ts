@@ -127,7 +127,13 @@ export async function api<T = unknown>(path: string, init: { method?: string; bo
 export interface Me {
   role: 'admin' | 'student';
   name: string;
-  phone: string;
+  /** Null until added: packs are linked to it, so buying asks for it. */
+  phone: string | null;
+  email?: string | null;
+  /** Signed up with Google. */
+  google?: boolean;
+  /** Has a password (phone or email sign-in). */
+  password?: boolean;
   /** Exams with at least one active pack. */
   passes: string[];
   packs?: { exam: string; tier: string }[];

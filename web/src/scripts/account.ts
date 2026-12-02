@@ -1,5 +1,5 @@
-// Login / register (phone + password) and the account page with passes.
-import { api, ApiError, clearSession, dashHref, me, rememberUser, saveSession, type Session } from './api.ts';
+// Login / register (phone or email, and a password) and the account page: profile and packs.
+import { api, ApiError, clearSession, dashHref, me, rememberUser, saveSession, type Me, type Session } from './api.ts';
 import { config, type TierId } from './config.ts';
 import { normalisePhone } from './lead.ts';
 import { pendingPurchase } from './checkout.ts';
@@ -19,11 +19,17 @@ function safeNext(): string | null {
 function errText(e: unknown): string {
   if (e instanceof ApiError) {
     if (e.status === 0) return bi('Could not reach the server. Check your connection.', 'सर्वर से संपर्क नहीं हो सका। इंटरनेट जांचें।');
-    if (e.status === 401 || e.status === 403) return bi('Wrong phone number or password.', 'फ़ोन नंबर या पासवर्ड गलत है।');
-    if (e.status === 409) return bi('An account with this phone number already exists. Please sign in.', 'इस फ़ोन नंबर से खाता पहले से है। कृपया साइन इन करें।');
+    if (e.status === 401 || e.status === 403) return bi('Wrong mobile number, email or password.', 'मोबाइल नंबर, ईमेल या पासवर्ड गलत है।');
+    if (e.status === 409) return bi('An account with this mobile number or email already exists. Please sign in.', 'इस मोबाइल नंबर या ईमेल से खाता पहले से है। कृपया साइन इन करें।');
     if (e.status === 429) return bi('Too many tries. Wait a minute and try again.', 'बहुत अधिक प्रयास। एक मिनट रुककर फिर कोशिश करें।');
   }
   return bi('Something went wrong. Please try again.', 'कुछ गड़बड़ हुई। कृपया फिर कोशिश करें।');
+}
+
+/** Lower-cased email if it looks like one (the server checks again). */
+function cleanEmail(raw: string): string | null {
+  const e = raw.trim().toLowerCase();
+  return /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(e) && e.length <= 200 ? e : null;
 }
 
 export async function initAccount() {
@@ -33,12 +39,11 @@ export async function initAccount() {
   const meEl = root.querySelector<HTMLElement>('[data-me]')!;
   const loading = root.querySelector<HTMLElement>('[data-loading]')!;
 
-  const needPhone = root.querySelector<HTMLElement>('[data-need-phone]')!;
   const google = new URLSearchParams(location.search).get('google');
   if (google) {
     const el = root.querySelector<HTMLElement>('[data-google-msg]')!;
     el.hidden = false;
-    el.innerHTML = google === 'unavailable' ? bi('Google sign-in is not available yet. Please use your mobile number.', 'Google साइन-इन अभी उपलब्ध नहीं है। कृपया मोबाइल नंबर से साइन इन करें।') : bi('Google sign-in did not finish. Please try again.', 'Google साइन-इन पूरा नहीं हुआ। फिर कोशिश करें।');
+    el.innerHTML = google === 'unavailable' ? bi('Google sign-in is not available yet. Please use your mobile number or email.', 'Google साइन-इन अभी उपलब्ध नहीं है। कृपया मोबाइल नंबर या ईमेल से साइन इन करें।') : bi('Google sign-in did not finish. Please try again.', 'Google साइन-इन पूरा नहीं हुआ। फिर कोशिश करें।');
   }
   root.querySelectorAll<HTMLAnchorElement>('[data-google]').forEach((a) => {
     // The apps run in a webview, where Google doesn't allow sign-in.
@@ -56,23 +61,6 @@ export async function initAccount() {
       });
     }
   });
-  const phoneForm = root.querySelector<HTMLFormElement>('[data-phone-form]')!;
-  phoneForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const err = phoneForm.querySelector<HTMLElement>('.form-err')!;
-    const phone = normalisePhone(String(new FormData(phoneForm).get('phone') ?? ''));
-    const show = (t: string) => {
-      err.innerHTML = t;
-      err.hidden = false;
-    };
-    if (!phone) return show(bi('Enter a valid 10-digit mobile number.', 'सही 10 अंकों का मोबाइल नंबर लिखें।'));
-    try {
-      await api('/api/auth/phone', { body: { phone } });
-      await showMe(true);
-    } catch (x) {
-      show(x instanceof ApiError && x.status === 409 ? bi('This number already has an account. Sign out and sign in with that number and its password.', 'इस नंबर से खाता पहले से है। साइन आउट करके उसी नंबर और पासवर्ड से साइन इन करें।') : errText(x));
-    }
-  });
   const order = pendingPurchase(safeNext());
   if (order) root.querySelectorAll<HTMLElement>('[data-order]').forEach((el) => (el.innerHTML = order));
 
@@ -86,12 +74,6 @@ export async function initAccount() {
     }
     rememberUser(m);
     const next = safeNext();
-    if (!m.phone) {
-      authEl.hidden = true;
-      needPhone.hidden = false;
-      return;
-    }
-    needPhone.hidden = true;
     if (next) {
       location.href = next;
       return;
@@ -114,7 +96,7 @@ export async function initAccount() {
     const passes = m.packs ?? [];
     const tiers = config().tiers;
     meEl.querySelector('[data-me-name]')!.textContent = m.name || '';
-    meEl.querySelector('[data-me-phone]')!.textContent = m.phone || '';
+    drawProfile(m);
     meEl.querySelector('[data-me-passes]')!.innerHTML = passes.length
       ? passes
           .map((p) => {
@@ -163,21 +145,31 @@ export async function initAccount() {
       const kind = form.dataset.authForm;
       err.hidden = true;
       let body: Record<string, string>;
-      const phoneEl = form.querySelector<HTMLInputElement>('input[name=phone]')!;
       const pwEl = form.querySelector<HTMLInputElement>('input[name=password]')!;
       const password = String(fd.get('password') ?? '');
       if (kind === 'register') {
-        const phone = normalisePhone(String(fd.get('phone') ?? ''));
+        const phoneEl = form.querySelector<HTMLInputElement>('input[name=phone]')!;
+        const emailEl = form.querySelector<HTMLInputElement>('input[name=email]')!;
+        const rawPhone = String(fd.get('phone') ?? '').trim();
+        const rawEmail = String(fd.get('email') ?? '').trim();
+        const phone = normalisePhone(rawPhone);
+        const email = cleanEmail(rawEmail);
         const name = String(fd.get('name') ?? '').trim();
         if (!name) return fail(bi('Please enter your name.', 'कृपया अपना नाम लिखें।'), form.querySelector('input[name=name]'));
-        if (!phone) return fail(bi('Enter a valid 10-digit mobile number (starts with 6, 7, 8 or 9).', 'सही 10 अंकों का मोबाइल नंबर लिखें (6, 7, 8 या 9 से शुरू)।'), phoneEl);
+        if (!rawPhone && !rawEmail) return fail(bi('Enter your mobile number or your email.', 'अपना मोबाइल नंबर या ईमेल लिखें।'), phoneEl);
+        if (rawPhone && !phone) return fail(bi('Enter a valid 10-digit mobile number (starts with 6, 7, 8 or 9).', 'सही 10 अंकों का मोबाइल नंबर लिखें (6, 7, 8 या 9 से शुरू)।'), phoneEl);
+        if (rawEmail && !email) return fail(bi('Enter a valid email address.', 'सही ईमेल पता लिखें।'), emailEl);
         if (password.length < 8) return fail(bi('Use at least 8 characters for the password.', 'पासवर्ड में कम से कम 8 अक्षर रखें।'), pwEl);
-        body = { name, phone, password };
+        body = { name, password };
+        if (phone) body.phone = phone;
+        if (email) body.email = email;
       } else {
-        const phone = loginPhone(String(fd.get('phone') ?? ''));
-        if (!phone) return fail(bi('Enter your 10-digit mobile number.', 'अपना 10 अंकों का मोबाइल नंबर लिखें।'), phoneEl);
+        const idEl = form.querySelector<HTMLInputElement>('input[name=login]')!;
+        const raw = String(fd.get('login') ?? '').trim();
+        const login = raw.includes('@') ? cleanEmail(raw) : loginPhone(raw);
+        if (!login) return fail(raw.includes('@') ? bi('Enter a valid email address.', 'सही ईमेल पता लिखें।') : bi('Enter your 10-digit mobile number or your email.', 'अपना 10 अंकों का मोबाइल नंबर या ईमेल लिखें।'), idEl);
         if (!password) return fail(bi('Enter your password.', 'पासवर्ड लिखें।'), pwEl);
-        body = { phone, password };
+        body = { login, password };
       }
       const btn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
       btn.disabled = true;
@@ -212,6 +204,71 @@ export async function initAccount() {
     clearSession();
     delete document.documentElement.dataset.buyer;
     location.href = `${BASE}/account/`;
+  });
+
+  // Profile: add a mobile number (once), add or change the email.
+  const phoneForm = meEl.querySelector<HTMLFormElement>('[data-phone-form]')!;
+  const emailForm = meEl.querySelector<HTMLFormElement>('[data-email-form]')!;
+  const emailEdit = meEl.querySelector<HTMLButtonElement>('[data-email-edit]')!;
+  function drawProfile(m: Me) {
+    const none = bi('Not added', 'नहीं जोड़ा');
+    const phoneEl = meEl.querySelector<HTMLElement>('[data-me-phone]')!;
+    if (m.phone) phoneEl.textContent = `+91 ${m.phone}`;
+    else phoneEl.innerHTML = none;
+    phoneForm.hidden = !!m.phone;
+    const emailEl = meEl.querySelector<HTMLElement>('[data-me-email]')!;
+    if (m.email) emailEl.textContent = m.email;
+    else emailEl.innerHTML = none;
+    // A Google account's email comes from Google; password accounts can set their own.
+    const viaGoogle = !!m.google && !m.password;
+    meEl.querySelector<HTMLElement>('[data-email-google]')!.hidden = !(viaGoogle && m.email);
+    emailEdit.hidden = viaGoogle || !m.email;
+    emailEdit.innerHTML = bi('Change', 'बदलें');
+    emailForm.hidden = viaGoogle || !!m.email;
+    emailForm.querySelector<HTMLInputElement>('input')!.value = '';
+  }
+  emailEdit.addEventListener('click', () => {
+    emailForm.hidden = false;
+    emailEdit.hidden = true;
+    emailForm.querySelector<HTMLInputElement>('input')!.focus();
+  });
+  function profileForm(form: HTMLFormElement, send: (value: string) => Promise<string | undefined>) {
+    const err = form.querySelector<HTMLElement>('.form-err')!;
+    const input = form.querySelector<HTMLInputElement>('input')!;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      err.hidden = true;
+      input.removeAttribute('aria-invalid');
+      const btn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+      btn.disabled = true;
+      try {
+        const problem = await send(input.value);
+        if (typeof problem === 'string') {
+          err.innerHTML = problem;
+          err.hidden = false;
+          input.setAttribute('aria-invalid', 'true');
+          input.focus();
+          return;
+        }
+        const m = await me();
+        if (m) drawProfile(m);
+      } catch (x) {
+        err.innerHTML = x instanceof ApiError && x.status === 409 ? (form === phoneForm ? bi('This number already has an account. Sign out and sign in with that number.', 'इस नंबर से खाता पहले से है। साइन आउट करके उसी नंबर से साइन इन करें।') : bi('This email already has an account.', 'इस ईमेल से खाता पहले से है।')) : errText(x);
+        err.hidden = false;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  }
+  profileForm(phoneForm, async (v) => {
+    const phone = normalisePhone(v);
+    if (!phone) return bi('Enter a valid 10-digit mobile number (starts with 6, 7, 8 or 9).', 'सही 10 अंकों का मोबाइल नंबर लिखें (6, 7, 8 या 9 से शुरू)।');
+    await api('/api/auth/phone', { body: { phone } });
+  });
+  profileForm(emailForm, async (v) => {
+    const email = cleanEmail(v);
+    if (!email) return bi('Enter a valid email address.', 'सही ईमेल पता लिखें।');
+    await api('/api/auth/email', { body: { email } });
   });
 
   await showMe();

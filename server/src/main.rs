@@ -237,6 +237,7 @@ async fn main() {
         .route("/auth/google/start", get(google::start))
         .route("/auth/google/callback", get(google::callback))
         .route("/auth/phone", post(google::set_phone))
+        .route("/auth/email", post(api::set_email))
         .route("/auth/logout", post(api::logout))
         .route("/auth/me", get(api::me))
         .route("/leads", post(api::create_lead))

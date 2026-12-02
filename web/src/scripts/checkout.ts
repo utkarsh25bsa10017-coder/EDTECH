@@ -4,6 +4,8 @@ import { api, ApiError, dashHref, me, needsRegister, owns, type Me } from './api
 import { config, type TierId } from './config.ts';
 import { bi, tr, type Bi } from './paper.ts';
 import { adsOk, savedUtm, track } from './track.ts';
+import { normalisePhone } from './lead.ts';
+import { bindPhoneInput } from './phone.ts';
 
 const BASE = import.meta.env.BASE_URL.replace(/\/+$/, '');
 const SDK = 'https://checkout.razorpay.com/v1/checkout.js';
@@ -100,8 +102,10 @@ export async function initCheckout() {
     $('[data-upsell-diff]').innerHTML = bi(tr(`+${inr(diff)}`, `+${inr(diff)}`));
     const hasPrelims = tier === 'prelims-mains' && owns(user!, ['mppsc'], 'complete') && !owns(user!, ['mppsc'], 'mains');
     if (hasPrelims) return location.replace(`${BASE}/buy/?exam=mppsc&tier=mains`);
-    if (!user!.phone) return toLogin(); // Google account without a number yet
-    $('[data-phone]').textContent = `+91 ${user!.phone}`;
+    // No number yet (Google or email sign-up): asked here, since packs follow it.
+    $('[data-phone-field]').hidden = !!user!.phone;
+    $('[data-phone-line]').hidden = !user!.phone;
+    $('[data-phone]').textContent = user!.phone ? `+91 ${user!.phone}` : '';
     const have = owns(user!, bundle ?? [exam], tier);
     $('[data-owned]').hidden = !have;
     payBtn.disabled = have || busy;
@@ -165,6 +169,27 @@ export async function initCheckout() {
       draw();
       say(m);
     };
+    if (!user!.phone) {
+      const input = $<HTMLInputElement>('[data-phone-input]');
+      const phone = normalisePhone(input.value);
+      if (!phone) {
+        input.setAttribute('aria-invalid', 'true');
+        input.focus();
+        return stop(tr('Enter a valid 10-digit mobile number (starts with 6, 7, 8 or 9).', 'सही 10 अंकों का मोबाइल नंबर लिखें (6, 7, 8 या 9 से शुरू)।'));
+      }
+      try {
+        await api('/api/auth/phone', { body: { phone } });
+        user = (await me()) ?? user;
+      } catch (e) {
+        const s = e instanceof ApiError ? e.status : -1;
+        if (s === 401) return toLogin();
+        if (s === 409) return stop(tr('This number already has an account. Sign out and sign in with that number to buy.', 'इस नंबर से खाता पहले से है। खरीदने के लिए साइन आउट करके उसी नंबर से साइन इन करें।'));
+        if (s === 429) return stop(tr('Too many tries. Please wait a few minutes.', 'बहुत अधिक प्रयास। कृपया कुछ मिनट रुकें।'));
+        return stop(tr('Could not save your number. Check your connection and try again.', 'नंबर सहेजा नहीं जा सका। इंटरनेट जांचकर फिर कोशिश करें।'));
+      }
+      if (!user!.phone) return stop(tr('Could not save your number. Please try again.', 'नंबर सहेजा नहीं जा सका। कृपया फिर कोशिश करें।'));
+      draw();
+    }
     const t = c.tiers[tier];
     track('InitiateCheckout', { content_name: tier, content_category: exam, value: t.price, currency: 'INR' });
     let order: Order;
@@ -202,6 +227,7 @@ export async function initCheckout() {
     rzp.open();
   });
 
+  bindPhoneInput($<HTMLInputElement>('[data-phone-input]'));
   $('[data-loading]').hidden = true;
   $('[data-form]').hidden = false;
   draw();
