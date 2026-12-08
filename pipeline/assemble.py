@@ -33,6 +33,7 @@ import json
 import math
 import re
 import sys
+from fractions import Fraction
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -279,6 +280,11 @@ def sections_from(chosen: dict[str, list[dict]], order: list[str], names: dict[s
 def paper_doc(exam: str, pid: str, kind: str, title: dict, sections: list[dict], pat: dict,
               duration: int, assembly: dict) -> dict:
     qs = [q for s in sections for q in s["questions"]]
+    if pat.get("unmarked_penalty"):
+        # RPSC prints a 5th choice, "Question not attempted"; picking it is a free skip (web/src/scripts/result.ts).
+        for q in qs:
+            if len(q["options"]) == 4:
+                q["options"] = [*q["options"], {"en": "Question not attempted", "hi": "अनुत्तरित प्रश्न"}]
     return {
         "id": pid,
         "exam": exam,
@@ -291,6 +297,8 @@ def paper_doc(exam: str, pid: str, kind: str, title: dict, sections: list[dict],
         "negative_marking": pat["negative_marking"],
         "options": max((len(q["options"]) for q in qs), default=pat["options"]),
         "questions": len(qs),
+        **({"unmarked_penalty": float(round(Fraction(pat["unmarked_penalty"]), 6)), "unmarked_limit": pat["unmarked_limit"]}
+           if pat.get("unmarked_penalty") else {}),
         "sections": sections,
         "assembly": assembly,
     }

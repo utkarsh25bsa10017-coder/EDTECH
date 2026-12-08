@@ -11,6 +11,7 @@ mod checkout;
 mod openrouter;
 mod plan;
 mod pyq;
+mod trend;
 mod claude;
 mod content;
 mod db;
@@ -40,6 +41,8 @@ pub struct Config {
     pub paid_papers_dir: PathBuf,
     pub bank_dir: PathBuf,
     pub pyq_dir: PathBuf,
+    /// Chapter-wise trend PDFs, one per exam (TREND_DIR, default content/trends).
+    pub trend_dir: PathBuf,
     pub site_url: String,
     pub admin_username: String,
     pub admin_phone: String,
@@ -91,6 +94,7 @@ impl Config {
             free_papers_dir: PathBuf::from(env_or("FREE_PAPERS_DIR", &root.join("web/src/data/papers").to_string_lossy())),
             paid_papers_dir: PathBuf::from(env_or("PAID_PAPERS_DIR", &root.join("content/papers").to_string_lossy())),
             pyq_dir: PathBuf::from(env_or("PYQ_DIR", &root.join("content/pyq_papers").to_string_lossy())),
+            trend_dir: PathBuf::from(env_or("TREND_DIR", &root.join("content/trends").to_string_lossy())),
             bank_dir: PathBuf::from(env_or("BANK_DIR", &root.join("content/bank").to_string_lossy())),
             site_url: env_or("PUBLIC_SITE_URL", "http://localhost:8787").trim_end_matches('/').to_string(),
             admin_username: env_or("ADMIN_USERNAME", "admin"),
@@ -251,6 +255,9 @@ async fn main() {
         .route("/pyq/{exam}/{id}", get(pyq::get))
         .route("/pyq/{exam}/{id}/{file}", get(pyq::file))
         .route("/pyq/{exam}/{id}/{file}/link", get(pyq::link))
+        .route("/trend/{exam}", get(trend::status))
+        .route("/trend/{exam}/link", get(trend::link))
+        .route("/trend/{exam}/file", get(trend::file))
         .route("/plan/{exam}", get(plan::get).post(plan::save))
         .route("/me/attempts", get(api::my_attempts))
         .route("/whatsapp/webhook", get(api::wa_verify).post(api::wa_webhook))

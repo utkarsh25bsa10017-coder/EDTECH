@@ -46,12 +46,15 @@ DEFAULTS: dict[str, dict] = {
     "ras": dict(
         name={"en": "RPSC RAS Prelims", "hi": "आरपीएससी आरएएस प्रारंभिक"},
         questions=150, duration_minutes=180, marks_per_question=round(200 / 150, 4),
-        negative_marking=Fraction(1, 3), options=4,
+        # Wrong answer: 1/3 of the question's 1.3333 marks = 4/9. Choice 5 "Question not attempted" is free;
+        # no bubble at all costs the same 4/9; over 10% with no bubble disqualifies (output/exam-focus/ras/PATTERN.md).
+        negative_marking=Fraction(4, 9), options=5, unmarked_penalty=Fraction(4, 9), unmarked_limit=15,
         split={"rj-hist": 25, "rj-geo": 17, "rj-polity": 17, "hist": 12, "geo": 10, "polity": 12, "eco": 12,
                "sci": 15, "mental": 15, "ca": 15},
         exclude=[],
-        notes="General Knowledge and General Science: 150 questions, 200 marks, 3 hours, 1/3 negative marking. "
-              "RPSC prints a fifth bubble 'E' (question not attempted); it is not an answer option.",
+        notes="General Knowledge and General Science: 150 questions, 200 marks, 3 hours, OMR. Wrong answer -1/3 of the "
+              "question's marks. Choice 5 'Question not attempted' is free; no bubble costs the same as a wrong answer; "
+              "more than 10% with no bubble disqualifies.",
     ),
     "bihar-stet": dict(
         name={"en": "Bihar STET", "hi": "बिहार एसटीईटी"},
@@ -145,7 +148,7 @@ def get(exam: str) -> dict:
     if md.get("bank_split"):
         d["pattern_md_split"] = md["bank_split"]
     d["source"] = src
-    d["negative_marking"] = float(round(Fraction(d["negative_marking"]), 4)) if d["negative_marking"] else 0
+    d["negative_marking"] = float(round(Fraction(d["negative_marking"]), 6)) if d["negative_marking"] else 0
     return d
 
 

@@ -65,7 +65,7 @@ pub fn unlocks(tier: &str, what: &str) -> bool {
         // Prelims packs never open the Mains papers.
         _ if what == "mains" => false,
         "complete" | "tre-ctet" | "tre-stet" => true,
-        "pass" => matches!(what, "mock" | "sample" | "pyq" | "practice"),
+        "pass" => matches!(what, "mock" | "sample" | "pyq" | "practice" | "trend"),
         "fast2" => matches!(what, "mock" | "pyq"),
         "probable" => matches!(what, "probable" | "pyq"),
         _ => false,
@@ -352,6 +352,16 @@ mod tests {
             assert_eq!(exams_of("prelims-mains", e), None);
         }
         assert_eq!((price_of("mains"), price_of("prelims-mains")), (Some(999), Some(1999)));
+    }
+
+    #[test]
+    fn trend_report_is_in_the_999_and_1499_packs() {
+        for t in ["pass", "complete", "tre-ctet", "tre-stet", "prelims-mains"] {
+            assert!(unlocks(t, "trend"), "{t} must open the trend report");
+        }
+        for t in ["fast2", "probable", "mains"] {
+            assert!(!unlocks(t, "trend"), "{t} must not open the trend report");
+        }
     }
 
     #[test]
