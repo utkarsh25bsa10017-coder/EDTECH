@@ -183,6 +183,43 @@ def _num(v) -> bool:
     return isinstance(v, (int, float)) and not isinstance(v, bool)
 
 
+def _choice_problems(choices, secs: list) -> list[str]:
+    """Optional blocks ("answer `choose` of these sections"; web/src/lib/exams.ts choiceProblems, scored by
+    web/src/scripts/choice.ts). Absent = none."""
+    if choices is None:
+        return []
+    if not isinstance(choices, list) or not choices:
+        return ["choices must be a non-empty array"]
+    e: list[str] = []
+    order = [s.get("id") for s in secs if isinstance(s, dict)]
+    size = {s.get("id"): len(s.get("questions") or []) for s in secs if isinstance(s, dict)}
+    seen: set = set()
+    for k, g in enumerate(choices):
+        at = f"choices[{k}]"
+        ids = g.get("sections") if isinstance(g, dict) else None
+        if not (isinstance(ids, list) and len(ids) >= 2 and all(isinstance(i, str) for i in ids)):
+            e.append(f"{at}: sections must list at least 2 section ids")
+            continue
+        if any(i not in order for i in ids):
+            e.append(f"{at}: unknown section id")
+            continue
+        idx = [order.index(i) for i in ids]
+        if idx != sorted(set(idx)):
+            e.append(f"{at}: sections must be listed once each, in booklet order")
+        if seen & set(ids):
+            e.append(f"{at}: a section is in two groups")
+        seen |= set(ids)
+        c = g.get("choose")
+        if not (isinstance(c, int) and not isinstance(c, bool) and 1 <= c < len(ids)):
+            e.append(f"{at}: choose must be an integer from 1 to {len(ids) - 1}")
+        req = g.get("require_one_of")
+        if req is not None and not (isinstance(req, list) and req and all(i in ids for i in req)):
+            e.append(f"{at}: require_one_of must name sections of the group")
+        if len({size[i] for i in ids}) > 1:
+            e.append(f"{at}: the optional sections must hold the same number of questions")
+    return e
+
+
 def check_paper(doc, exam: str | None = None, pid: str | None = None, free_dir: bool | None = None) -> list[str]:
     """Problems with one paper against web/src/data/PAPER_FORMAT.md (empty list = valid).
     exam / pid: the exam folder and file name it lives under; free_dir: True for
@@ -266,6 +303,7 @@ def check_paper(doc, exam: str | None = None, pid: str | None = None, free_dir: 
                 e.append(f"{where}: answer {a!r} is not a 0-based index into the options")
             if not _bi_ok(q.get("explanation")):
                 e.append(f"{where}: explanation needs non-empty en and hi")
+    e += _choice_problems(doc.get("choices"), secs)
     if "questions" in doc and doc["questions"] != n:
         e.append(f"questions says {doc['questions']!r} but the sections hold {n}")
     if "options" in doc and doc["options"] not in (4, 5):

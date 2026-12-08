@@ -39,7 +39,18 @@ export interface PaperData {
   unmarked_penalty?: number;
   /** RPSC: more unmarked questions than this disqualifies the candidate. */
   unmarked_limit?: number;
+  /** Optional blocks: "answer `choose` of these sections" (BPSC TRE Social Science Part III). See choice.ts. */
+  choices?: Choice[];
   sections: Section[];
+}
+
+/** A group of optional sections: the candidate answers `choose` of them; the others are not scored. */
+export interface Choice {
+  /** Section ids, in booklet order. */
+  sections: string[];
+  choose: number;
+  /** At least one scored block must be one of these (TRE: History or Geography). */
+  require_one_of?: string[];
 }
 
 export interface Item {
@@ -52,6 +63,9 @@ export interface Item {
 }
 
 export const LETTERS = ['A', 'B', 'C', 'D', 'E'];
+
+/** Text of a fifth option that means "not attempted" (RPSC, BPSC TRE 4.0). */
+export const NOT_ATTEMPTED = /not attempted|unattempted|अनुत्तरित|प्रयास नहीं/i;
 
 export type LoadError = 'signin' | 'nopass' | 'notfound' | 'offline' | 'bad';
 

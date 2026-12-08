@@ -1,5 +1,6 @@
 // Practice mode: answer, then the explanation straight away. No timer.
 import { postAttempt } from './api.ts';
+import { choiceRules } from './choice.ts';
 import { leadHtml, wireLead } from './lead.ts';
 import { bi, esc, forget, items, LETTERS, load, save, tr, type PaperData } from './paper.ts';
 import { detailOf, QTimer } from './qtimer.ts';
@@ -49,6 +50,7 @@ export function mountPractice(root: HTMLElement, paper: PaperData, opts: Practic
     </header>
     <div class="progress" aria-hidden="true"><i data-progress></i></div>
     <div class="container narrow practice-body">
+      ${choiceRules(paper).map((r) => `<p class="note">${bi(r)}</p>`).join('')}
       <article class="panel q-card" data-q></article>
       <section data-done hidden></section>
     </div>
@@ -137,8 +139,8 @@ export function mountPractice(root: HTMLElement, paper: PaperData, opts: Practic
       </div>
       ${opts.finishHtml ?? ''}
       ${paper.free ? `<div data-lead-slot>${leadHtml(paper.exam, 'p', o)}</div>` : ''}
-      <div class="panel">${difficultyTable(list, st.answers)}${topicTable(o)}</div>
-      <div class="panel">${solutionsHtml(list, st.answers, undefined, ms)}</div>`;
+      <div class="panel">${difficultyTable(list, st.answers, o.off)}${topicTable(o)}</div>
+      <div class="panel">${solutionsHtml(list, st.answers, undefined, ms, o.off)}</div>`;
     wireSolutionFilter(done);
     const slot = done.querySelector<HTMLElement>('[data-lead-slot]');
     if (slot) wireLead(slot, { exam: paper.exam, score: o.score, total: o.max });

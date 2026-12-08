@@ -1,5 +1,6 @@
 // Time spent on each question. Counts only while the question is on screen and
 // the tab is visible. Milliseconds per question, in paper order.
+import { pickBlocks } from './choice.ts';
 import type { Item, PaperData } from './paper.ts';
 import { verdict, type Answers } from './result.ts';
 
@@ -49,13 +50,16 @@ export interface Detail {
 
 export function detailOf(paper: PaperData, list: Item[], answers: Answers, mode: Detail['m'], ms: number[] | null, seconds: number): Detail {
   const k: string[] = [];
-  const q = list.map((it): Detail['q'][number] => {
+  // Optional blocks the candidate did not choose are not part of the attempt.
+  const { off } = pickBlocks(paper, list, answers);
+  const scored = off.size ? list.filter((it) => !off.has(it.section.id)) : list;
+  const q = scored.map((it): Detail['q'][number] => {
     const topic = it.q.topic.en;
     if (!k.includes(topic)) k.push(topic);
     const v = verdict(it.q, answers[it.i] ?? null);
     return [it.q.qid ?? it.q.id, v === 'right' ? 'r' : v === 'wrong' ? 'w' : 's', ms ? Math.round(ms[it.i] ?? 0) : -1, k.indexOf(topic)];
   });
-  return { m: mode, s: Math.round(seconds), t: paper.duration_minutes ? Math.round((paper.duration_minutes * 60) / list.length) : 0, k, q };
+  return { m: mode, s: Math.round(seconds), t: paper.duration_minutes ? Math.round((paper.duration_minutes * 60) / scored.length) : 0, k, q };
 }
 
 /** 8s, 1m 05s */

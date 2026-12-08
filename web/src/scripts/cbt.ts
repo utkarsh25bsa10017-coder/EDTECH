@@ -3,6 +3,7 @@
 // free papers (embedded JSON) and paid papers (fetched from the API).
 import { ownsExam, postAttempt } from './api.ts';
 import { leadHtml, wireLead } from './lead.ts';
+import { answerCount, blockNames, choiceOf, choiceRules, choiceShort, pickBlocks } from './choice.ts';
 import { bi, both, esc, fmtTime, forget, items, LETTERS, load, round2, save, tr, type Item, type PaperData } from './paper.ts';
 import { detailOf, QTimer } from './qtimer.ts';
 import { attemptBody, difficultyTable, score, sectionTable, solutionsHtml, summaryHtml, topicTable, wireSolutionFilter } from './result.ts';
@@ -41,6 +42,8 @@ export function mountCbt(root: HTMLElement, paper: PaperData, opts: CbtOptions) 
   const omr = !!opts.omr;
   const list = items(paper);
   const N = list.length;
+  /** Questions the candidate answers: fewer than N when the paper has optional blocks. */
+  const NA = answerCount(paper);
   const KEY = `pq-run:${omr ? 'omr' : 'test'}:${paper.exam}/${paper.id}`;
   const LAST = `pq-last:${paper.exam}/${paper.id}`;
 
@@ -61,7 +64,7 @@ export function mountCbt(root: HTMLElement, paper: PaperData, opts: CbtOptions) 
       <div class="panel">
         <h1>${omr ? bi(tr('Paper + OMR: instructions', 'प्रश्नपत्र + ओएमआर: निर्देश')) : bi(tr('Mock test: instructions', 'मॉक टेस्ट: निर्देश'))}</h1>
         <ul class="facts">
-          <li>${bi(tr(`${N} questions in ${paper.sections.length} section${paper.sections.length > 1 ? 's' : ''}`, `${paper.sections.length} खण्डों में ${N} प्रश्न`))}</li>
+          <li>${bi(tr(`${N} questions in ${paper.sections.length} section${paper.sections.length > 1 ? 's' : ''}${NA < N ? `; you answer ${NA}` : ''}`, `${paper.sections.length} खण्डों में ${N} प्रश्न${NA < N ? `; आपको ${NA} हल करने हैं` : ''}`))}</li>
           <li>${bi(tr(`${paper.duration_minutes} minutes`, `${paper.duration_minutes} मिनट`))}</li>
           <li>${bi(
             tr(
@@ -71,7 +74,8 @@ export function mountCbt(root: HTMLElement, paper: PaperData, opts: CbtOptions) 
           )}</li>
         </ul>
         <ol class="rules">
-          ${paper.unmarked_penalty ? `<li>${bi(tr(`As in the real exam: a question with no bubble at all costs −${round2(paper.unmarked_penalty)}. To skip without losing marks, choose option 5, "Question not attempted". More than ${paper.unmarked_limit} questions with no bubble disqualifies the attempt.`, `असली परीक्षा की तरह: बिना किसी गोले के छोड़े गए प्रश्न पर −${round2(paper.unmarked_penalty)}। बिना अंक कटे छोड़ने के लिए विकल्प 5, "अनुत्तरित प्रश्न" चुनें। ${paper.unmarked_limit} से अधिक प्रश्नों में कोई गोला न भरने पर प्रयास अयोग्य होगा।`))}</li>` : ''}
+          ${choiceRules(paper).map((r) => `<li><strong>${bi(r)}</strong></li>`).join('')}
+          ${paper.unmarked_penalty ? `<li>${bi(tr(`As in the real exam: a question with no bubble at all costs −${round2(paper.unmarked_penalty)}. To skip without losing marks, choose option 5, "Question not attempted".${paper.unmarked_limit != null ? ` More than ${paper.unmarked_limit} questions with no bubble disqualifies the attempt.` : ''}`, `असली परीक्षा की तरह: बिना किसी गोले के छोड़े गए प्रश्न पर −${round2(paper.unmarked_penalty)}। बिना अंक कटे छोड़ने के लिए विकल्प 5, "अनुत्तरित प्रश्न" चुनें।${paper.unmarked_limit != null ? ` ${paper.unmarked_limit} से अधिक प्रश्नों में कोई गोला न भरने पर प्रयास अयोग्य होगा।` : ''}`))}</li>` : ''}
           <li>${bi(tr('The clock starts when you press Start. The test submits itself when time runs out.', 'स्टार्ट दबाते ही समय शुरू होगा। समय समाप्त होने पर टेस्ट अपने आप जमा हो जाएगा।'))}</li>
           ${
             omr
@@ -209,6 +213,12 @@ export function mountCbt(root: HTMLElement, paper: PaperData, opts: CbtOptions) 
     return c;
   }
 
+  /** "Optional: answer 2 of these 4 blocks" next to a question or block of an optional group. */
+  function opt(sectionId: string): string {
+    const g = choiceOf(paper, sectionId);
+    return g ? `<span class="tag">${bi(choiceShort(paper, g))}</span>` : '';
+  }
+
   /* ------------------------------------------------------- CBT view */
   function buildTest() {
     main.innerHTML = `
@@ -337,6 +347,7 @@ export function mountCbt(root: HTMLElement, paper: PaperData, opts: CbtOptions) 
       <header class="q-head">
         <span class="qno">${bi(tr(`Question ${it.n} of ${N}`, `प्रश्न ${it.n} / ${N}`))}</span>
         <span class="muted small">${bi(it.section.name)}</span>
+        ${opt(it.section.id)}
       </header>
       <div class="q-text">${bi(it.q.text, 'p')}</div>
       <fieldset class="opts" data-opts>
@@ -402,7 +413,7 @@ export function mountCbt(root: HTMLElement, paper: PaperData, opts: CbtOptions) 
         <div class="omr-paper panel" data-pane="paper">
           ${paper.sections
             .map(
-              (s) => `<h2 class="h-sm sec-h">${both(s.name)}</h2>${list
+              (s) => `<h2 class="h-sm sec-h">${both(s.name)}</h2>${choiceOf(paper, s.id)?.sections[0] === s.id ? `<p class="small">${opt(s.id)}</p>` : ''}${list
                 .filter((it) => it.section === s)
                 .map(
                   (it) => `<div class="pq" id="pq-${it.n}"><p class="pq-text"><strong>${it.n}.</strong> ${bi(it.q.text)}</p><ol class="pq-opts">${it.q.options.map((o, k) => `<li><span class="opt-l">${LETTERS[k]}</span> ${bi(o)}</li>`).join('')}</ol></div>`,
@@ -474,10 +485,22 @@ export function mountCbt(root: HTMLElement, paper: PaperData, opts: CbtOptions) 
   /* --------------------------------------------------------- submit */
   function confirmSubmit() {
     const c = counts();
-    const answered = c.a + c.am;
+    const r = run!;
+    // Optional blocks: count only the blocks that will be scored, and say which those are.
+    const { off, broken } = pickBlocks(paper, list, r.answers);
+    const offMarked = [...off].filter((id) => list.some((it) => it.section.id === id && r.answers[it.i] !== null));
+    const on = (paper.choices ?? []).flatMap((g) => g.sections.filter((id) => !off.has(id)));
+    const answered = off.size ? list.filter((it) => !off.has(it.section.id) && r.answers[it.i] !== null).length : c.a + c.am;
+    const toAnswer = N - list.filter((it) => off.has(it.section.id)).length;
+    const scored = blockNames(paper, on);
+    const extra = blockNames(paper, offMarked);
+    const need = blockNames(paper, broken.flatMap((g) => g.require_one_of ?? []), true);
     $('[data-confirm-body]').innerHTML = `<ul class="facts">
+      ${on.length ? `<li>${bi(tr(`Blocks to be scored: ${scored.en}`, `जांचे जाने वाले खण्ड: ${scored.hi}`))}</li>` : ''}
+      ${offMarked.length ? `<li class="note">${bi(tr(`${extra.en}: answers marked but not scored (only the first blocks in booklet order count).`, `${extra.hi}: उत्तर भरे हैं पर जांचे नहीं जाएंगे (पुस्तिका के क्रम में पहले खण्ड ही गिने जाते हैं)।`))}</li>` : ''}
+      ${broken.length ? `<li class="note">${bi(tr(`Rule not met: at least one scored block must be ${need.en}.`, `नियम पूरा नहीं हुआ: जांचे गए खण्डों में कम से कम एक ${need.hi} होना चाहिए।`))}</li>` : ''}
       <li>${bi(tr(`Answered: ${answered}`, `उत्तर दिए: ${answered}`))}</li>
-      <li>${bi(tr(`Not answered: ${N - answered}`, `उत्तर नहीं दिए: ${N - answered}`))}</li>
+      <li>${bi(tr(`Not answered: ${toAnswer - answered}`, `उत्तर नहीं दिए: ${toAnswer - answered}`))}</li>
       ${omr ? '' : `<li>${bi(tr(`Marked for review: ${c.m + c.am}`, `समीक्षा हेतु चिह्नित: ${c.m + c.am}`))}</li>`}
       <li>${bi(tr(`Time left: ${timeEl.textContent}`, `शेष समय: ${timeEl.textContent}`))}</li></ul>`;
     if (typeof dialog.showModal === 'function') dialog.showModal();
@@ -520,8 +543,8 @@ export function mountCbt(root: HTMLElement, paper: PaperData, opts: CbtOptions) 
         </div>
       </div>
       ${paper.free ? `<div data-lead-slot>${leadHtml(paper.exam, 'r', o)}</div>` : ''}
-      <div class="panel">${sectionTable(o)}${difficultyTable(list, r.answers)}${topicTable(o)}</div>
-      <div class="panel">${solutionsHtml(list, r.answers, omr ? undefined : r.marked, ms ?? undefined)}</div>`;
+      <div class="panel">${sectionTable(o)}${difficultyTable(list, r.answers, o.off)}${topicTable(o)}</div>
+      <div class="panel">${solutionsHtml(list, r.answers, omr ? undefined : r.marked, ms ?? undefined, o.off)}</div>`;
     wireSolutionFilter(resultEl);
     const slot = resultEl.querySelector<HTMLElement>('[data-lead-slot]');
     if (slot) wireLead(slot, { exam: paper.exam, score: o.score, total: o.max });

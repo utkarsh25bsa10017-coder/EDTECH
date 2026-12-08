@@ -1,6 +1,7 @@
 // Printable question booklet and matching OMR answer sheet.
 // Rendered on the client so free (embedded) and paid (API) papers share it;
 // scripts/pdf.mjs prints these pages with Playwright.
+import { answerCount, choiceOf, choiceRules, choiceShort } from './choice.ts';
 import { bi, both, esc, items, langAttr, LETTERS, round2, tr, type Bi, type PaperData } from './paper.ts';
 
 const DISCLAIMER = tr('Prashnottar practice paper, not an official document', 'प्रश्नोत्तर अभ्यास प्रश्नपत्र, आधिकारिक दस्तावेज़ नहीं');
@@ -50,21 +51,32 @@ export function mountBooklet(root: HTMLElement, paper: PaperData, opts: { examHr
   const lang = readLang();
   const list = items(paper);
   const N = list.length;
-  const max = round2(N * paper.marks_per_question);
+  /** Questions answered: fewer than N when the paper has optional blocks. */
+  const NA = answerCount(paper);
+  const max = round2(NA * paper.marks_per_question);
   const neg = round2(paper.negative_marking);
   const mpq = round2(paper.marks_per_question);
   const hasFive = list.some((it) => it.q.options.length === 5);
   const L = (t: Bi, cls = '') => langText(t, lang, cls);
 
   const instructions: Bi[] = [
-    tr(`This booklet has ${N} questions. Time allowed: ${paper.duration_minutes} minutes. Maximum marks: ${max}.`, `इस पुस्तिका में ${N} प्रश्न हैं। निर्धारित समय: ${paper.duration_minutes} मिनट। पूर्णांक: ${max}।`),
+    tr(
+      `This booklet has ${N} questions${NA < N ? `, of which you answer ${NA}` : ''}. Time allowed: ${paper.duration_minutes} minutes. Maximum marks: ${max}.`,
+      `इस पुस्तिका में ${N} प्रश्न हैं${NA < N ? `, जिनमें से ${NA} हल करने हैं` : ''}। निर्धारित समय: ${paper.duration_minutes} मिनट। पूर्णांक: ${max}।`,
+    ),
+    ...choiceRules(paper),
     tr(`Each question carries ${mpq} mark${mpq === 1 ? '' : 's'}.`, `प्रत्येक प्रश्न ${mpq} अंक का है।`),
     neg > 0
       ? tr(`${neg} mark will be deducted for each wrong answer.`, `प्रत्येक गलत उत्तर के लिए ${neg} अंक काटा जाएगा।`)
       : tr('There is no negative marking.', 'ऋणात्मक अंकन नहीं है।'),
     tr('Choose the one best answer and fill its bubble on the OMR sheet with a black or blue ball-point pen.', 'एक सबसे उपयुक्त उत्तर चुनें और ओएमआर शीट पर उसका गोला काले या नीले बॉल-पॉइंट पेन से भरें।'),
     ...(paper.unmarked_penalty
-      ? [tr(`A question with no bubble filled also loses ${round2(paper.unmarked_penalty)} mark. If more than ${paper.unmarked_limit} questions have no bubble, the candidate is disqualified.`, `जिस प्रश्न में कोई गोला नहीं भरा, उस पर भी ${round2(paper.unmarked_penalty)} अंक कटेगा। ${paper.unmarked_limit} से अधिक प्रश्नों में कोई गोला न भरने पर अभ्यर्थी अयोग्य होगा।`)]
+      ? [
+          tr(
+            `A question with no bubble filled also loses ${round2(paper.unmarked_penalty)} mark.${paper.unmarked_limit != null ? ` If more than ${paper.unmarked_limit} questions have no bubble, the candidate is disqualified.` : ''}`,
+            `जिस प्रश्न में कोई गोला नहीं भरा, उस पर भी ${round2(paper.unmarked_penalty)} अंक कटेगा।${paper.unmarked_limit != null ? ` ${paper.unmarked_limit} से अधिक प्रश्नों में कोई गोला न भरने पर अभ्यर्थी अयोग्य होगा।` : ''}`,
+          ),
+        ]
       : []),
     ...(hasFive ? [tr('Option E means "question not attempted". Fill it if you leave a question.', 'विकल्प E का अर्थ है "प्रश्न अनुत्तरित"। प्रश्न छोड़ने पर इसे भरें।')] : []),
     paper.exam === 'ras'
@@ -81,7 +93,7 @@ export function mountBooklet(root: HTMLElement, paper: PaperData, opts: { examHr
     <h1 class="cover-title">${both(opts.examName)}</h1>
     <p class="cover-sub">${both(paper.title)}</p>
     <table class="cover-facts">
-      <tr><th>${both(tr('Questions', 'प्रश्न'))}</th><td>${N}</td><th>${both(tr('Time', 'समय'))}</th><td>${paper.duration_minutes} min / मिनट</td></tr>
+      <tr><th>${both(tr('Questions', 'प्रश्न'))}</th><td>${NA < N ? `${NA} / ${N}` : N}</td><th>${both(tr('Time', 'समय'))}</th><td>${paper.duration_minutes} min / मिनट</td></tr>
       <tr><th>${both(tr('Maximum marks', 'पूर्णांक'))}</th><td>${max}</td><th>${both(tr('Negative marking', 'ऋणात्मक अंकन'))}</th><td>${neg > 0 ? `−${neg}` : '0'}</td></tr>
     </table>
     <div class="cover-fill">
@@ -98,14 +110,17 @@ export function mountBooklet(root: HTMLElement, paper: PaperData, opts: { examHr
   const body = `<section class="sheet questions">
     ${paper.sections
       .map(
-        (s) => `<h2 class="b-sec">${L(s.name)}</h2>${list
+        (s) => {
+          const g = choiceOf(paper, s.id);
+          return `<h2 class="b-sec">${L(s.name)}</h2>${g && g.sections[0] === s.id ? `<p class="b-choice"><b>${L(choiceShort(paper, g))}</b></p>` : ''}${list
           .filter((it) => it.section === s)
           .map(
             (it) => `<div class="b-q"><div class="b-qt"><span class="b-n">${it.n}.</span><div>${L(it.q.text, 'b-line')}</div></div><ol class="b-opts">${it.q.options
               .map((o, k) => `<li><span class="b-l">(${LETTERS[k]})</span><div>${L(o, 'b-line')}</div></li>`)
               .join('')}</ol></div>`,
           )
-          .join('')}`,
+          .join('')}`;
+        },
       )
       .join('')}
   </section>`;

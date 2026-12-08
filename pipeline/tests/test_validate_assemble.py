@@ -105,6 +105,16 @@ class ValidateTest(Base):
         errs = validate.check_paper(bad, "ctet", "mock-02", free_dir=True)
         for frag in ("file name", "free: true", "4 or 5", "0-based", "sections hold"):
             self.assertTrue(any(frag in e for e in errs), (frag, errs))
+        # optional blocks ("answer 2 of these 4 sections", BPSC TRE Social Science)
+        four = json.loads(json.dumps(doc))
+        four["sections"] = [{"id": c, "name": {"en": c, "hi": c}, "questions": [dict(q, id=f"{c}1", qid=f"x-{c}")]} for c in "ABCDE"]
+        four["questions"] = 5
+        four["choices"] = [{"sections": ["B", "C", "D", "E"], "choose": 2, "require_one_of": ["B", "C"]}]
+        self.assertEqual(validate.check_paper(four, "ctet", "mock-01", free_dir=False), [])
+        for g, frag in (({"sections": ["C", "B"], "choose": 1}, "booklet order"), ({"sections": ["B", "Z"], "choose": 1}, "unknown"),
+                        ({"sections": ["B", "C"], "choose": 2}, "choose must"), ({"sections": ["B", "C"], "choose": 1, "require_one_of": ["D"]}, "require_one_of")):
+            errs = validate.check_paper(dict(four, choices=[g]), "ctet", "mock-01", free_dir=False)
+            self.assertTrue(any(frag in e for e in errs), (frag, errs))
         # run() picks up paper files
         (common.PAPERS / "ctet").mkdir(parents=True)
         (common.PAPERS / "ctet" / "mock-02.json").write_text(json.dumps(bad, ensure_ascii=False))

@@ -1,12 +1,13 @@
 // Scoring and the result screen shared by the mock test, OMR mode and practice.
-import { bi, esc, LETTERS, round2, fmtTime, tr, type Bi, type Item, type PaperData, type Question } from './paper.ts';
+import { blockNames, pickBlocks } from './choice.ts';
+import { bi, esc, LETTERS, NOT_ATTEMPTED, round2, fmtTime, tr, type Bi, type Item, type PaperData, type Question } from './paper.ts';
 
 export type Answers = (number | null)[];
 
 /** RPSC-style papers add a fifth option meaning "not attempted"; picking it is a skip, not a wrong answer. */
 export function isSkipOption(q: Question, idx: number): boolean {
   const o = q.options[idx];
-  return !!o && idx === 4 && idx !== q.answer && /not attempted|unattempted|अनुत्तरित|प्रयास नहीं/i.test(`${o.en} ${o.hi}`);
+  return !!o && idx === 4 && idx !== q.answer && NOT_ATTEMPTED.test(`${o.en} ${o.hi}`);
 }
 
 export interface Outcome {
@@ -20,7 +21,12 @@ export interface Outcome {
   /** More unmarked questions than the paper allows (RPSC: over 10%). */
   disqualified: boolean;
   accuracy: number;
-  sections: { name: Bi; right: number; wrong: number; skipped: number; total: number; score: number }[];
+  /** Optional blocks left out (paper.choices): their ids, and a line naming them. Not scored, not in max. */
+  off: Set<string>;
+  offNames: Bi | null;
+  /** The scored optional blocks break the paper's "at least one of" rule. */
+  broken: Bi | null;
+  sections: { id: string; name: Bi; right: number; wrong: number; skipped: number; total: number; score: number; notChosen?: boolean }[];
   topics: { topic: Bi; right: number; total: number; attempted: number }[];
 }
 
@@ -35,14 +41,21 @@ export function score(paper: PaperData, list: Item[], answers: Answers, timed = 
   const neg = paper.negative_marking;
   const pen = timed ? (paper.unmarked_penalty ?? 0) : 0;
   let unmarked = 0;
+  const { off, broken } = pickBlocks(paper, list, answers);
   const sec = new Map<string, Outcome['sections'][number]>();
+  let counted = 0;
   const top = new Map<string, Outcome['topics'][number]>();
   let right = 0;
   let wrong = 0;
   let skipped = 0;
   for (const it of list) {
+    if (off.has(it.section.id)) {
+      if (!sec.has(it.section.id)) sec.set(it.section.id, { id: it.section.id, name: it.section.name, right: 0, wrong: 0, skipped: 0, total: 0, score: 0, notChosen: true });
+      continue;
+    }
+    counted++;
     const v = verdict(it.q, answers[it.i]);
-    const s = sec.get(it.section.id) ?? { name: it.section.name, right: 0, wrong: 0, skipped: 0, total: 0, score: 0 };
+    const s = sec.get(it.section.id) ?? { id: it.section.id, name: it.section.name, right: 0, wrong: 0, skipped: 0, total: 0, score: 0 };
     const t = top.get(it.q.topic.en) ?? { topic: it.q.topic, right: 0, total: 0, attempted: 0 };
     s.total++;
     t.total++;
@@ -72,13 +85,16 @@ export function score(paper: PaperData, list: Item[], answers: Answers, timed = 
   for (const s of sec.values()) s.score = round2(s.score);
   return {
     score: round2(right * mpq - wrong * neg - unmarked * pen),
-    max: round2(list.length * mpq),
+    max: round2(counted * mpq),
     right,
     wrong,
     skipped,
     unmarked,
     disqualified: pen > 0 && paper.unmarked_limit !== undefined && unmarked > paper.unmarked_limit,
     accuracy: right + wrong ? Math.round((right / (right + wrong)) * 100) : 0,
+    off,
+    offNames: off.size ? blockNames(paper, off) : null,
+    broken: broken.length ? blockNames(paper, broken.flatMap((g) => g.require_one_of ?? []), true) : null,
     sections: [...sec.values()],
     topics: [...top.values()].sort((a, b) => a.right / a.total - b.right / b.total),
   };
@@ -97,10 +113,10 @@ export function diffTag(q: Question): string {
 }
 
 /** Right / total by difficulty, for papers that carry the labels. */
-export function difficultyTable(list: Item[], answers: Answers): string {
+export function difficultyTable(list: Item[], answers: Answers, off?: ReadonlySet<string>): string {
   const rows = Object.entries(DIFF)
     .map(([k, [name]]) => {
-      const qs = list.filter((it) => it.q.difficulty === k);
+      const qs = list.filter((it) => it.q.difficulty === k && !off?.has(it.section.id));
       const right = qs.filter((it) => verdict(it.q, answers[it.i] ?? null) === 'right').length;
       return qs.length ? `<tr><td>${bi(name)}</td><td>${right}/${qs.length}</td><td>${pct(right, qs.length)}%</td></tr>` : '';
     })
@@ -129,6 +145,8 @@ export function summaryHtml(paper: PaperData, o: Outcome, seconds: number | null
     <p class="score-big"><strong>${o.score}</strong><span>/ ${o.max}</span></p>
     ${neg ? `<p class="muted small">${bi(tr(`Includes −${round2(paper.negative_marking)} for each wrong answer.`, `हर गलत उत्तर पर −${round2(paper.negative_marking)} शामिल।`))}</p>` : ''}
     ${o.unmarked ? `<p class="muted small">${bi(tr(`Includes −${round2(paper.unmarked_penalty ?? 0)} for each of ${o.unmarked} questions left with no bubble. Choose "Question not attempted" to skip without losing marks.`, `बिना किसी गोले के छोड़े गए ${o.unmarked} प्रश्नों में से हर एक पर −${round2(paper.unmarked_penalty ?? 0)} शामिल। बिना अंक कटे छोड़ने के लिए "अनुत्तरित प्रश्न" चुनें।`))}</p>` : ''}
+    ${o.offNames ? `<p class="muted small">${bi(tr(`Not chosen, so not scored and not in the maximum: ${o.offNames.en}.`, `न चुने गए खण्ड (न जांचे गए, पूर्णांक में नहीं): ${o.offNames.hi}।`))}</p>` : ''}
+    ${o.broken ? `<p class="note" role="alert">${bi(tr(`Rule not met: at least one scored block must be ${o.broken.en}. The real exam may not accept this choice.`, `नियम पूरा नहीं हुआ: जांचे गए खण्डों में कम से कम एक ${o.broken.hi} होना चाहिए। असली परीक्षा में यह चयन मान्य न हो सकता है।`))}</p>` : ''}
     ${o.disqualified ? `<p class="note" role="alert">${bi(tr(`In the real exam this attempt would be disqualified: more than ${paper.unmarked_limit} questions have no bubble filled.`, `असली परीक्षा में यह प्रयास अयोग्य माना जाता: ${paper.unmarked_limit} से अधिक प्रश्नों में कोई गोला नहीं भरा गया।`))}</p>` : ''}
   </div>
   <div class="stats">
@@ -143,7 +161,11 @@ export function summaryHtml(paper: PaperData, o: Outcome, seconds: number | null
 export function sectionTable(o: Outcome): string {
   if (o.sections.length < 2) return '';
   const rows = o.sections
-    .map((s) => `<tr><td>${bi(s.name)}</td><td>${s.right}</td><td>${s.wrong}</td><td>${s.skipped}</td><td><strong>${s.score}</strong></td></tr>`)
+    .map((s) =>
+      s.notChosen
+        ? `<tr class="not-chosen"><td>${bi(s.name)}</td><td colspan="4" class="muted">${bi(tr('Not chosen (not scored)', 'नहीं चुना (जांचा नहीं गया)'))}</td></tr>`
+        : `<tr><td>${bi(s.name)}</td><td>${s.right}</td><td>${s.wrong}</td><td>${s.skipped}</td><td><strong>${s.score}</strong></td></tr>`,
+    )
     .join('');
   return `<h3>${bi(tr('Section-wise', 'खण्डवार'))}</h3><div class="table-wrap"><table class="data"><thead><tr><th>${bi(tr('Section', 'खण्ड'))}</th><th>${bi(tr('Right', 'सही'))}</th><th>${bi(tr('Wrong', 'गलत'))}</th><th>${bi(tr('Skipped', 'छोड़े'))}</th><th>${bi(tr('Score', 'अंक'))}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
@@ -172,7 +194,8 @@ export function optionList(q: Question, chosen: number | null, reveal: boolean):
 }
 
 /** ms = time per question, if it was measured. */
-export function solutionsHtml(list: Item[], answers: Answers, marked?: boolean[], ms?: number[]): string {
+/** off: optional blocks the candidate did not choose (Outcome.off); their questions are shown as "not chosen". */
+export function solutionsHtml(list: Item[], answers: Answers, marked?: boolean[], ms?: number[], off?: ReadonlySet<string>): string {
   const filters = `<div class="seg" role="group" aria-label="Filter" data-sol-filter>
     <button type="button" class="seg-b" aria-pressed="true" data-f="all">${bi(tr('All', 'सभी'))}</button>
     <button type="button" class="seg-b" aria-pressed="false" data-f="wrong">${bi(tr('Wrong', 'गलत'))}</button>
@@ -182,8 +205,11 @@ export function solutionsHtml(list: Item[], answers: Answers, marked?: boolean[]
   const body = list
     .map((it) => {
       const a = answers[it.i] ?? null;
-      const v = verdict(it.q, a);
-      const badge = v === 'right' ? `<span class="tag tag-ok">${bi(tr('Right', 'सही'))}</span>` : v === 'wrong' ? `<span class="tag tag-bad">${bi(tr('Wrong', 'गलत'))}</span>` : `<span class="tag">${bi(tr('Skipped', 'छोड़ा'))}</span>`;
+      const nc = !!off?.has(it.section.id);
+      const v = nc ? 'nc' : verdict(it.q, a);
+      const badge = nc
+        ? `<span class="tag">${bi(tr('Not chosen', 'नहीं चुना'))}</span>`
+        : v === 'right' ? `<span class="tag tag-ok">${bi(tr('Right', 'सही'))}</span>` : v === 'wrong' ? `<span class="tag tag-bad">${bi(tr('Wrong', 'गलत'))}</span>` : `<span class="tag">${bi(tr('Skipped', 'छोड़ा'))}</span>`;
       return `<article class="sol" data-v="${v}" data-m="${marked?.[it.i] ? 1 : 0}">
         <header class="sol-h"><span class="qno">Q${it.n}</span>${badge}${ms && ms[it.i] > 0 ? `<span class="tag">${fmtTime(ms[it.i] / 1000)}</span>` : ''}${diffTag(it.q)}<span class="muted small">${bi(it.q.topic)}</span></header>
         <div class="q-text">${bi(it.q.text, 'p')}</div>

@@ -277,6 +277,23 @@ def sections_from(chosen: dict[str, list[dict]], order: list[str], names: dict[s
     return secs
 
 
+def choices_for(sections: list[dict], pat: dict) -> dict:
+    """Optional blocks: a pattern's `choices` ([{"subjects": [slugs], "choose": n, "require_one_of": [slugs]}]) as the paper's
+    `choices` over section ids (web/src/data/PAPER_FORMAT.md). None of the DEFAULTS uses it yet: the BPSC TRE Social Science
+    papers are built by output/exam-build/bpsc-tre/tools/assemble_t1.py."""
+    sid = {s["subject"]: s["id"] for s in sections}
+    out = []
+    for g in pat.get("choices") or []:
+        ids = [s["id"] for s in sections if s["subject"] in g["subjects"]]   # booklet order
+        if len(ids) > g["choose"]:
+            g2 = {"sections": ids, "choose": g["choose"]}
+            req = [sid[x] for x in g.get("require_one_of", []) if x in sid]
+            if req:
+                g2["require_one_of"] = req
+            out.append(g2)
+    return {"choices": out} if out else {}
+
+
 def paper_doc(exam: str, pid: str, kind: str, title: dict, sections: list[dict], pat: dict,
               duration: int, assembly: dict) -> dict:
     qs = [q for s in sections for q in s["questions"]]
@@ -299,6 +316,7 @@ def paper_doc(exam: str, pid: str, kind: str, title: dict, sections: list[dict],
         "questions": len(qs),
         **({"unmarked_penalty": float(round(Fraction(pat["unmarked_penalty"]), 6)), "unmarked_limit": pat["unmarked_limit"]}
            if pat.get("unmarked_penalty") else {}),
+        **choices_for(sections, pat),
         "sections": sections,
         "assembly": assembly,
     }

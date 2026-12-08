@@ -217,6 +217,16 @@ const questionSchema = z
   })
   .refine((q) => q.answer < q.options.length, { message: 'answer must index an option' });
 
+/**
+ * Optional blocks: the candidate answers `choose` of these sections (BPSC TRE Social Science: 2 of History,
+ * Geography, Economics, Political Science, at least one of History or Geography). Scoring: web/src/scripts/choice.ts.
+ */
+const choiceSchema = z.object({
+  sections: z.array(z.string().min(1)).min(2),
+  choose: z.number().int().min(1),
+  require_one_of: z.array(z.string().min(1)).min(1).optional(),
+});
+
 const paperSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
   exam: z.enum(EXAMS),
@@ -230,6 +240,7 @@ const paperSchema = z.object({
   /** RPSC: a question with no bubble costs this much in a timed test; over the limit disqualifies. */
   unmarked_penalty: z.number().min(0).optional(),
   unmarked_limit: z.number().int().min(0).optional(),
+  choices: z.array(choiceSchema).min(1).optional(),
   sections: z
     .array(
       z.object({
@@ -240,6 +251,26 @@ const paperSchema = z.object({
     )
     .min(1),
 });
+
+/** Problems with a paper's `choices` (empty = fine). Also checked by pipeline/validate.py. */
+export function choiceProblems(p: Pick<Paper, 'sections' | 'choices'>): string[] {
+  const out: string[] = [];
+  const order = p.sections.map((s) => s.id);
+  const seen = new Set<string>();
+  for (const [k, g] of (p.choices ?? []).entries()) {
+    const at = `choices[${k}]`;
+    if (g.sections.some((id) => !order.includes(id))) out.push(`${at}: unknown section id`);
+    const idx = g.sections.map((id) => order.indexOf(id));
+    if (idx.some((v, i) => i > 0 && v <= idx[i - 1])) out.push(`${at}: sections must be listed once each, in booklet order`);
+    if (g.sections.some((id) => seen.has(id))) out.push(`${at}: a section is in two groups`);
+    g.sections.forEach((id) => seen.add(id));
+    if (g.choose >= g.sections.length) out.push(`${at}: choose must be less than the number of sections`);
+    if (g.require_one_of?.some((id) => !g.sections.includes(id))) out.push(`${at}: require_one_of must name sections of the group`);
+    const sizes = new Set(p.sections.filter((s) => g.sections.includes(s.id)).map((s) => s.questions.length));
+    if (sizes.size > 1) out.push(`${at}: the optional sections must hold the same number of questions`);
+  }
+  return out;
+}
 
 export type Question = z.infer<typeof questionSchema>;
 export type Paper = z.infer<typeof paperSchema>;
@@ -262,6 +293,8 @@ function loadPapers(): Paper[] {
     if (!p.free) {
       throw new Error(`Paper ${path} has free: false. Paid papers belong in content/papers/ and are served by the API only.`);
     }
+    const cp = choiceProblems(p);
+    if (cp.length) throw new Error(`Invalid paper ${path}: ${cp.join('; ')}`);
     const ids = new Set<string>();
     for (const q of p.sections.flatMap((s) => s.questions)) {
       if (ids.has(q.id)) throw new Error(`Duplicate question id ${q.id} in ${path}`);
@@ -286,8 +319,15 @@ export function questionCount(p: Paper): number {
   return p.sections.reduce((n, s) => n + s.questions.length, 0);
 }
 
+/** Questions a candidate answers: all of them, less the optional blocks left out (`choices`). */
+export function answeredCount(p: Paper): number {
+  let n = questionCount(p);
+  for (const g of p.choices ?? []) n -= p.sections.filter((s) => g.sections.includes(s.id)).slice(g.choose).reduce((k, s) => k + s.questions.length, 0);
+  return n;
+}
+
 export function maxMarks(p: Paper): number {
-  return Math.round(questionCount(p) * p.marks_per_question * 100) / 100;
+  return Math.round(answeredCount(p) * p.marks_per_question * 100) / 100;
 }
 
 export function topicsOf(p: Paper): Bi[] {

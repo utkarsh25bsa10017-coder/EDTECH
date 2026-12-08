@@ -41,3 +41,10 @@ refuses a file in `web/src/data/papers/` with `"free": false`.
 - RPSC-style fifth option "not attempted" (E): give it text containing "not attempted" / "अनुत्तरित"; the
   site scores picking it as a skip, not a wrong answer.
 - Scoring: `+marks_per_question` per right answer, `−negative_marking` per wrong answer, 0 for a skip.
+- Optional blocks (BPSC TRE Social Science: answer 2 of History, Geography, Economics, Political Science, at least
+  one of History or Geography): `"choices": [{ "sections": ["D", "E", "F", "G"], "choose": 2, "require_one_of": ["D", "E"] }]`.
+  Section ids in booklet order, one group per section, `choose` below the group size, blocks of equal size. A block
+  counts as chosen once any option in it is marked (E included); if more than `choose` are marked, the first `choose`
+  in booklet order are scored; if fewer, the first unmarked blocks fill the gap (a `require_one_of` block first).
+  Blocks not chosen score nothing, carry no `unmarked_penalty` and are not in the maximum. Optional `"marks"`: the
+  maximum the server lists for a paid paper (otherwise questions × marks_per_question). Code: `web/src/scripts/choice.ts`.
