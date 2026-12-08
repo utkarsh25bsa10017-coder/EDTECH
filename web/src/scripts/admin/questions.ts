@@ -3,6 +3,7 @@
 // the full bilingual question. Keyboard: j/k move, Enter opens, r reviewed,
 // x rejected, d draft, space selects, Esc closes.
 import { api } from '../api.ts';
+import { langAttr } from '../paper.ts';
 import { questionTotals, type Mount, type Stats } from './ctx.ts';
 import {
   asList,
@@ -36,8 +37,8 @@ const LETTERS = 'ABCDEFGH';
 /** Hindi first, English underneath when it differs. */
 function biBlock(v: unknown, cls = ''): string {
   const t = bi(v);
-  if (!t.en.trim() || t.en === t.hi) return `<div class="${cls}" lang="hi">${esc(t.hi)}</div>`;
-  return `<div class="${cls}"><div lang="hi">${esc(t.hi)}</div><div class="a-en" lang="en">${esc(t.en)}</div></div>`;
+  if (!t.en.trim() || t.en === t.hi) return `<div class="${cls}" ${langAttr(t.hi, 'hi')}>${esc(t.hi)}</div>`;
+  return `<div class="${cls}"><div ${langAttr(t.hi, 'hi')}>${esc(t.hi)}</div><div class="a-en" ${langAttr(t.en, 'en')}>${esc(t.en)}</div></div>`;
 }
 
 function preview(q: Row): string {

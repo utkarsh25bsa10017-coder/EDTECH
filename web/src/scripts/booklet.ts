@@ -1,7 +1,7 @@
 // Printable question booklet and matching OMR answer sheet.
 // Rendered on the client so free (embedded) and paid (API) papers share it;
 // scripts/pdf.mjs prints these pages with Playwright.
-import { bi, both, esc, items, LETTERS, round2, tr, type Bi, type PaperData } from './paper.ts';
+import { bi, both, esc, items, langAttr, LETTERS, round2, tr, type Bi, type PaperData } from './paper.ts';
 
 const DISCLAIMER = tr('Prashnottar practice paper, not an official document', 'प्रश्नोत्तर अभ्यास प्रश्नपत्र, आधिकारिक दस्तावेज़ नहीं');
 
@@ -10,7 +10,7 @@ type Lang = 'both' | 'hi' | 'en';
 function langText(t: Bi, lang: Lang, cls = ''): string {
   if (lang === 'both') return both(t, cls);
   const v = lang === 'hi' ? t.hi : t.en;
-  return `<span class="${cls}" lang="${t.en.trim() === t.hi.trim() ? 'hi' : lang}">${esc(v)}</span>`;
+  return `<span class="${cls}" ${langAttr(v, t.en.trim() === t.hi.trim() ? 'hi' : lang)}>${esc(v)}</span>`;
 }
 
 function readLang(): Lang {

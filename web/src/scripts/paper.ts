@@ -98,17 +98,25 @@ export function items(paper: PaperData): Item[] {
 const ESC: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const esc = (s: string) => String(s).replace(/[&<>"']/g, (c) => ESC[c]);
 
+/** Arabic-script letters (Urdu items: BPSC TRE Urdu papers store the Urdu text in both en and hi). */
+const ARABIC = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/;
+
+/** lang (and dir) attributes for a piece of question text: Urdu is right-to-left, anything else keeps `fallback`. */
+export function langAttr(s: string, fallback: 'en' | 'hi'): string {
+  return ARABIC.test(s) ? 'lang="ur" dir="rtl"' : `lang="${fallback}"`;
+}
+
 /** Both languages as sibling elements; the UI language toggle shows one. */
 export function bi(t: Bi, tag = 'span', cls = ''): string {
   const c = cls ? ` ${cls}` : '';
-  if (t.en.trim() === t.hi.trim()) return `<${tag} class="${c.trim()}" lang="hi">${esc(t.hi)}</${tag}>`;
-  return `<${tag} class="l-en${c}" lang="en">${esc(t.en)}</${tag}><${tag} class="l-hi${c}" lang="hi">${esc(t.hi)}</${tag}>`;
+  if (t.en.trim() === t.hi.trim()) return `<${tag} class="${c.trim()}" ${langAttr(t.hi, 'hi')}>${esc(t.hi)}</${tag}>`;
+  return `<${tag} class="l-en${c}" ${langAttr(t.en, 'en')}>${esc(t.en)}</${tag}><${tag} class="l-hi${c}" ${langAttr(t.hi, 'hi')}>${esc(t.hi)}</${tag}>`;
 }
 
 /** Both languages stacked (booklet and printed papers show Hindi and English together). */
 export function both(t: Bi, cls = ''): string {
-  if (t.en.trim() === t.hi.trim()) return `<span class="${cls}" lang="hi">${esc(t.hi)}</span>`;
-  return `<span class="${cls} b-hi" lang="hi">${esc(t.hi)}</span><span class="${cls} b-en" lang="en">${esc(t.en)}</span>`;
+  if (t.en.trim() === t.hi.trim()) return `<span class="${cls}" ${langAttr(t.hi, 'hi')}>${esc(t.hi)}</span>`;
+  return `<span class="${cls} b-hi" ${langAttr(t.hi, 'hi')}>${esc(t.hi)}</span><span class="${cls} b-en" ${langAttr(t.en, 'en')}>${esc(t.en)}</span>`;
 }
 
 export const tr = (en: string, hi: string): Bi => ({ en, hi });

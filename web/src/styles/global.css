@@ -2,6 +2,9 @@
 @import '@fontsource/mukta/500.css';
 @import '@fontsource/mukta/600.css';
 @import '@fontsource/mukta/700.css';
+/* Urdu (BPSC TRE Urdu papers): Arabic-script subset only, so it downloads only on pages that show Urdu text. */
+@import '@fontsource/noto-nastaliq-urdu/arabic-400.css';
+@import '@fontsource/noto-nastaliq-urdu/arabic-700.css';
 
 /* ------------------------------------------------------------------ tokens
    macOS-like: a soft colour wash behind translucent layers, one accent. */
@@ -175,6 +178,19 @@ main {
 
 :lang(hi) {
   line-height: 1.75;
+}
+
+/* Urdu: question text marked lang="ur" dir="rtl" by paper.ts / booklet.ts (any Arabic-script text).
+   Nastaliq needs a tall line; block + text-align:start puts it on the right even inside left-aligned options. */
+[lang='ur'] {
+  font-family: 'Noto Nastaliq Urdu', var(--font);
+  line-height: 2.3;
+}
+[lang='ur'][dir='rtl'] {
+  text-align: start;
+}
+span[lang='ur'][dir='rtl'] {
+  display: block;
 }
 
 h1,
@@ -1795,6 +1811,9 @@ table.data .nowrap {
 }
 .booklet .sheet :lang(hi) {
   line-height: 1.65;
+}
+.booklet .sheet :lang(ur) {
+  line-height: 2.2;
 }
 .b-en {
   display: block;
