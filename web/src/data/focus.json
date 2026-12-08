@@ -1,6 +1,6 @@
 {
  "mppsc": {
-  "checked": "2026-12-07",
+  "checked": "2026-12-08",
   "dates": [
    {
     "name": {
@@ -12,6 +12,19 @@
      "hi": "26 अप्रैल 2026"
     },
     "iso": "2026-04-26",
+    "stage": "prelims",
+    "status": "official"
+   },
+   {
+    "name": {
+     "en": "State Service Prelims 2026 final answer key",
+     "hi": "राज्य सेवा प्रारंभिक परीक्षा 2026 की अंतिम उत्तर कुंजी"
+    },
+    "date": {
+     "en": "19 May 2026",
+     "hi": "19 मई 2026"
+    },
+    "iso": "2026-05-19",
     "stage": "prelims",
     "status": "official"
    },
@@ -56,6 +69,19 @@
    },
    {
     "name": {
+     "en": "State Forest Service Mains 2027",
+     "hi": "राज्य वन सेवा मुख्य परीक्षा 2027"
+    },
+    "date": {
+     "en": "25 April 2027",
+     "hi": "25 अप्रैल 2027"
+    },
+    "iso": "2027-04-25",
+    "stage": "mains",
+    "status": "tentative"
+   },
+   {
+    "name": {
      "en": "State Service Special Prelims 2027",
      "hi": "राज्य सेवा विशेष प्रारंभिक परीक्षा 2027"
     },
@@ -92,11 +118,24 @@
     "iso": "2027-08-09",
     "stage": "mains",
     "status": "tentative"
+   },
+   {
+    "name": {
+     "en": "State Service 2027 advertisement and online application",
+     "hi": "राज्य सेवा परीक्षा 2027 का विज्ञापन एवं ऑनलाइन आवेदन"
+    },
+    "date": {
+     "en": "not published as of 6 December 2026",
+     "hi": "6 दिसंबर 2026 तक जारी नहीं"
+    },
+    "iso": null,
+    "stage": "application",
+    "status": "expected"
    }
   ],
   "datesNote": {
-   "en": "2027 dates come from MPPSC's signed Proposed Exam Programme 2027 (20.11.2026), which calls itself wholly tentative. The 2027 advertisement (application window) had not been published as of late November 2026. Two past/issued items (Mains 2026 dates, issue of the 2027 plan) are marked 'expected' because they rest on press and summary pages, not an MPPSC document we read.",
-   "hi": "2027 की तिथियाँ आयोग के हस्ताक्षरित 'प्रस्तावित परीक्षा कार्यक्रम 2027' (20.11.2026) से हैं, जो स्वयं को पूर्णतः संभावित बताता है। नवंबर 2026 के अंत तक 2027 का विज्ञापन (आवेदन अवधि) जारी नहीं हुआ था। दो बीते/जारी मद (मुख्य परीक्षा 2026 की तिथियाँ, 2027 योजना का जारी होना) 'expected' चिह्नित हैं क्योंकि वे समाचार और सारांश पृष्ठों पर आधारित हैं, किसी आयोग-दस्तावेज़ पर नहीं जिसे हमने पढ़ा।"
+   "en": "2027 dates come from MPPSC's signed Proposed Exam Programme 2027 (20.11.2026, re-read 8 Dec 2026), which calls itself wholly tentative and says each exam is advertised only after departments send requisitions. No 2027 advertisement as of 6 Dec 2026. The 2026 final key (19.05.2026) is an MPPSC document read directly. Mains 2026 dates rest on press pages.",
+   "hi": "2027 की तिथियाँ आयोग के हस्ताक्षरित 'प्रस्तावित परीक्षा कार्यक्रम 2027' (20.11.2026, 8 दिसंबर 2026 को दोबारा पढ़ा) से हैं, जो स्वयं को पूर्णतः संभावित बताता है और कहता है कि विभागों से मांगपत्र आने पर ही विज्ञापन जारी होगा। 6 दिसंबर 2026 तक 2027 का विज्ञापन नहीं। 2026 की अंतिम कुंजी (19.05.2026) आयोग का दस्तावेज़ है जिसे सीधे पढ़ा गया। मुख्य परीक्षा 2026 की तिथियाँ समाचार पृष्ठों पर आधारित हैं।"
   },
   "papers": [
    {
@@ -208,10 +247,13 @@
    "en": "Normally one cycle a year; 2027 has two: a regular cycle (Prelims 24 Jan 2027) and a Special cycle (Prelims 2 May 2027), both tentative.",
    "hi": "सामान्यतः वर्ष में एक चक्र; 2027 में दो: नियमित (प्रारंभिक 24 जनवरी 2027) और विशेष (प्रारंभिक 2 मई 2027), दोनों संभावित।"
   },
-  "posts": null
+  "posts": {
+   "cycle": "2026 (Advt 29/2025, 31.12.2025)",
+   "posts": 155
+  }
  },
  "bpsc-tre": {
-  "checked": "2026-12-07",
+  "checked": "2026-12-08",
   "dates": [
    {
     "name": {
@@ -271,17 +313,30 @@
      "hi": "TRE 4.0 परीक्षा तिथि"
     },
     "date": {
-     "en": "Not announced (BPSC calendar of 20 Nov 2026 says TBD)",
-     "hi": "घोषित नहीं (BPSC कैलेंडर 20 नवंबर 2026: TBD)"
+     "en": "Not announced as of 8 Dec 2026 (BPSC calendar of 20 Nov 2026 says TBD)",
+     "hi": "8 दिसंबर 2026 तक घोषित नहीं (BPSC कैलेंडर 20 नवंबर 2026: TBD)"
     },
     "iso": null,
     "stage": "exam",
     "status": "official"
+   },
+   {
+    "name": {
+     "en": "TRE 4.0 Prelims (PT) window indicated by BPSC Controller of Examinations at a press conference, 24 Aug 2026",
+     "hi": "BPSC परीक्षा नियंत्रक द्वारा 24 अगस्त 2026 की प्रेस वार्ता में बताई गई TRE 4.0 प्रारंभिक परीक्षा की संभावित अवधि"
+    },
+    "date": {
+     "en": "December 2026 or January 2027 (not fixed; one report of the same press conference said November-December)",
+     "hi": "दिसंबर 2026 या जनवरी 2027 (तय नहीं; उसी प्रेस वार्ता की एक रिपोर्ट में नवंबर-दिसंबर)"
+    },
+    "iso": null,
+    "stage": "prelims",
+    "status": "expected"
    }
   ],
   "datesNote": {
-   "en": "BPSC's 20 Nov 2026 calendar lists TRE 4.0 (33,320 posts) as a two-phase exam (Prelims + Mains) with the date still TBD. The 22-27 Sept 2026 dates seen on many sites are from an older calendar and are no longer valid.",
-   "hi": "BPSC के 20 नवंबर 2026 के कैलेंडर में TRE 4.0 (33,320 पद) को दो चरणों (प्रारंभिक + मुख्य) की परीक्षा दिखाया गया है, तिथि अभी तय नहीं (TBD)। कई साइटों पर दिख रही 22-27 सितंबर 2026 की तिथि पुराने कैलेंडर की है और अब मान्य नहीं।"
+   "en": "No TRE 4.0 exam date has been fixed as of 8 Dec 2026. BPSC's calendar of 20 Nov 2026 lists TRE 4.0 (33,320 posts) as a two-phase exam (PT + Mains) with the date TBD. At a press conference on 24 Aug 2026 BPSC's Controller of Examinations said TRE 4.0 would be held in two stages (Prelims and Mains), with negative marking, probably in December 2026 or January 2027. With no admit card or date notice by 8 Dec, a December 2026 sitting looks unlikely; treat January 2027 or later as the working assumption until BPSC publishes a date. The 22-27 Sept 2026 dates on many sites came from an older calendar and are dead.",
+   "hi": "8 दिसंबर 2026 तक TRE 4.0 की कोई परीक्षा तिथि तय नहीं है। BPSC के 20 नवंबर 2026 के कैलेंडर में TRE 4.0 (33,320 पद) दो चरणों (प्रारंभिक + मुख्य) की परीक्षा है, तिथि TBD। 24 अगस्त 2026 की प्रेस वार्ता में BPSC परीक्षा नियंत्रक ने कहा था कि TRE 4.0 दो चरणों (प्रारंभिक और मुख्य) में, ऋणात्मक अंकन के साथ, संभवतः दिसंबर 2026 या जनवरी 2027 में होगी। 8 दिसंबर तक न तिथि-सूचना आई न प्रवेश पत्र, इसलिए दिसंबर 2026 में परीक्षा की संभावना कम है; BPSC की घोषणा तक जनवरी 2027 या बाद मानकर चलें। कई साइटों पर दिख रही 22-27 सितंबर 2026 की तिथि पुराने कैलेंडर की है और अब मान्य नहीं।"
   },
   "papers": [
    {
@@ -351,12 +406,12 @@
    "hi": "2023 से लगभग हर वर्ष एक चरण (TRE 1.0 अगस्त 2023, TRE 2.0 दिसंबर 2023, TRE 3.0 जुलाई 2024, TRE 4.0 विज्ञापन सितंबर 2026); 2025 में कोई नहीं"
   },
   "posts": {
-   "cycle": "TRE 4.0 (Advt 15/2026, after corrigendum)",
+   "cycle": "TRE 4.0 (Advt 15/2026, after corrigendum: 1-5 3847, 6-8 8563, 9-10 4370, 11-12 16540)",
    "posts": 33320
   }
  },
  "bpsc-cce": {
-  "checked": "2026-12-07",
+  "checked": "2026-12-08",
   "dates": [
    {
     "name": {
@@ -399,12 +454,25 @@
    },
    {
     "name": {
-     "en": "72nd CCE prelims (earlier date, later moved)",
-     "hi": "72वीं सीसीई प्रारंभिक (पुरानी तिथि, बाद में बदली)"
+     "en": "72nd CCE prelims (earlier date, postponed)",
+     "hi": "72वीं सीसीई प्रारंभिक (पुरानी तिथि, स्थगित)"
     },
     "date": {
-     "en": "26 July 2026, then 25 October 2026; both postponed",
-     "hi": "26 जुलाई 2026, फिर 25 अक्टूबर 2026; दोनों स्थगित"
+     "en": "26 July 2026 (programme of 10 July 2026; postponed by notice of 18 July 2026)",
+     "hi": "26 जुलाई 2026 (10 जुलाई 2026 का कार्यक्रम; 18 जुलाई 2026 की सूचना से स्थगित)"
+    },
+    "iso": "2026-07-26",
+    "stage": "prelims",
+    "status": "expected"
+   },
+   {
+    "name": {
+     "en": "72nd CCE prelims (second date, postponed)",
+     "hi": "72वीं सीसीई प्रारंभिक (दूसरी तिथि, स्थगित)"
+    },
+    "date": {
+     "en": "25 October 2026 (postponed by notice of 12 October 2026)",
+     "hi": "25 अक्टूबर 2026 (12 अक्टूबर 2026 की सूचना से स्थगित)"
     },
     "iso": "2026-10-25",
     "stage": "prelims",
@@ -438,8 +506,8 @@
    }
   ],
   "datesNote": {
-   "en": "BPSC's calendar of 20 Nov 2026 marks every date as tentative. The 72nd prelims has already moved twice (26 July 2026, 25 October 2026). No admit card or Mains date yet.",
-   "hi": "बीपीएससी के 20 नवंबर 2026 के कैलेंडर में सभी तिथियाँ संभावित हैं। 72वीं प्रारंभिक परीक्षा पहले ही दो बार टल चुकी है (26 जुलाई 2026, 25 अक्टूबर 2026)। प्रवेश पत्र और मुख्य परीक्षा की तिथि अभी घोषित नहीं।"
+   "en": "BPSC's calendar of 20 Nov 2026 marks every date as tentative. The 72nd prelims has already moved twice (26 July 2026, 25 October 2026). As of 8 Dec 2026 there is no exam programme, admit card or Mains date for 17 Jan 2027; the admit card normally follows the programme notice.",
+   "hi": "बीपीएससी के 20 नवंबर 2026 के कैलेंडर में सभी तिथियाँ संभावित हैं। 72वीं प्रारंभिक परीक्षा पहले ही दो बार टल चुकी है (26 जुलाई 2026, 25 अक्टूबर 2026)। 8 दिसंबर 2026 तक 17 जनवरी 2027 के लिए परीक्षा कार्यक्रम, प्रवेश पत्र या मुख्य परीक्षा की तिथि जारी नहीं हुई; प्रवेश पत्र सामान्यतः कार्यक्रम की सूचना के बाद आता है।"
   },
   "papers": [
    {
@@ -538,11 +606,11 @@
   },
   "posts": {
    "cycle": "72nd (2026-27)",
-   "posts": 1189
+   "posts": 1187
   }
  },
  "ras": {
-  "checked": "2026-12-07",
+  "checked": "2026-12-08",
   "dates": [
    {
     "name": {
@@ -660,11 +728,24 @@
     "iso": "2027-05-01",
     "stage": "mains",
     "status": "tentative"
+   },
+   {
+    "name": {
+     "en": "Final answer key and prelims result",
+     "hi": "अंतिम उत्तर कुंजी एवं प्रारंभिक परिणाम"
+    },
+    "date": {
+     "en": "Not announced (2023: result 19 days after the exam; 2024 cycle: 18 days)",
+     "hi": "घोषित नहीं (2023 में परीक्षा के 19 दिन बाद परिणाम; 2024 चक्र में 18 दिन बाद)"
+    },
+    "iso": null,
+    "stage": "prelims",
+    "status": "expected"
    }
   ],
   "datesNote": {
-   "en": "The 2026 prelims was held on 6 December 2026. Next: answer-key objections close 9 December; the prelims result has no announced date (in 2023 and 2024 it came 18-19 days after the exam); Mains is set for 1-2 May 2027 by an RPSC press note of 2 July 2026 (RPSC calls such dates proposed). No RAS 2027 advertisement or date has been announced.",
-   "hi": "2026 की प्रारंभिक परीक्षा 6 दिसंबर 2026 को हो चुकी है। आगे: उत्तर कुंजी पर आपत्ति 9 दिसंबर तक; प्रारंभिक परिणाम की तिथि घोषित नहीं (2023 और 2024 में परिणाम परीक्षा के 18-19 दिन बाद आया था); मुख्य परीक्षा 1-2 मई 2027 को प्रस्तावित है (आयोग की 2 जुलाई 2026 की प्रेस विज्ञप्ति)। आरएएस 2027 का कोई विज्ञापन या तिथि अभी घोषित नहीं।"
+   "en": "Checked 8 Dec 2026 on rpsc.rajasthan.gov.in. The 2026 prelims was held once, on Sunday 6 December 2026 (12 noon to 3 pm + 10 minutes), in one shift with one booklet (RPSC published the paper and the model key the same day). Answer-key objections close 9 December. The final key and the result have no announced date (in 2023 and 2024 the result came 18-19 days after the exam). Mains is set for 1-2 May 2027 by RPSC's press note of 2 July 2026 (RPSC calls such dates proposed); no later change was found. No RAS 2027 advertisement or date has been announced.",
+   "hi": "8 दिसंबर 2026 को आयोग की वेबसाइट पर जाँचा गया। 2026 की प्रारंभिक परीक्षा एक ही बार, रविवार 6 दिसंबर 2026 (दोपहर 12 से 3 बजे + 10 मिनट) को एक पाली और एक पुस्तिका में हुई (आयोग ने उसी दिन प्रश्न-पत्र और मॉडल उत्तर कुंजी जारी की)। उत्तर कुंजी पर आपत्तियाँ 9 दिसंबर तक। अंतिम कुंजी और परिणाम की तिथि घोषित नहीं (2023 और 2024 में परिणाम परीक्षा के 18-19 दिन बाद आया)। मुख्य परीक्षा 1-2 मई 2027 को प्रस्तावित है (आयोग की 2 जुलाई 2026 की प्रेस विज्ञप्ति); बाद में कोई बदलाव नहीं मिला। आरएएस 2027 का कोई विज्ञापन या तिथि अभी घोषित नहीं।"
   },
   "papers": [
    {
@@ -755,7 +836,7 @@
   }
  },
  "bihar-stet": {
-  "checked": "2026-12-07",
+  "checked": "2026-12-08",
   "dates": [
    {
     "name": {
@@ -763,10 +844,10 @@
      "hi": "STET 2026 विज्ञप्ति (पी.आर. 183/2026) जारी"
     },
     "date": {
-     "en": "August 2026 (press: 14 August 2026)",
-     "hi": "अगस्त 2026 (समाचार: 14 अगस्त 2026)"
+     "en": "13 August 2026 (document date; press reports from 14 August 2026)",
+     "hi": "13 अगस्त 2026 (दस्तावेज़ की तिथि; समाचार 14 अगस्त 2026 से)"
     },
-    "iso": "2026-08-14",
+    "iso": "2026-08-13",
     "stage": "notification",
     "status": "expected"
    },
@@ -798,12 +879,25 @@
    },
    {
     "name": {
+     "en": "STET 2026 admit card released",
+     "hi": "STET 2026 प्रवेश पत्र जारी"
+    },
+    "date": {
+     "en": "18 October 2026 (revised admit card for the 22 November paper: 12 November 2026)",
+     "hi": "18 अक्टूबर 2026 (22 नवंबर की परीक्षा का संशोधित प्रवेश पत्र: 12 नवंबर 2026)"
+    },
+    "iso": "2026-10-18",
+    "stage": "exam",
+    "status": "expected"
+   },
+   {
+    "name": {
      "en": "STET 2026 CBT exam window (both papers)",
      "hi": "STET 2026 सीबीटी परीक्षा अवधि (दोनों पेपर)"
     },
     "date": {
-     "en": "25 October to 22 November 2026 (held)",
-     "hi": "25 अक्टूबर से 22 नवंबर 2026 (संपन्न)"
+     "en": "25 October to 22 November 2026 (held; first scheduled to end 20 November, two papers moved to 21 and 22 November)",
+     "hi": "25 अक्टूबर से 22 नवंबर 2026 (संपन्न; पहले 20 नवंबर तक निर्धारित थी, दो परीक्षाएँ 21 व 22 नवंबर को स्थानांतरित)"
     },
     "iso": "2026-10-25",
     "stage": "exam",
@@ -837,12 +931,12 @@
    },
    {
     "name": {
-     "en": "STET 2026 provisional answer key, response sheet and objections",
-     "hi": "STET 2026 औपबंधिक उत्तर कुंजी, रिस्पॉन्स शीट एवं आपत्ति"
+     "en": "STET 2026 provisional answer key and response sheets released; objections (Rs 50 per question, maximum Rs 250)",
+     "hi": "STET 2026 औपबंधिक उत्तर कुंजी व रिस्पॉन्स शीट जारी; आपत्ति (₹50 प्रति प्रश्न, अधिकतम ₹250)"
     },
     "date": {
-     "en": "8 to 12 December 2026",
-     "hi": "8 से 12 दिसंबर 2026"
+     "en": "Released 8 December 2026; objections 8 to 12 December 2026 on stetqrs.cbrt.co.in (candidate login)",
+     "hi": "8 दिसंबर 2026 को जारी; आपत्ति 8 से 12 दिसंबर 2026, stetqrs.cbrt.co.in पर (अभ्यर्थी लॉगिन)"
     },
     "iso": "2026-12-08",
     "stage": "exam",
@@ -850,8 +944,8 @@
    }
   ],
   "datesNote": {
-   "en": "STET 2026 has been held (CBT, 25 Oct to 22 Nov 2026). Its answer key/objection window is reported for 8-12 Dec 2026; the result date is not announced (last cycle: exam ended 16 Nov 2025, result 5 Jan 2026). No STET 2027 notice exists yet; the board states the test is now held every year, and the last two cycles were notified in Aug-Sep with exams in Oct-Nov. 'expected' = reported by press, not seen in a board notice.",
-   "hi": "STET 2026 संपन्न हो चुकी है (सीबीटी, 25 अक्टूबर से 22 नवंबर 2026)। उत्तर कुंजी/आपत्ति 8-12 दिसंबर 2026 बताई गई है; परिणाम की तिथि घोषित नहीं (पिछले चक्र में परीक्षा 16 नवंबर 2025 को समाप्त हुई और परिणाम 5 जनवरी 2026 को आया)। STET 2027 की कोई सूचना अभी नहीं; समिति के अनुसार परीक्षा अब हर वर्ष होती है और पिछले दो चक्रों की विज्ञप्ति अगस्त-सितंबर में तथा परीक्षा अक्टूबर-नवंबर में हुई। 'expected' = समाचार स्रोतों से, समिति की सूचना में नहीं देखा गया।"
+   "en": "STET 2026 has been held (CBT, 25 Oct to 22 Nov 2026). The provisional key and response sheets were released on 8 Dec 2026 (objections to 12 Dec, Rs 50 per question). The result date is not announced; last cycle the result came 38 days after the objection window closed (28 Nov 2025 -> 5 Jan 2026), which would point to mid-January 2027, but that is our inference, not a date. No STET 2027 notice exists; the board says the test is now held every year, and the 2025 and 2026 cycles were notified in Aug-Sep with exams in Oct-Nov. 'expected' = reported by press, not seen in a board notice.",
+   "hi": "STET 2026 संपन्न हो चुकी है (सीबीटी, 25 अक्टूबर से 22 नवंबर 2026)। औपबंधिक उत्तर कुंजी व रिस्पॉन्स शीट 8 दिसंबर 2026 को जारी हुई (आपत्ति 12 दिसंबर तक, ₹50 प्रति प्रश्न)। परिणाम की तिथि घोषित नहीं; पिछले चक्र में आपत्ति-अवधि समाप्त होने के 38 दिन बाद परिणाम आया था (28 नवंबर 2025 -> 5 जनवरी 2026), जिससे जनवरी 2027 के मध्य का अनुमान बनता है, पर यह हमारा अनुमान है, तिथि नहीं। STET 2027 की कोई सूचना नहीं; समिति के अनुसार परीक्षा अब हर वर्ष होती है, और 2025 व 2026 चक्रों की विज्ञप्ति अगस्त-सितंबर में तथा परीक्षा अक्टूबर-नवंबर में हुई। 'expected' = समाचार स्रोतों से, समिति की सूचना में नहीं देखा गया।"
   },
   "papers": [
    {
@@ -893,7 +987,7 @@
   "posts": null
  },
  "ctet": {
-  "checked": "2026-12-07",
+  "checked": "2026-12-08",
   "dates": [
    {
     "name": {
@@ -931,6 +1025,19 @@
      "hi": "14 और 15 दिसंबर 2024"
     },
     "iso": "2024-12-14",
+    "stage": "exam",
+    "status": "official"
+   },
+   {
+    "name": {
+     "en": "20th edition result",
+     "hi": "20वें संस्करण का परिणाम"
+    },
+    "date": {
+     "en": "9 January 2025",
+     "hi": "9 जनवरी 2025"
+    },
+    "iso": "2025-01-09",
     "stage": "exam",
     "status": "official"
    },
@@ -1001,6 +1108,32 @@
    },
    {
     "name": {
+     "en": "22nd edition exam city slip released",
+     "hi": "22वें संस्करण की परीक्षा शहर सूचना जारी"
+    },
+    "date": {
+     "en": "27 November 2026",
+     "hi": "27 नवंबर 2026"
+    },
+    "iso": "2026-11-27",
+    "stage": "exam",
+    "status": "official"
+   },
+   {
+    "name": {
+     "en": "22nd edition admit card",
+     "hi": "22वें संस्करण का प्रवेश पत्र"
+    },
+    "date": {
+     "en": "Two days before each candidate's exam date (about 10 December 2026 for 12 December, 11 December for 13 December)",
+     "hi": "हर अभ्यर्थी की परीक्षा तिथि से दो दिन पहले (12 दिसंबर वालों के लिए लगभग 10 दिसंबर, 13 दिसंबर वालों के लिए 11 दिसंबर 2026)"
+    },
+    "iso": "2026-12-10",
+    "stage": "exam",
+    "status": "tentative"
+   },
+   {
+    "name": {
      "en": "22nd edition exam (December 2026)",
      "hi": "22वें संस्करण की परीक्षा (दिसंबर 2026)"
     },
@@ -1018,8 +1151,8 @@
      "hi": "अगला (23वाँ) संस्करण"
     },
     "date": {
-     "en": "Not announced",
-     "hi": "घोषित नहीं"
+     "en": "Not announced (checked 8 December 2026)",
+     "hi": "घोषित नहीं (8 दिसंबर 2026 को जाँचा गया)"
     },
     "iso": null,
     "stage": "exam",
@@ -1027,8 +1160,8 @@
    }
   ],
   "datesNote": {
-   "en": "The 22nd edition was first fixed for 6 September 2026 (notice of 8 May 2026). After a Supreme Court review judgment on teachers needing the TET, CBSE reopened applications from 25 August to 1 September 2026 and moved the exam to 12-13 December 2026 (notice of 14 September 2026). Exam city slips come 15 days before the exam and admit cards 2 days before. As of 7 December 2026 CBSE has published no date for the next edition. Coaching sites only guess at 2027 (several say a notification in early 2027); no official or press-confirmed date exists.",
-   "hi": "22वाँ संस्करण पहले 6 सितंबर 2026 को होना था (8 मई 2026 की सूचना)। शिक्षकों के लिए टीईटी की अनिवार्यता पर सर्वोच्च न्यायालय के पुनर्विचार निर्णय के बाद सीबीएसई ने 25 अगस्त से 1 सितंबर 2026 तक फिर आवेदन खोले और परीक्षा 12-13 दिसंबर 2026 कर दी (14 सितंबर 2026 की सूचना)। परीक्षा शहर की सूचना परीक्षा से 15 दिन पहले और प्रवेश पत्र 2 दिन पहले मिलता है। 7 दिसंबर 2026 तक सीबीएसई ने अगले संस्करण की कोई तिथि जारी नहीं की है। 2027 के लिए कोचिंग साइटें केवल अनुमान लगा रही हैं (कई ने 2027 की शुरुआत में अधिसूचना की बात कही है); कोई आधिकारिक या प्रेस से पुष्ट तिथि नहीं है।"
+   "en": "The 22nd edition was first fixed for 6 September 2026 (notice of 8 May 2026). After a Supreme Court review judgment on teachers needing the TET, CBSE reopened applications from 25 August to 1 September 2026 and moved the exam to 12-13 December 2026 (notice of 14 September 2026). The exam-city link went live on ctet.nic.in on 27 November 2026; admit cards come two days before each candidate's date. CBSE's press release of 6 December 2026 confirms offline OMR, reporting 7:30-9:30 AM for Paper II and 12:30-2:30 PM for Paper I, and mandatory frisking and biometric verification at entry. Which paper runs on which of the two days is not published; it is on each candidate's city slip and admit card (precedent: in December 2024 Paper II ran on both days and Paper I on one; in February 2026 both papers ran on both days). As of 8 December 2026 CBSE has published nothing about the next (23rd) edition.",
+   "hi": "22वाँ संस्करण पहले 6 सितंबर 2026 को होना था (8 मई 2026 की सूचना)। शिक्षकों के लिए टीईटी की अनिवार्यता पर सर्वोच्च न्यायालय के पुनर्विचार निर्णय के बाद सीबीएसई ने 25 अगस्त से 1 सितंबर 2026 तक फिर आवेदन खोले और परीक्षा 12-13 दिसंबर 2026 कर दी (14 सितंबर 2026 की सूचना)। परीक्षा शहर देखने का लिंक 27 नवंबर 2026 को ctet.nic.in पर जारी हुआ; प्रवेश पत्र हर अभ्यर्थी की तिथि से दो दिन पहले मिलेगा। सीबीएसई की 6 दिसंबर 2026 की प्रेस विज्ञप्ति ऑफ़लाइन ओएमआर परीक्षा, प्रश्नपत्र II के लिए सुबह 7:30-9:30 और प्रश्नपत्र I के लिए दोपहर 12:30-2:30 बजे रिपोर्टिंग, तथा प्रवेश पर अनिवार्य तलाशी और बायोमेट्रिक सत्यापन की पुष्टि करती है। कौन-सा प्रश्नपत्र किस दिन होगा, यह प्रकाशित नहीं है; यह हर अभ्यर्थी की शहर सूचना और प्रवेश पत्र पर है (पिछला उदाहरण: दिसंबर 2024 में प्रश्नपत्र II दोनों दिन और प्रश्नपत्र I एक दिन हुआ; फरवरी 2026 में दोनों प्रश्नपत्र दोनों दिन हुए)। 8 दिसंबर 2026 तक सीबीएसई ने अगले (23वें) संस्करण के बारे में कुछ प्रकाशित नहीं किया है।"
   },
   "papers": [
    {
@@ -1070,7 +1203,7 @@
   "posts": null
  },
  "cg-tet": {
-  "checked": "2026-12-07",
+  "checked": "2026-12-08",
   "dates": [
    {
     "name": {
@@ -1087,6 +1220,32 @@
    },
    {
     "name": {
+     "en": "TET26 correction window",
+     "hi": "TET26 त्रुटि सुधार"
+    },
+    "date": {
+     "en": "9 to 11 December 2025",
+     "hi": "9 से 11 दिसंबर 2025"
+    },
+    "iso": "2025-12-09",
+    "stage": "application",
+    "status": "official"
+   },
+   {
+    "name": {
+     "en": "TET26 admit card",
+     "hi": "TET26 प्रवेश पत्र"
+    },
+    "date": {
+     "en": "23 January 2026",
+     "hi": "23 जनवरी 2026"
+    },
+    "iso": "2026-01-23",
+    "stage": "exam",
+    "status": "official"
+   },
+   {
+    "name": {
      "en": "TET26 exam (Paper I morning, Paper II evening)",
      "hi": "TET26 परीक्षा (प्रथम प्रश्नपत्र प्रथम पाली, द्वितीय प्रश्नपत्र द्वितीय पाली)"
     },
@@ -1095,6 +1254,19 @@
      "hi": "1 फरवरी 2026"
     },
     "iso": "2026-02-01",
+    "stage": "exam",
+    "status": "official"
+   },
+   {
+    "name": {
+     "en": "TET26 model answers and objections",
+     "hi": "TET26 मॉडल उत्तर एवं दावा-आपत्ति"
+    },
+    "date": {
+     "en": "Keys 13 February 2026; objections till 18 February 2026, 3 pm",
+     "hi": "कुंजी 13 फरवरी 2026; आपत्ति 18 फरवरी 2026 अपराह्न 3 बजे तक"
+    },
+    "iso": "2026-02-13",
     "stage": "exam",
     "status": "official"
    },
@@ -1123,11 +1295,24 @@
     "iso": "2027-09-26",
     "stage": "exam",
     "status": "tentative"
+   },
+   {
+    "name": {
+     "en": "Special TET for in-service teachers (CBT), first round",
+     "hi": "सेवारत शिक्षकों हेतु विशेष टीईटी (सीबीटी), प्रथम चरण"
+    },
+    "date": {
+     "en": "Proposed for December 2026 to January 2027; no notice seen by 8 December 2026",
+     "hi": "दिसंबर 2026 से जनवरी 2027 के बीच प्रस्तावित; 8 दिसंबर 2026 तक कोई सूचना नहीं देखी गई"
+    },
+    "iso": null,
+    "stage": "exam",
+    "status": "expected"
    }
   ],
   "datesNote": {
-   "en": "The TET27 date comes from the CGSSB revised 2027 calendar of 12 Nov 2026, which calls every date tentative. The TET27 notification and application dates have not been published yet. For TET26 the application opened about 11 weeks before the exam.",
-   "hi": "TET27 की तिथि सीजीएसएसबी के 12 नवंबर 2026 के संशोधित कैलेंडर 2027 से है, जिसमें सभी तिथियाँ संभावित बताई गई हैं। TET27 की अधिसूचना और आवेदन तिथियाँ अभी जारी नहीं हुई हैं। TET26 में आवेदन परीक्षा से लगभग 11 सप्ताह पहले शुरू हुए थे।"
+   "en": "TET27 (regular): only the tentative exam date 26 Sep 2027 is published, in both CGSSB 2027 calendars (31 Aug 2026 and revised 12 Nov 2026). No TET27 notification, application window, fee or syllabus had been published by 8 Dec 2026; a press page that expected the form in November 2026 was wrong. For TET26 the notice came out about 11 weeks before the exam (13 Nov 2025 for 1 Feb 2026), so a TET27 notice is likely around July 2027 if the date holds (our estimate, not official). Separately, the state approved a special computer-based TET for in-service teachers (at least twice a year, by CGSSB); its date is only proposed.",
+   "hi": "TET27 (नियमित): केवल संभावित परीक्षा तिथि 26 सितंबर 2027 प्रकाशित है, सीजीएसएसबी के दोनों 2027 कैलेंडरों (31 अगस्त 2026 तथा संशोधित 12 नवंबर 2026) में। 8 दिसंबर 2026 तक TET27 की अधिसूचना, आवेदन तिथि, शुल्क या पाठ्यक्रम जारी नहीं हुआ; नवंबर 2026 में आवेदन की आशा बताने वाला एक समाचार पृष्ठ गलत निकला। TET26 में सूचना परीक्षा से लगभग 11 सप्ताह पहले आई थी (1 फरवरी 2026 हेतु 13 नवंबर 2025), अतः तिथि यथावत रही तो TET27 की सूचना लगभग जुलाई 2027 में संभावित है (हमारा अनुमान, आधिकारिक नहीं)। इसके अलावा राज्य ने सेवारत शिक्षकों के लिए कंप्यूटर आधारित विशेष टीईटी को मंजूरी दी है (वर्ष में कम से कम दो बार, सीजीएसएसबी द्वारा); उसकी तिथि अभी केवल प्रस्तावित है।"
   },
   "papers": [
    {

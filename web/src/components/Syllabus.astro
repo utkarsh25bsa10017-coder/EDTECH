@@ -13,7 +13,8 @@ const { stages, note } = SYLLABUS[exam];
   {stages.map((stage) => (
     <section class="stage">
       <h3 class="stage-name"><L t={stage.name} /></h3>
-      <div class="papers">
+      {stage.note && <p class="muted stage-note"><L t={stage.note} /></p>}
+      {stage.papers.length > 0 && <div class="papers">
         {stage.papers.map((p) => (
           <article class="paper-box">
             <h4>
@@ -25,7 +26,7 @@ const { stages, note } = SYLLABUS[exam];
             </ul>
           </article>
         ))}
-      </div>
+      </div>}
     </section>
   ))}
   {note && <p class="muted syl-note"><L t={note} /></p>}
@@ -41,6 +42,11 @@ const { stages, note } = SYLLABUS[exam];
     margin: 0 0 0.6rem;
     font-size: 1rem;
     color: var(--ink-2);
+  }
+
+  .stage-note {
+    margin: -0.3rem 0 0.6rem;
+    font-size: 0.9rem;
   }
 
   .papers {

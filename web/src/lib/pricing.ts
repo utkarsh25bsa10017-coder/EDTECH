@@ -144,7 +144,7 @@ export const BUNDLE_INFO: Record<Bundle, BundleInfo> = {
     price: 799,
     exams: ['bpsc-tre', 'ctet'],
     name: b('TRE + CTET bundle', 'टीआरई + सीटीईटी बंडल'),
-    summary: b('Full Pass for BPSC TRE 4.0 and CTET. Child development and pedagogy overlap.', 'बीपीएससी टीआरई 4.0 और सीटीईटी का पूरा पास। बाल विकास एवं शिक्षाशास्त्र दोनों में।'),
+    summary: b('Full Pass for BPSC TRE 4.0 and CTET. The class 6–8 subjects are in both.', 'बीपीएससी टीआरई 4.0 और सीटीईटी का पूरा पास। कक्षा 6–8 के विषय दोनों में।'),
     includes: BOTH,
   },
   'tre-stet': {
@@ -152,7 +152,7 @@ export const BUNDLE_INFO: Record<Bundle, BundleInfo> = {
     price: 799,
     exams: ['bpsc-tre', 'bihar-stet'],
     name: b('TRE + STET bundle', 'टीआरई + एसटीईटी बंडल'),
-    summary: b('Full Pass for BPSC TRE 4.0 and Bihar STET. Subject paper and pedagogy overlap.', 'बीपीएससी टीआरई 4.0 और बिहार एसटीईटी का पूरा पास। विषय पत्र एवं शिक्षाशास्त्र दोनों में।'),
+    summary: b('Full Pass for BPSC TRE 4.0 and Bihar STET. The class 9–12 subject papers are in both.', 'बीपीएससी टीआरई 4.0 और बिहार एसटीईटी का पूरा पास। कक्षा 9–12 के विषय पत्र दोनों में।'),
     includes: BOTH,
   },
 };
