@@ -15,6 +15,10 @@ export interface Outcome {
   right: number;
   wrong: number;
   skipped: number;
+  /** Questions with no answer at all, when the paper charges for them (RPSC); a subset of skipped. */
+  unmarked: number;
+  /** More unmarked questions than the paper allows (RPSC: over 10%). */
+  disqualified: boolean;
   accuracy: number;
   sections: { name: Bi; right: number; wrong: number; skipped: number; total: number; score: number }[];
   topics: { topic: Bi; right: number; total: number; attempted: number }[];
@@ -25,9 +29,12 @@ export function verdict(q: Question, a: number | null): 'right' | 'wrong' | 'ski
   return a === q.answer ? 'right' : 'wrong';
 }
 
-export function score(paper: PaperData, list: Item[], answers: Answers): Outcome {
+/** `timed`: the full-paper rules (mock test, OMR); practice never charges for unanswered questions. */
+export function score(paper: PaperData, list: Item[], answers: Answers, timed = false): Outcome {
   const mpq = paper.marks_per_question;
   const neg = paper.negative_marking;
+  const pen = timed ? (paper.unmarked_penalty ?? 0) : 0;
+  let unmarked = 0;
   const sec = new Map<string, Outcome['sections'][number]>();
   const top = new Map<string, Outcome['topics'][number]>();
   let right = 0;
@@ -53,17 +60,24 @@ export function score(paper: PaperData, list: Item[], answers: Answers): Outcome
     } else {
       skipped++;
       s.skipped++;
+      const a = answers[it.i];
+      if (pen && (a === null || a === undefined)) {
+        unmarked++;
+        s.score -= pen;
+      }
     }
     sec.set(it.section.id, s);
     top.set(it.q.topic.en, t);
   }
   for (const s of sec.values()) s.score = round2(s.score);
   return {
-    score: round2(right * mpq - wrong * neg),
+    score: round2(right * mpq - wrong * neg - unmarked * pen),
     max: round2(list.length * mpq),
     right,
     wrong,
     skipped,
+    unmarked,
+    disqualified: pen > 0 && paper.unmarked_limit !== undefined && unmarked > paper.unmarked_limit,
     accuracy: right + wrong ? Math.round((right / (right + wrong)) * 100) : 0,
     sections: [...sec.values()],
     topics: [...top.values()].sort((a, b) => a.right / a.total - b.right / b.total),
@@ -113,7 +127,9 @@ export function summaryHtml(paper: PaperData, o: Outcome, seconds: number | null
   return `<div class="score-head">
     <p class="eyebrow">${bi(tr('Your score', 'आपका स्कोर'))}</p>
     <p class="score-big"><strong>${o.score}</strong><span>/ ${o.max}</span></p>
-    ${neg ? `<p class="muted small">${bi(tr(`Includes −${paper.negative_marking} for each wrong answer.`, `हर गलत उत्तर पर −${paper.negative_marking} शामिल।`))}</p>` : ''}
+    ${neg ? `<p class="muted small">${bi(tr(`Includes −${round2(paper.negative_marking)} for each wrong answer.`, `हर गलत उत्तर पर −${round2(paper.negative_marking)} शामिल।`))}</p>` : ''}
+    ${o.unmarked ? `<p class="muted small">${bi(tr(`Includes −${round2(paper.unmarked_penalty ?? 0)} for each of ${o.unmarked} questions left with no bubble. Choose "Question not attempted" to skip without losing marks.`, `बिना किसी गोले के छोड़े गए ${o.unmarked} प्रश्नों में से हर एक पर −${round2(paper.unmarked_penalty ?? 0)} शामिल। बिना अंक कटे छोड़ने के लिए "अनुत्तरित प्रश्न" चुनें।`))}</p>` : ''}
+    ${o.disqualified ? `<p class="note" role="alert">${bi(tr(`In the real exam this attempt would be disqualified: more than ${paper.unmarked_limit} questions have no bubble filled.`, `असली परीक्षा में यह प्रयास अयोग्य माना जाता: ${paper.unmarked_limit} से अधिक प्रश्नों में कोई गोला नहीं भरा गया।`))}</p>` : ''}
   </div>
   <div class="stats">
     ${stat(tr('Accuracy', 'सटीकता'), `${o.accuracy}%`)}

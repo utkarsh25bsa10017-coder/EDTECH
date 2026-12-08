@@ -1,0 +1,1171 @@
+{
+ "mppsc": {
+  "checked": "2026-12-07",
+  "dates": [
+   {
+    "name": {
+     "en": "State Service Prelims 2026 (held)",
+     "hi": "राज्य सेवा प्रारंभिक परीक्षा 2026 (संपन्न)"
+    },
+    "date": {
+     "en": "26 April 2026",
+     "hi": "26 अप्रैल 2026"
+    },
+    "iso": "2026-04-26",
+    "stage": "prelims",
+    "status": "official"
+   },
+   {
+    "name": {
+     "en": "State Service Mains 2026 (held)",
+     "hi": "राज्य सेवा मुख्य परीक्षा 2026 (संपन्न)"
+    },
+    "date": {
+     "en": "7-12 September 2026",
+     "hi": "7-12 सितंबर 2026"
+    },
+    "iso": "2026-09-07",
+    "stage": "mains",
+    "status": "expected"
+   },
+   {
+    "name": {
+     "en": "Exam plan and syllabus, State Service 2027, issued",
+     "hi": "राज्य सेवा परीक्षा 2027 की परीक्षा योजना एवं पाठ्यक्रम जारी"
+    },
+    "date": {
+     "en": "26 November 2026",
+     "hi": "26 नवंबर 2026"
+    },
+    "iso": "2026-11-26",
+    "stage": "notification",
+    "status": "expected"
+   },
+   {
+    "name": {
+     "en": "State Service (and State Forest Service) Prelims 2027",
+     "hi": "राज्य सेवा (एवं राज्य वन सेवा) प्रारंभिक परीक्षा 2027"
+    },
+    "date": {
+     "en": "24 January 2027",
+     "hi": "24 जनवरी 2027"
+    },
+    "iso": "2027-01-24",
+    "stage": "prelims",
+    "status": "tentative"
+   },
+   {
+    "name": {
+     "en": "State Service Special Prelims 2027",
+     "hi": "राज्य सेवा विशेष प्रारंभिक परीक्षा 2027"
+    },
+    "date": {
+     "en": "2 May 2027",
+     "hi": "2 मई 2027"
+    },
+    "iso": "2027-05-02",
+    "stage": "prelims",
+    "status": "tentative"
+   },
+   {
+    "name": {
+     "en": "State Service Mains 2027",
+     "hi": "राज्य सेवा मुख्य परीक्षा 2027"
+    },
+    "date": {
+     "en": "10-15 May 2027",
+     "hi": "10-15 मई 2027"
+    },
+    "iso": "2027-05-10",
+    "stage": "mains",
+    "status": "tentative"
+   },
+   {
+    "name": {
+     "en": "State Service Special Mains 2027",
+     "hi": "राज्य सेवा विशेष मुख्य परीक्षा 2027"
+    },
+    "date": {
+     "en": "9-14 August 2027",
+     "hi": "9-14 अगस्त 2027"
+    },
+    "iso": "2027-08-09",
+    "stage": "mains",
+    "status": "tentative"
+   }
+  ],
+  "datesNote": {
+   "en": "2027 dates come from MPPSC's signed Proposed Exam Programme 2027 (20.11.2026), which calls itself wholly tentative. The 2027 advertisement (application window) had not been published as of late November 2026. Two past/issued items (Mains 2026 dates, issue of the 2027 plan) are marked 'expected' because they rest on press and summary pages, not an MPPSC document we read.",
+   "hi": "2027 की तिथियाँ आयोग के हस्ताक्षरित 'प्रस्तावित परीक्षा कार्यक्रम 2027' (20.11.2026) से हैं, जो स्वयं को पूर्णतः संभावित बताता है। नवंबर 2026 के अंत तक 2027 का विज्ञापन (आवेदन अवधि) जारी नहीं हुआ था। दो बीते/जारी मद (मुख्य परीक्षा 2026 की तिथियाँ, 2027 योजना का जारी होना) 'expected' चिह्नित हैं क्योंकि वे समाचार और सारांश पृष्ठों पर आधारित हैं, किसी आयोग-दस्तावेज़ पर नहीं जिसे हमने पढ़ा।"
+  },
+  "papers": [
+   {
+    "id": "prelims-paper-1",
+    "name": {
+     "en": "Prelims Paper I: General Studies",
+     "hi": "प्रारंभिक प्रश्नपत्र I: सामान्य अध्ययन"
+    },
+    "questions": 100,
+    "marks": 300,
+    "minutes": 120,
+    "negative": {
+     "en": "1 mark deducted per wrong answer (score = 3 x right - wrong); no deduction for an unanswered question",
+     "hi": "प्रत्येक गलत उत्तर पर 1 अंक की कटौती (अंक = 3 x सही - गलत); अनुत्तरित प्रश्न पर कोई कटौती नहीं"
+    },
+    "qualifying": false
+   },
+   {
+    "id": "prelims-paper-2",
+    "name": {
+     "en": "Prelims Paper II: General Aptitude Test (CSAT)",
+     "hi": "प्रारंभिक प्रश्नपत्र II: सामान्य अभिरुचि परीक्षण (सीसैट)"
+    },
+    "questions": 100,
+    "marks": 300,
+    "minutes": 120,
+    "negative": {
+     "en": "1 mark deducted per wrong answer (score = 3 x right - wrong); no deduction for an unanswered question",
+     "hi": "प्रत्येक गलत उत्तर पर 1 अंक की कटौती (अंक = 3 x सही - गलत); अनुत्तरित प्रश्न पर कोई कटौती नहीं"
+    },
+    "qualifying": true
+   }
+  ],
+  "mains": [
+   {
+    "id": "mains-gs-1",
+    "name": {
+     "en": "Paper I GS: History (Part A) + Geography (Part B)",
+     "hi": "प्रश्नपत्र I सामान्य अध्ययन: इतिहास (भाग अ) + भूगोल (भाग ब)"
+    },
+    "questions": null,
+    "marks": 300,
+    "minutes": 180,
+    "negative": null,
+    "qualifying": false
+   },
+   {
+    "id": "mains-gs-2",
+    "name": {
+     "en": "Paper II GS: Political Science (Part A) + Sociology (Part B)",
+     "hi": "प्रश्नपत्र II सामान्य अध्ययन: राजनीति विज्ञान (भाग अ) + समाजशास्त्र (भाग ब)"
+    },
+    "questions": null,
+    "marks": 300,
+    "minutes": 180,
+    "negative": null,
+    "qualifying": false
+   },
+   {
+    "id": "mains-gs-3",
+    "name": {
+     "en": "Paper III GS: Economics (Part A) + Science, technology and public health (Part B)",
+     "hi": "प्रश्नपत्र III सामान्य अध्ययन: अर्थशास्त्र (भाग अ) + विज्ञान, प्रौद्योगिकी एवं लोक स्वास्थ्य (भाग ब)"
+    },
+    "questions": null,
+    "marks": 300,
+    "minutes": 180,
+    "negative": null,
+    "qualifying": false
+   },
+   {
+    "id": "mains-gs-4",
+    "name": {
+     "en": "Paper IV GS: Philosophy, psychology, public administration (Part A) + Entrepreneurship, management, personality development (Part B)",
+     "hi": "प्रश्नपत्र IV सामान्य अध्ययन: दर्शन, मनोविज्ञान, लोक प्रशासन (भाग अ) + उद्यमिता, प्रबंधन, व्यक्तित्व विकास (भाग ब)"
+    },
+    "questions": null,
+    "marks": 300,
+    "minutes": 180,
+    "negative": null,
+    "qualifying": false
+   },
+   {
+    "id": "mains-5",
+    "name": {
+     "en": "Paper V: General Hindi and grammar",
+     "hi": "प्रश्नपत्र V: सामान्य हिन्दी एवं व्याकरण"
+    },
+    "questions": null,
+    "marks": 200,
+    "minutes": 120,
+    "negative": null,
+    "qualifying": false
+   },
+   {
+    "id": "mains-6",
+    "name": {
+     "en": "Paper VI: Hindi essay and draft writing",
+     "hi": "प्रश्नपत्र VI: हिन्दी निबंध एवं प्रारूप लेखन"
+    },
+    "questions": null,
+    "marks": 100,
+    "minutes": 150,
+    "negative": null,
+    "qualifying": false
+   }
+  ],
+  "cycles": {
+   "en": "Normally one cycle a year; 2027 has two: a regular cycle (Prelims 24 Jan 2027) and a Special cycle (Prelims 2 May 2027), both tentative.",
+   "hi": "सामान्यतः वर्ष में एक चक्र; 2027 में दो: नियमित (प्रारंभिक 24 जनवरी 2027) और विशेष (प्रारंभिक 2 मई 2027), दोनों संभावित।"
+  },
+  "posts": null
+ },
+ "bpsc-tre": {
+  "checked": "2026-12-07",
+  "dates": [
+   {
+    "name": {
+     "en": "TRE 4.0 advertisement 15/2026 published (replaces 14/2026 of 18 Aug 2026)",
+     "hi": "TRE 4.0 विज्ञापन 15/2026 प्रकाशित (18 अगस्त 2026 के विज्ञापन 14/2026 को रद्द कर)"
+    },
+    "date": {
+     "en": "22 September 2026",
+     "hi": "22 सितंबर 2026"
+    },
+    "iso": "2026-09-22",
+    "stage": "notification",
+    "status": "official"
+   },
+   {
+    "name": {
+     "en": "Online application opens",
+     "hi": "ऑनलाइन आवेदन शुरू"
+    },
+    "date": {
+     "en": "25 September 2026",
+     "hi": "25 सितंबर 2026"
+    },
+    "iso": "2026-09-25",
+    "stage": "application",
+    "status": "official"
+   },
+   {
+    "name": {
+     "en": "Online application last date (as advertised)",
+     "hi": "ऑनलाइन आवेदन की अंतिम तिथि (विज्ञापन अनुसार)"
+    },
+    "date": {
+     "en": "26 October 2026",
+     "hi": "26 अक्टूबर 2026"
+    },
+    "iso": "2026-10-26",
+    "stage": "application",
+    "status": "official"
+   },
+   {
+    "name": {
+     "en": "Extended last date to apply (fee by 2 Nov)",
+     "hi": "आवेदन की बढ़ाई गई अंतिम तिथि (शुल्क 2 नवंबर तक)"
+    },
+    "date": {
+     "en": "3 November 2026",
+     "hi": "3 नवंबर 2026"
+    },
+    "iso": "2026-11-03",
+    "stage": "application",
+    "status": "tentative"
+   },
+   {
+    "name": {
+     "en": "TRE 4.0 exam date",
+     "hi": "TRE 4.0 परीक्षा तिथि"
+    },
+    "date": {
+     "en": "Not announced (BPSC calendar of 20 Nov 2026 says TBD)",
+     "hi": "घोषित नहीं (BPSC कैलेंडर 20 नवंबर 2026: TBD)"
+    },
+    "iso": null,
+    "stage": "exam",
+    "status": "official"
+   }
+  ],
+  "datesNote": {
+   "en": "BPSC's 20 Nov 2026 calendar lists TRE 4.0 (33,320 posts) as a two-phase exam (Prelims + Mains) with the date still TBD. The 22-27 Sept 2026 dates seen on many sites are from an older calendar and are no longer valid.",
+   "hi": "BPSC के 20 नवंबर 2026 के कैलेंडर में TRE 4.0 (33,320 पद) को दो चरणों (प्रारंभिक + मुख्य) की परीक्षा दिखाया गया है, तिथि अभी तय नहीं (TBD)। कई साइटों पर दिख रही 22-27 सितंबर 2026 की तिथि पुराने कैलेंडर की है और अब मान्य नहीं।"
+  },
+  "papers": [
+   {
+    "id": "class-1-5",
+    "name": {
+     "en": "Class 1-5 (Primary) written paper",
+     "hi": "कक्षा 1-5 (प्राथमिक) लिखित परीक्षा"
+    },
+    "questions": 150,
+    "marks": 150,
+    "minutes": 150,
+    "negative": {
+     "en": "1/3 mark per wrong answer; a question left with no option marked (not even E) also loses 1/3 mark",
+     "hi": "प्रत्येक गलत उत्तर पर 1/3 अंक की कटौती; किसी भी विकल्प (E सहित) को न भरने पर भी 1/3 अंक कटेगा"
+    },
+    "qualifying": false
+   },
+   {
+    "id": "class-6-8",
+    "name": {
+     "en": "Class 6-8 (Middle) written paper",
+     "hi": "कक्षा 6-8 (मध्य) लिखित परीक्षा"
+    },
+    "questions": 150,
+    "marks": 150,
+    "minutes": 150,
+    "negative": {
+     "en": "1/3 mark per wrong answer; a question left with no option marked (not even E) also loses 1/3 mark",
+     "hi": "प्रत्येक गलत उत्तर पर 1/3 अंक की कटौती; किसी भी विकल्प (E सहित) को न भरने पर भी 1/3 अंक कटेगा"
+    },
+    "qualifying": false
+   },
+   {
+    "id": "class-9-10",
+    "name": {
+     "en": "Class 9-10 (Secondary, incl. Special School Teacher) written paper",
+     "hi": "कक्षा 9-10 (माध्यमिक, विशेष विद्यालय अध्यापक सहित) लिखित परीक्षा"
+    },
+    "questions": 150,
+    "marks": 150,
+    "minutes": 150,
+    "negative": {
+     "en": "1/3 mark per wrong answer; a question left with no option marked (not even E) also loses 1/3 mark",
+     "hi": "प्रत्येक गलत उत्तर पर 1/3 अंक की कटौती; किसी भी विकल्प (E सहित) को न भरने पर भी 1/3 अंक कटेगा"
+    },
+    "qualifying": false
+   },
+   {
+    "id": "class-11-12",
+    "name": {
+     "en": "Class 11-12 (Higher Secondary) written paper",
+     "hi": "कक्षा 11-12 (उच्च माध्यमिक) लिखित परीक्षा"
+    },
+    "questions": 150,
+    "marks": 150,
+    "minutes": 150,
+    "negative": {
+     "en": "1/3 mark per wrong answer; a question left with no option marked (not even E) also loses 1/3 mark",
+     "hi": "प्रत्येक गलत उत्तर पर 1/3 अंक की कटौती; किसी भी विकल्प (E सहित) को न भरने पर भी 1/3 अंक कटेगा"
+    },
+    "qualifying": false
+   }
+  ],
+  "mains": [],
+  "cycles": {
+   "en": "About one cycle a year since 2023 (TRE 1.0 Aug 2023, TRE 2.0 Dec 2023, TRE 3.0 Jul 2024, TRE 4.0 advertised Sept 2026); none in 2025",
+   "hi": "2023 से लगभग हर वर्ष एक चरण (TRE 1.0 अगस्त 2023, TRE 2.0 दिसंबर 2023, TRE 3.0 जुलाई 2024, TRE 4.0 विज्ञापन सितंबर 2026); 2025 में कोई नहीं"
+  },
+  "posts": {
+   "cycle": "TRE 4.0 (Advt 15/2026, after corrigendum)",
+   "posts": 33320
+  }
+ },
+ "bpsc-cce": {
+  "checked": "2026-12-07",
+  "dates": [
+   {
+    "name": {
+     "en": "71st CCE mains (held)",
+     "hi": "71वीं सीसीई मुख्य परीक्षा (संपन्न)"
+    },
+    "date": {
+     "en": "25-29 April 2026",
+     "hi": "25-29 अप्रैल 2026"
+    },
+    "iso": "2026-04-25",
+    "stage": "mains",
+    "status": "official"
+   },
+   {
+    "name": {
+     "en": "72nd CCE advertisement published",
+     "hi": "72वीं सीसीई विज्ञापन प्रकाशित"
+    },
+    "date": {
+     "en": "5 May 2026",
+     "hi": "5 मई 2026"
+    },
+    "iso": "2026-05-05",
+    "stage": "notification",
+    "status": "official"
+   },
+   {
+    "name": {
+     "en": "Online application window",
+     "hi": "ऑनलाइन आवेदन की अवधि"
+    },
+    "date": {
+     "en": "7 May 2026 to 31 May 2026",
+     "hi": "7 मई 2026 से 31 मई 2026"
+    },
+    "iso": "2026-05-07",
+    "stage": "application",
+    "status": "official"
+   },
+   {
+    "name": {
+     "en": "72nd CCE prelims (earlier date, later moved)",
+     "hi": "72वीं सीसीई प्रारंभिक (पुरानी तिथि, बाद में बदली)"
+    },
+    "date": {
+     "en": "26 July 2026, then 25 October 2026; both postponed",
+     "hi": "26 जुलाई 2026, फिर 25 अक्टूबर 2026; दोनों स्थगित"
+    },
+    "iso": "2026-10-25",
+    "stage": "prelims",
+    "status": "expected"
+   },
+   {
+    "name": {
+     "en": "71st CCE mains result",
+     "hi": "71वीं सीसीई मुख्य परीक्षा परिणाम"
+    },
+    "date": {
+     "en": "6 November 2026",
+     "hi": "6 नवंबर 2026"
+    },
+    "iso": "2026-11-06",
+    "stage": "mains",
+    "status": "official"
+   },
+   {
+    "name": {
+     "en": "72nd CCE prelims",
+     "hi": "72वीं सीसीई प्रारंभिक परीक्षा"
+    },
+    "date": {
+     "en": "17 January 2027",
+     "hi": "17 जनवरी 2027"
+    },
+    "iso": "2027-01-17",
+    "stage": "prelims",
+    "status": "tentative"
+   }
+  ],
+  "datesNote": {
+   "en": "BPSC's calendar of 20 Nov 2026 marks every date as tentative. The 72nd prelims has already moved twice (26 July 2026, 25 October 2026). No admit card or Mains date yet.",
+   "hi": "बीपीएससी के 20 नवंबर 2026 के कैलेंडर में सभी तिथियाँ संभावित हैं। 72वीं प्रारंभिक परीक्षा पहले ही दो बार टल चुकी है (26 जुलाई 2026, 25 अक्टूबर 2026)। प्रवेश पत्र और मुख्य परीक्षा की तिथि अभी घोषित नहीं।"
+  },
+  "papers": [
+   {
+    "id": "prelims",
+    "name": {
+     "en": "Integrated 72nd CCE Prelims: General Studies",
+     "hi": "एकीकृत 72वीं संयुक्त (प्रारंभिक) प्रतियोगिता परीक्षा: सामान्य अध्ययन"
+    },
+    "questions": 150,
+    "marks": 150,
+    "minutes": 120,
+    "negative": {
+     "en": "1/3 mark deducted for each wrong answer, and 1/3 mark for each question left completely blank. Options A-D are answers; option E means 'not attempted' and must be marked to skip a question without penalty.",
+     "hi": "प्रत्येक गलत उत्तर पर 1/3 अंक की कटौती, और जिस प्रश्न में कोई भी विकल्प नहीं भरा गया उस पर भी 1/3 अंक की कटौती। विकल्प A-D उत्तर हैं; विकल्प E का अर्थ 'प्रश्न का उत्तर नहीं देना' है, बिना कटौती के प्रश्न छोड़ने के लिए E भरना अनिवार्य है।"
+    },
+    "qualifying": true
+   }
+  ],
+  "mains": [
+   {
+    "id": "general-hindi",
+    "name": {
+     "en": "General Hindi",
+     "hi": "सामान्य हिन्दी"
+    },
+    "questions": null,
+    "marks": 100,
+    "minutes": 180,
+    "negative": null,
+    "qualifying": true
+   },
+   {
+    "id": "gs-1",
+    "name": {
+     "en": "General Studies Paper I",
+     "hi": "सामान्य अध्ययन, प्रथम पत्र"
+    },
+    "questions": null,
+    "marks": 300,
+    "minutes": 180,
+    "negative": null,
+    "qualifying": false
+   },
+   {
+    "id": "gs-2",
+    "name": {
+     "en": "General Studies Paper II",
+     "hi": "सामान्य अध्ययन, द्वितीय पत्र"
+    },
+    "questions": null,
+    "marks": 300,
+    "minutes": 180,
+    "negative": null,
+    "qualifying": false
+   },
+   {
+    "id": "essay",
+    "name": {
+     "en": "Essay",
+     "hi": "निबंध"
+    },
+    "questions": null,
+    "marks": 300,
+    "minutes": 180,
+    "negative": null,
+    "qualifying": false
+   },
+   {
+    "id": "optional",
+    "name": {
+     "en": "Optional subject (one of the listed subjects)",
+     "hi": "वैकल्पिक विषय (सूची में से एक)"
+    },
+    "questions": null,
+    "marks": 100,
+    "minutes": 120,
+    "negative": null,
+    "qualifying": true
+   },
+   {
+    "id": "interview",
+    "name": {
+     "en": "Personality test (interview)",
+     "hi": "व्यक्तित्व परीक्षण (साक्षात्कार)"
+    },
+    "questions": null,
+    "marks": 120,
+    "minutes": null,
+    "negative": null,
+    "qualifying": false
+   }
+  ],
+  "cycles": {
+   "en": "About one cycle a year, in no fixed month (prelims Sept 2023, Dec 2024, Sept 2025, Jan 2027).",
+   "hi": "लगभग वर्ष में एक चक्र, महीना तय नहीं (प्रारंभिक: सितंबर 2023, दिसंबर 2024, सितंबर 2025, जनवरी 2027)।"
+  },
+  "posts": {
+   "cycle": "72nd (2026-27)",
+   "posts": 1189
+  }
+ },
+ "ras": {
+  "checked": "2026-12-07",
+  "dates": [
+   {
+    "name": {
+     "en": "New prelims and mains scheme and syllabus published",
+     "hi": "प्रारंभिक एवं मुख्य परीक्षा की नई योजना एवं पाठ्यक्रम जारी"
+    },
+    "date": {
+     "en": "9 January 2026",
+     "hi": "9 जनवरी 2026"
+    },
+    "iso": "2026-01-09",
+    "stage": "notification",
+    "status": "official"
+   },
+   {
+    "name": {
+     "en": "RAS 2026 advertisement (No. 02/2026-27), 607 posts",
+     "hi": "आरएएस 2026 विज्ञापन (क्रमांक 02/2026-27), 607 पद"
+    },
+    "date": {
+     "en": "27 May 2026",
+     "hi": "27 मई 2026"
+    },
+    "iso": "2026-05-27",
+    "stage": "notification",
+    "status": "official"
+   },
+   {
+    "name": {
+     "en": "Online application window",
+     "hi": "ऑनलाइन आवेदन अवधि"
+    },
+    "date": {
+     "en": "4 June to 3 July 2026",
+     "hi": "4 जून से 3 जुलाई 2026"
+    },
+    "iso": "2026-07-03",
+    "stage": "application",
+    "status": "official"
+   },
+   {
+    "name": {
+     "en": "Application correction / withdrawal window",
+     "hi": "आवेदन संशोधन / प्रत्याहरण अवधि"
+    },
+    "date": {
+     "en": "24 to 30 September 2026",
+     "hi": "24 से 30 सितंबर 2026"
+    },
+    "iso": "2026-09-30",
+    "stage": "application",
+    "status": "official"
+   },
+   {
+    "name": {
+     "en": "Admit cards released",
+     "hi": "प्रवेश-पत्र जारी"
+    },
+    "date": {
+     "en": "3 December 2026",
+     "hi": "3 दिसंबर 2026"
+    },
+    "iso": "2026-12-03",
+    "stage": "prelims",
+    "status": "official"
+   },
+   {
+    "name": {
+     "en": "RAS Prelims 2026 (held, 12:00 noon to 3:00 pm; moved from 29 November)",
+     "hi": "आरएएस प्रारंभिक परीक्षा 2026 (आयोजित, दोपहर 12 से 3 बजे; 29 नवंबर से स्थानांतरित)"
+    },
+    "date": {
+     "en": "6 December 2026",
+     "hi": "6 दिसंबर 2026"
+    },
+    "iso": "2026-12-06",
+    "stage": "prelims",
+    "status": "official"
+   },
+   {
+    "name": {
+     "en": "Model answer key and model question paper released",
+     "hi": "मॉडल उत्तर कुंजी एवं मॉडल प्रश्न-पत्र जारी"
+    },
+    "date": {
+     "en": "6 December 2026",
+     "hi": "6 दिसंबर 2026"
+    },
+    "iso": "2026-12-06",
+    "stage": "prelims",
+    "status": "official"
+   },
+   {
+    "name": {
+     "en": "Answer key objections (Rs 100 per question, online)",
+     "hi": "उत्तर कुंजी पर आपत्तियाँ (प्रति प्रश्न 100 रुपये, ऑनलाइन)"
+    },
+    "date": {
+     "en": "7 to 9 December 2026 (till midnight)",
+     "hi": "7 से 9 दिसंबर 2026 (रात 12 बजे तक)"
+    },
+    "iso": "2026-12-09",
+    "stage": "prelims",
+    "status": "official"
+   },
+   {
+    "name": {
+     "en": "RAS Mains 2026",
+     "hi": "आरएएस मुख्य परीक्षा 2026"
+    },
+    "date": {
+     "en": "1 and 2 May 2027",
+     "hi": "1 एवं 2 मई 2027"
+    },
+    "iso": "2027-05-01",
+    "stage": "mains",
+    "status": "tentative"
+   }
+  ],
+  "datesNote": {
+   "en": "The 2026 prelims was held on 6 December 2026. Next: answer-key objections close 9 December; the prelims result has no announced date (in 2023 and 2024 it came 18-19 days after the exam); Mains is set for 1-2 May 2027 by an RPSC press note of 2 July 2026 (RPSC calls such dates proposed). No RAS 2027 advertisement or date has been announced.",
+   "hi": "2026 की प्रारंभिक परीक्षा 6 दिसंबर 2026 को हो चुकी है। आगे: उत्तर कुंजी पर आपत्ति 9 दिसंबर तक; प्रारंभिक परिणाम की तिथि घोषित नहीं (2023 और 2024 में परिणाम परीक्षा के 18-19 दिन बाद आया था); मुख्य परीक्षा 1-2 मई 2027 को प्रस्तावित है (आयोग की 2 जुलाई 2026 की प्रेस विज्ञप्ति)। आरएएस 2027 का कोई विज्ञापन या तिथि अभी घोषित नहीं।"
+  },
+  "papers": [
+   {
+    "id": "prelims",
+    "name": {
+     "en": "Preliminary Examination: General Knowledge and General Science",
+     "hi": "प्रारंभिक परीक्षा: सामान्य ज्ञान एवं सामान्य विज्ञान"
+    },
+    "questions": 150,
+    "marks": 200,
+    "minutes": 180,
+    "negative": {
+     "en": "1/3 of the marks of the question (200/150 x 1/3 = 0.444 marks) is deducted for each wrong answer. A wrong answer includes marking more than one choice. A question where none of the 5 bubbles is filled also loses 1/3 of its marks. Filling bubble 5 ('not attempted') costs nothing.",
+     "hi": "प्रत्येक गलत उत्तर पर उस प्रश्न के अंकों का 1/3 भाग (200/150 x 1/3 = 0.444 अंक) काटा जाएगा। एक से अधिक विकल्प भरना भी गलत उत्तर है। यदि किसी प्रश्न में पाँचों में से कोई गोला नहीं भरा तो भी 1/3 भाग कटेगा। पाँचवाँ गोला ('अनुत्तरित') भरने पर कोई कटौती नहीं।"
+    },
+    "qualifying": true
+   }
+  ],
+  "mains": [
+   {
+    "id": "mains-gs1",
+    "name": {
+     "en": "Paper I: General Studies I (History; Economics; Sociology, Management, Accounting and Auditing)",
+     "hi": "प्रश्नपत्र I: सामान्य अध्ययन I (इतिहास; अर्थशास्त्र; समाजशास्त्र, प्रबंधन, लेखांकन एवं अंकेक्षण)"
+    },
+    "questions": null,
+    "marks": 200,
+    "minutes": 180,
+    "negative": null,
+    "qualifying": false
+   },
+   {
+    "id": "mains-gs2",
+    "name": {
+     "en": "Paper II: General Studies II (Administrative Ethics; General Science and Technology; Earth Science: Geography and Geology)",
+     "hi": "प्रश्नपत्र II: सामान्य अध्ययन II (प्रशासनिक नीतिशास्त्र; सामान्य विज्ञान एवं प्रौद्योगिकी; पृथ्वी विज्ञान: भूगोल एवं भूविज्ञान)"
+    },
+    "questions": null,
+    "marks": 200,
+    "minutes": 180,
+    "negative": null,
+    "qualifying": false
+   },
+   {
+    "id": "mains-gs3",
+    "name": {
+     "en": "Paper III: General Studies III (Indian Polity, Governance, India and International; Public Administration; Behaviour and Law)",
+     "hi": "प्रश्नपत्र III: सामान्य अध्ययन III (भारतीय राजव्यवस्था, शासन, भारत एवं अंतर्राष्ट्रीय; लोक प्रशासन; व्यवहार एवं विधि)"
+    },
+    "questions": null,
+    "marks": 200,
+    "minutes": 180,
+    "negative": null,
+    "qualifying": false
+   },
+   {
+    "id": "mains-hindi-english",
+    "name": {
+     "en": "Paper IV: General Hindi and General English (with Essay)",
+     "hi": "प्रश्नपत्र IV: सामान्य हिंदी एवं सामान्य अंग्रेज़ी (निबंध सहित)"
+    },
+    "questions": null,
+    "marks": 200,
+    "minutes": 180,
+    "negative": null,
+    "qualifying": false
+   },
+   {
+    "id": "interview",
+    "name": {
+     "en": "Personality and viva-voce test (interview)",
+     "hi": "व्यक्तित्व एवं मौखिक परीक्षण (साक्षात्कार)"
+    },
+    "questions": null,
+    "marks": 100,
+    "minutes": null,
+    "negative": null,
+    "qualifying": false
+   }
+  ],
+  "cycles": {
+   "en": "About one cycle a year, but irregular: recent cycles are 2021, 2023, 2024 and 2026 (no 2022 or 2025 cycle). A cycle takes about 2 years from prelims to final result.",
+   "hi": "लगभग एक चक्र प्रति वर्ष, पर अनियमित: हाल के चक्र 2021, 2023, 2024 और 2026 (2022 और 2025 में कोई चक्र नहीं)। प्रारंभिक से अंतिम परिणाम तक एक चक्र में लगभग 2 वर्ष लगते हैं।"
+  },
+  "posts": {
+   "cycle": "2026 (192 State Services + 415 Subordinate Services)",
+   "posts": 607
+  }
+ },
+ "bihar-stet": {
+  "checked": "2026-12-07",
+  "dates": [
+   {
+    "name": {
+     "en": "STET 2026 advertisement (PR 183/2026) issued",
+     "hi": "STET 2026 विज्ञप्ति (पी.आर. 183/2026) जारी"
+    },
+    "date": {
+     "en": "August 2026 (press: 14 August 2026)",
+     "hi": "अगस्त 2026 (समाचार: 14 अगस्त 2026)"
+    },
+    "iso": "2026-08-14",
+    "stage": "notification",
+    "status": "expected"
+   },
+   {
+    "name": {
+     "en": "STET 2026 online application (as advertised)",
+     "hi": "STET 2026 ऑनलाइन आवेदन (विज्ञप्ति अनुसार)"
+    },
+    "date": {
+     "en": "17 August to 31 August 2026",
+     "hi": "17 अगस्त से 31 अगस्त 2026"
+    },
+    "iso": "2026-08-17",
+    "stage": "application",
+    "status": "official"
+   },
+   {
+    "name": {
+     "en": "STET 2026 application last date after extensions",
+     "hi": "STET 2026 आवेदन की बढ़ाई गई अंतिम तिथि"
+    },
+    "date": {
+     "en": "22 September 2026 (after extensions to 10 and 15 September)",
+     "hi": "22 सितंबर 2026 (10 व 15 सितंबर तक के विस्तार के बाद)"
+    },
+    "iso": "2026-09-22",
+    "stage": "application",
+    "status": "expected"
+   },
+   {
+    "name": {
+     "en": "STET 2026 CBT exam window (both papers)",
+     "hi": "STET 2026 सीबीटी परीक्षा अवधि (दोनों पेपर)"
+    },
+    "date": {
+     "en": "25 October to 22 November 2026 (held)",
+     "hi": "25 अक्टूबर से 22 नवंबर 2026 (संपन्न)"
+    },
+    "iso": "2026-10-25",
+    "stage": "exam",
+    "status": "expected"
+   },
+   {
+    "name": {
+     "en": "STET 2026: 4 November paper rescheduled (KVS/NVS clash)",
+     "hi": "STET 2026: 4 नवंबर की परीक्षा पुनर्निर्धारित (KVS/NVS टकराव)"
+    },
+    "date": {
+     "en": "21 November 2026",
+     "hi": "21 नवंबर 2026"
+    },
+    "iso": "2026-11-21",
+    "stage": "exam",
+    "status": "expected"
+   },
+   {
+    "name": {
+     "en": "STET 2026: 11 November paper rescheduled (Chitragupta Puja holiday)",
+     "hi": "STET 2026: 11 नवंबर की परीक्षा पुनर्निर्धारित (चित्रगुप्त पूजा अवकाश)"
+    },
+    "date": {
+     "en": "22 November 2026",
+     "hi": "22 नवंबर 2026"
+    },
+    "iso": "2026-11-22",
+    "stage": "exam",
+    "status": "expected"
+   },
+   {
+    "name": {
+     "en": "STET 2026 provisional answer key, response sheet and objections",
+     "hi": "STET 2026 औपबंधिक उत्तर कुंजी, रिस्पॉन्स शीट एवं आपत्ति"
+    },
+    "date": {
+     "en": "8 to 12 December 2026",
+     "hi": "8 से 12 दिसंबर 2026"
+    },
+    "iso": "2026-12-08",
+    "stage": "exam",
+    "status": "expected"
+   }
+  ],
+  "datesNote": {
+   "en": "STET 2026 has been held (CBT, 25 Oct to 22 Nov 2026). Its answer key/objection window is reported for 8-12 Dec 2026; the result date is not announced (last cycle: exam ended 16 Nov 2025, result 5 Jan 2026). No STET 2027 notice exists yet; the board states the test is now held every year, and the last two cycles were notified in Aug-Sep with exams in Oct-Nov. 'expected' = reported by press, not seen in a board notice.",
+   "hi": "STET 2026 संपन्न हो चुकी है (सीबीटी, 25 अक्टूबर से 22 नवंबर 2026)। उत्तर कुंजी/आपत्ति 8-12 दिसंबर 2026 बताई गई है; परिणाम की तिथि घोषित नहीं (पिछले चक्र में परीक्षा 16 नवंबर 2025 को समाप्त हुई और परिणाम 5 जनवरी 2026 को आया)। STET 2027 की कोई सूचना अभी नहीं; समिति के अनुसार परीक्षा अब हर वर्ष होती है और पिछले दो चक्रों की विज्ञप्ति अगस्त-सितंबर में तथा परीक्षा अक्टूबर-नवंबर में हुई। 'expected' = समाचार स्रोतों से, समिति की सूचना में नहीं देखा गया।"
+  },
+  "papers": [
+   {
+    "id": "paper-1",
+    "name": {
+     "en": "Paper I (Secondary, classes 9-10)",
+     "hi": "पेपर-I (माध्यमिक, कक्षा 9-10)"
+    },
+    "questions": 150,
+    "marks": 150,
+    "minutes": 150,
+    "negative": {
+     "en": "No negative marking (official). Pass/fail is decided on the normalised score, and the notice warns that many wrong answers can pull the normalised score down.",
+     "hi": "कोई ऋणात्मक अंकन नहीं (आधिकारिक)। उत्तीर्णता सामान्यीकृत (Normalized) अंक से तय होती है; सूचना में कहा गया है कि अधिक गलत उत्तर सामान्यीकृत अंक पर नकारात्मक असर डाल सकते हैं।"
+    },
+    "qualifying": true
+   },
+   {
+    "id": "paper-2",
+    "name": {
+     "en": "Paper II (Senior Secondary, classes 11-12)",
+     "hi": "पेपर-II (उच्च माध्यमिक, कक्षा 11-12)"
+    },
+    "questions": 150,
+    "marks": 150,
+    "minutes": 150,
+    "negative": {
+     "en": "No negative marking (official). Pass/fail is decided on the normalised score, and the notice warns that many wrong answers can pull the normalised score down.",
+     "hi": "कोई ऋणात्मक अंकन नहीं (आधिकारिक)। उत्तीर्णता सामान्यीकृत (Normalized) अंक से तय होती है; सूचना में कहा गया है कि अधिक गलत उत्तर सामान्यीकृत अंक पर नकारात्मक असर डाल सकते हैं।"
+    },
+    "qualifying": true
+   }
+  ],
+  "mains": [],
+  "cycles": {
+   "en": "Once a year since 2023 (2023, 2024, 2025, 2026), per the board's 2026 advertisement. Before that, the 2019 cycle (OMR exam cancelled, CBT re-test in Sept 2020).",
+   "hi": "2023 से हर वर्ष एक बार (2023, 2024, 2025, 2026), समिति की 2026 विज्ञप्ति अनुसार। इससे पहले 2019 चक्र (OMR परीक्षा रद्द, सितंबर 2020 में सीबीटी पुनर्परीक्षा)।"
+  },
+  "posts": null
+ },
+ "ctet": {
+  "checked": "2026-12-07",
+  "dates": [
+   {
+    "name": {
+     "en": "18th edition exam (January 2024)",
+     "hi": "18वें संस्करण की परीक्षा (जनवरी 2024)"
+    },
+    "date": {
+     "en": "21 January 2024",
+     "hi": "21 जनवरी 2024"
+    },
+    "iso": "2024-01-21",
+    "stage": "exam",
+    "status": "official"
+   },
+   {
+    "name": {
+     "en": "19th edition exam (July 2024)",
+     "hi": "19वें संस्करण की परीक्षा (जुलाई 2024)"
+    },
+    "date": {
+     "en": "7 July 2024",
+     "hi": "7 जुलाई 2024"
+    },
+    "iso": "2024-07-07",
+    "stage": "exam",
+    "status": "official"
+   },
+   {
+    "name": {
+     "en": "20th edition exam (December 2024)",
+     "hi": "20वें संस्करण की परीक्षा (दिसंबर 2024)"
+    },
+    "date": {
+     "en": "14 and 15 December 2024",
+     "hi": "14 और 15 दिसंबर 2024"
+    },
+    "iso": "2024-12-14",
+    "stage": "exam",
+    "status": "official"
+   },
+   {
+    "name": {
+     "en": "21st edition exam (February 2026)",
+     "hi": "21वें संस्करण की परीक्षा (फरवरी 2026)"
+    },
+    "date": {
+     "en": "7 and 8 February 2026",
+     "hi": "7 और 8 फरवरी 2026"
+    },
+    "iso": "2026-02-07",
+    "stage": "exam",
+    "status": "official"
+   },
+   {
+    "name": {
+     "en": "21st edition re-exam for affected centres",
+     "hi": "21वें संस्करण की पुनर्परीक्षा (प्रभावित केंद्रों के लिए)"
+    },
+    "date": {
+     "en": "1 March 2026",
+     "hi": "1 मार्च 2026"
+    },
+    "iso": "2026-03-01",
+    "stage": "exam",
+    "status": "official"
+   },
+   {
+    "name": {
+     "en": "21st edition result",
+     "hi": "21वें संस्करण का परिणाम"
+    },
+    "date": {
+     "en": "30 March 2026",
+     "hi": "30 मार्च 2026"
+    },
+    "iso": "2026-03-30",
+    "stage": "exam",
+    "status": "official"
+   },
+   {
+    "name": {
+     "en": "22nd edition notification",
+     "hi": "22वें संस्करण की अधिसूचना"
+    },
+    "date": {
+     "en": "8 May 2026",
+     "hi": "8 मई 2026"
+    },
+    "iso": "2026-05-08",
+    "stage": "notification",
+    "status": "official"
+   },
+   {
+    "name": {
+     "en": "22nd edition application window",
+     "hi": "22वें संस्करण की आवेदन अवधि"
+    },
+    "date": {
+     "en": "11 May to 10 June 2026, reopened 25 August to 1 September 2026",
+     "hi": "11 मई से 10 जून 2026, फिर 25 अगस्त से 1 सितंबर 2026"
+    },
+    "iso": "2026-05-11",
+    "stage": "application",
+    "status": "official"
+   },
+   {
+    "name": {
+     "en": "22nd edition exam (December 2026)",
+     "hi": "22वें संस्करण की परीक्षा (दिसंबर 2026)"
+    },
+    "date": {
+     "en": "12 and 13 December 2026",
+     "hi": "12 और 13 दिसंबर 2026"
+    },
+    "iso": "2026-12-12",
+    "stage": "exam",
+    "status": "official"
+   },
+   {
+    "name": {
+     "en": "Next (23rd) edition",
+     "hi": "अगला (23वाँ) संस्करण"
+    },
+    "date": {
+     "en": "Not announced",
+     "hi": "घोषित नहीं"
+    },
+    "iso": null,
+    "stage": "exam",
+    "status": "expected"
+   }
+  ],
+  "datesNote": {
+   "en": "The 22nd edition was first fixed for 6 September 2026 (notice of 8 May 2026). After a Supreme Court review judgment on teachers needing the TET, CBSE reopened applications from 25 August to 1 September 2026 and moved the exam to 12-13 December 2026 (notice of 14 September 2026). Exam city slips come 15 days before the exam and admit cards 2 days before. As of 7 December 2026 CBSE has published no date for the next edition. Coaching sites only guess at 2027 (several say a notification in early 2027); no official or press-confirmed date exists.",
+   "hi": "22वाँ संस्करण पहले 6 सितंबर 2026 को होना था (8 मई 2026 की सूचना)। शिक्षकों के लिए टीईटी की अनिवार्यता पर सर्वोच्च न्यायालय के पुनर्विचार निर्णय के बाद सीबीएसई ने 25 अगस्त से 1 सितंबर 2026 तक फिर आवेदन खोले और परीक्षा 12-13 दिसंबर 2026 कर दी (14 सितंबर 2026 की सूचना)। परीक्षा शहर की सूचना परीक्षा से 15 दिन पहले और प्रवेश पत्र 2 दिन पहले मिलता है। 7 दिसंबर 2026 तक सीबीएसई ने अगले संस्करण की कोई तिथि जारी नहीं की है। 2027 के लिए कोचिंग साइटें केवल अनुमान लगा रही हैं (कई ने 2027 की शुरुआत में अधिसूचना की बात कही है); कोई आधिकारिक या प्रेस से पुष्ट तिथि नहीं है।"
+  },
+  "papers": [
+   {
+    "id": "paper-1",
+    "name": {
+     "en": "Paper I (Primary stage, classes I-V)",
+     "hi": "प्रश्नपत्र I (प्राथमिक स्तर, कक्षा 1-5)"
+    },
+    "questions": 150,
+    "marks": 150,
+    "minutes": 150,
+    "negative": {
+     "en": "No negative marking (1 mark per correct answer)",
+     "hi": "कोई ऋणात्मक अंकन नहीं (प्रत्येक सही उत्तर पर 1 अंक)"
+    },
+    "qualifying": true
+   },
+   {
+    "id": "paper-2",
+    "name": {
+     "en": "Paper II (Elementary stage, classes VI-VIII)",
+     "hi": "प्रश्नपत्र II (उच्च प्राथमिक स्तर, कक्षा 6-8)"
+    },
+    "questions": 150,
+    "marks": 150,
+    "minutes": 150,
+    "negative": {
+     "en": "No negative marking (1 mark per correct answer)",
+     "hi": "कोई ऋणात्मक अंकन नहीं (प्रत्येक सही उत्तर पर 1 अंक)"
+    },
+    "qualifying": true
+   }
+  ],
+  "mains": [],
+  "cycles": {
+   "en": "Usually two editions a year (e.g. January and July 2024, then December 2024), but the schedule slips: no edition was held in calendar 2025 (the 21st edition, notified 25 Nov 2025, was held in February 2026), and 2026 has had two (February and December).",
+   "hi": "आमतौर पर साल में दो संस्करण (जैसे जनवरी और जुलाई 2024, फिर दिसंबर 2024), लेकिन कार्यक्रम खिसकता रहता है: कैलेंडर वर्ष 2025 में कोई परीक्षा नहीं हुई (21वाँ संस्करण 25 नवंबर 2025 को अधिसूचित होकर फरवरी 2026 में हुआ), और 2026 में दो संस्करण (फरवरी और दिसंबर) हुए।"
+  },
+  "posts": null
+ },
+ "cg-tet": {
+  "checked": "2026-12-07",
+  "dates": [
+   {
+    "name": {
+     "en": "TET26 online application",
+     "hi": "TET26 ऑनलाइन आवेदन"
+    },
+    "date": {
+     "en": "13 November to 8 December 2025",
+     "hi": "13 नवंबर से 8 दिसंबर 2025"
+    },
+    "iso": "2025-11-13",
+    "stage": "application",
+    "status": "official"
+   },
+   {
+    "name": {
+     "en": "TET26 exam (Paper I morning, Paper II evening)",
+     "hi": "TET26 परीक्षा (प्रथम प्रश्नपत्र प्रथम पाली, द्वितीय प्रश्नपत्र द्वितीय पाली)"
+    },
+    "date": {
+     "en": "1 February 2026",
+     "hi": "1 फरवरी 2026"
+    },
+    "iso": "2026-02-01",
+    "stage": "exam",
+    "status": "official"
+   },
+   {
+    "name": {
+     "en": "TET26 result and final answer keys",
+     "hi": "TET26 परिणाम एवं अंतिम उत्तर कुंजी"
+    },
+    "date": {
+     "en": "19 March 2026",
+     "hi": "19 मार्च 2026"
+    },
+    "iso": "2026-03-19",
+    "stage": "exam",
+    "status": "official"
+   },
+   {
+    "name": {
+     "en": "TET27 exam (tentative, CGSSB revised calendar 2027)",
+     "hi": "TET27 परीक्षा (संभावित, सीजीएसएसबी संशोधित कैलेंडर 2027)"
+    },
+    "date": {
+     "en": "26 September 2027 (Sunday)",
+     "hi": "26 सितंबर 2027 (रविवार)"
+    },
+    "iso": "2027-09-26",
+    "stage": "exam",
+    "status": "tentative"
+   }
+  ],
+  "datesNote": {
+   "en": "The TET27 date comes from the CGSSB revised 2027 calendar of 12 Nov 2026, which calls every date tentative. The TET27 notification and application dates have not been published yet. For TET26 the application opened about 11 weeks before the exam.",
+   "hi": "TET27 की तिथि सीजीएसएसबी के 12 नवंबर 2026 के संशोधित कैलेंडर 2027 से है, जिसमें सभी तिथियाँ संभावित बताई गई हैं। TET27 की अधिसूचना और आवेदन तिथियाँ अभी जारी नहीं हुई हैं। TET26 में आवेदन परीक्षा से लगभग 11 सप्ताह पहले शुरू हुए थे।"
+  },
+  "papers": [
+   {
+    "id": "paper-1",
+    "name": {
+     "en": "Paper I (Primary, classes 1-5)",
+     "hi": "प्रथम प्रश्नपत्र (प्राथमिक, कक्षा 1 से 5)"
+    },
+    "questions": 150,
+    "marks": 150,
+    "minutes": 150,
+    "negative": {
+     "en": "No negative marking; wrong, blank or multiple answers score 0",
+     "hi": "ऋणात्मक अंकन नहीं; गलत, अनुत्तरित या एक से अधिक उत्तर पर शून्य अंक"
+    },
+    "qualifying": true
+   },
+   {
+    "id": "paper-2",
+    "name": {
+     "en": "Paper II (Upper Primary, classes 6-8)",
+     "hi": "द्वितीय प्रश्नपत्र (उच्च प्राथमिक, कक्षा 6 से 8)"
+    },
+    "questions": 150,
+    "marks": 150,
+    "minutes": 150,
+    "negative": {
+     "en": "No negative marking; wrong, blank or multiple answers score 0",
+     "hi": "ऋणात्मक अंकन नहीं; गलत, अनुत्तरित या एक से अधिक उत्तर पर शून्य अंक"
+    },
+    "qualifying": true
+   }
+  ],
+  "mains": [],
+  "cycles": {
+   "en": "At most one cycle a year, in practice every 1.5-2 years (2016, 2017, 2019, Sept 2022, June 2024, Feb 2026; next Sept 2027 tentative). Paper I and Paper II are held on the same day in two shifts.",
+   "hi": "वर्ष में अधिकतम एक बार, व्यवहार में हर 1.5-2 वर्ष में (2016, 2017, 2019, सितंबर 2022, जून 2024, फरवरी 2026; अगली सितंबर 2027 संभावित)। दोनों प्रश्नपत्र एक ही दिन दो पालियों में होते हैं।"
+  },
+  "posts": null
+ }
+}

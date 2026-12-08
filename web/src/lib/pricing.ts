@@ -4,11 +4,12 @@ import { MPPSC } from './mppsc.ts';
 import { href } from './url.ts';
 
 /**
- * The four packs for one exam, in the order they are shown, plus two two-exam
+ * The four packs for one exam, in the order they are shown (highest price first,
+ * owner's call 7 Dec 2026), plus two two-exam
  * bundles. Prices and what each pack opens are enforced by
  * server/src/checkout.rs (PACKS, unlocks, plan_weeks): change both together.
  */
-export const TIERS = ['fast2', 'pass', 'probable', 'complete'] as const;
+export const TIERS = ['complete', 'pass', 'probable', 'fast2'] as const;
 export type Tier = (typeof TIERS)[number];
 export const BUNDLES = ['tre-ctet', 'tre-stet'] as const;
 export type Bundle = (typeof BUNDLES)[number];
@@ -59,6 +60,8 @@ const REPORT = b('Section and topic-wise score report', 'खण्ड और व
 const PRINT = b('Printable paper and OMR sheet', 'प्रिंट करने योग्य प्रश्नपत्र और ओएमआर शीट');
 const PLAN2 = b('2-month study plan', '2 महीने की अध्ययन योजना');
 const PLAN3 = b('3-month study plan', '3 महीने की अध्ययन योजना');
+/** In the ₹999 and ₹1,499 packs (server/src/checkout.rs unlocks "trend"). */
+export const TREND = b('Chapter-wise PYQ trend report (PDF)', 'पिछले वर्षों के प्रश्नों की अध्यायवार ट्रेंड रिपोर्ट (पीडीएफ)');
 
 export const TIER_INFO: Record<Tier, PackInfo> = {
   fast2: {
@@ -77,6 +80,7 @@ export const TIER_INFO: Record<Tier, PackInfo> = {
       b('Everything in the 2-month fast-track', '2 महीने के फ़ास्ट-ट्रैक की हर चीज़'),
       b(`${SAMPLES} revision papers`, `${SAMPLES} रिवीज़न पेपर`),
       b('All topic-wise practice questions', 'सभी विषयवार अभ्यास प्रश्न'),
+      TREND,
       PLAN3,
     ],
   },
@@ -96,6 +100,7 @@ export const TIER_INFO: Record<Tier, PackInfo> = {
       b('Most-probable set with solutions', 'संभावित प्रश्न सेट, हल के साथ'),
       b(`${MOCKS} full mocks and ${SAMPLES} revision papers`, `${MOCKS} फ़ुल मॉक और ${SAMPLES} रिवीज़न पेपर`),
       b('All topic-wise practice questions', 'सभी विषयवार अभ्यास प्रश्न'),
+      TREND,
       PYQ,
       PLAN3,
     ],
@@ -106,6 +111,7 @@ const BOTH = [
   b('Full Pass for both exams', 'दोनों परीक्षाओं का पूरा पास'),
   b(`${MOCKS} mocks and ${SAMPLES} revision papers per exam, all topic practice`, `हर परीक्षा के ${MOCKS} मॉक और ${SAMPLES} रिवीज़न पेपर, सारा विषयवार अभ्यास`),
   b('Most-probable set for BPSC TRE', 'बीपीएससी टीआरई का संभावित प्रश्न सेट'),
+  TREND,
   PYQ,
   PLAN3,
 ];
@@ -160,9 +166,9 @@ const REV = b(`${MPPSC.revision} revision papers, made from the mock questions`,
 /** MPPSC has its own counts, and a CSAT paper the other exams don't have. */
 const MPPSC_INCLUDES: Record<Tier, Bi[]> = {
   fast2: [GS, CSAT, PYQ, PLAN2, REPORT, PRINT],
-  pass: [b('Everything in the 2-month fast-track', '2 महीने के फ़ास्ट-ट्रैक की हर चीज़'), b('All topic-wise practice questions', 'सभी विषयवार अभ्यास प्रश्न'), REV, PLAN3],
+  pass: [b('Everything in the 2-month fast-track', '2 महीने के फ़ास्ट-ट्रैक की हर चीज़'), b('All topic-wise practice questions', 'सभी विषयवार अभ्यास प्रश्न'), REV, TREND, PLAN3],
   probable: TIER_INFO.probable.includes,
-  complete: [GS, CSAT, b('All topic-wise practice questions', 'सभी विषयवार अभ्यास प्रश्न'), b('Most-probable set with solutions', 'संभावित प्रश्न सेट, हल के साथ'), REV, PYQ, PLAN3],
+  complete: [GS, CSAT, b('All topic-wise practice questions', 'सभी विषयवार अभ्यास प्रश्न'), b('Most-probable set with solutions', 'संभावित प्रश्न सेट, हल के साथ'), REV, TREND, PYQ, PLAN3],
 };
 
 export const packInfo = (p: Pack): PackInfo => (p in TIER_INFO ? TIER_INFO[p as Tier] : p in MAINS_INFO ? MAINS_INFO[p as MainsPack] : BUNDLE_INFO[p as Bundle]);
@@ -182,6 +188,7 @@ export const features = (exam: Exam): Feature[] => [
   { name: b('Study plan', 'अध्ययन योजना'), has: { fast2: M2, pass: M3, probable: false, complete: M3, bundle: M3 } },
   { name: b(`${SAMPLES} revision papers`, `${SAMPLES} रिवीज़न पेपर`), has: { ...all, fast2: false, probable: false } },
   { name: b('All topic-wise practice questions', 'सभी विषयवार अभ्यास प्रश्न'), has: { ...all, fast2: false, probable: false } },
+  { name: TREND, has: { ...all, fast2: false, probable: false } },
   ...(NO_PROBABLE.includes(exam) ? [] : [{ name: b('Most-probable set with solutions', 'संभावित प्रश्न सेट, हल के साथ'), has: { fast2: false, pass: false, probable: true, complete: true, bundle: true } as const }]),
   { name: b('Score report and time per question', 'स्कोर रिपोर्ट और प्रति प्रश्न समय'), has: all },
   { name: b('Printable papers and OMR sheet', 'प्रिंट योग्य प्रश्नपत्र और ओएमआर शीट'), has: all },
@@ -190,6 +197,20 @@ export const features = (exam: Exam): Feature[] => [
 
 /** Real saving against buying the two packs inside the bundle separately. */
 export const BUNDLE_SAVING = TIER_INFO.pass.price + TIER_INFO.probable.price - TIER_INFO.complete.price;
+
+/** Bundles shown with an exam's packs. Owner, 29 Nov 2026: none under BPSC TRE; they stay on the CTET and STET sides. */
+export const bundlesFor = (exam: Exam): Bundle[] => (exam === 'bpsc-tre' ? [] : BUNDLES.filter((x) => BUNDLE_INFO[x].exams.includes(exam)));
+
+/**
+ * Every pack sold for an exam, highest price first (owner, 8 Dec 2026: ₹1,999, then ₹1,499, then the rest).
+ * MPPSC `stage`: 'prelims' = Prelims packs + Prelims + Mains; 'mains' = Mains packs; none = all of them.
+ * At equal prices a Prelims pack comes before a Mains pack and a bundle.
+ */
+export function packsFor(exam: Exam, stage?: 'prelims' | 'mains'): Pack[] {
+  const mains: Pack[] = exam !== 'mppsc' ? [] : stage === 'prelims' ? ['prelims-mains'] : [...MAINS_PACKS];
+  const list: Pack[] = stage === 'mains' ? mains : [...tiersFor(exam), ...mains, ...bundlesFor(exam)];
+  return list.map((p, i) => ({ p, i })).sort((a, b) => packInfo(b.p).price - packInfo(a.p).price || a.i - b.i).map((x) => x.p);
+}
 
 export const buyUrl = (exam: Exam, tier: Pack) => href(`/buy/?exam=${exam}&tier=${tier}`);
 

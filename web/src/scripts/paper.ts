@@ -35,6 +35,10 @@ export interface PaperData {
   duration_minutes: number;
   marks_per_question: number;
   negative_marking: number;
+  /** RPSC: a question with no bubble at all costs this much (choosing "not attempted" is free). Timed tests only. */
+  unmarked_penalty?: number;
+  /** RPSC: more unmarked questions than this disqualifies the candidate. */
+  unmarked_limit?: number;
   sections: Section[];
 }
 

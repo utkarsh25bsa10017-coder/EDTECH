@@ -1,7 +1,7 @@
 // Printable question booklet and matching OMR answer sheet.
 // Rendered on the client so free (embedded) and paid (API) papers share it;
 // scripts/pdf.mjs prints these pages with Playwright.
-import { bi, both, esc, items, LETTERS, tr, type Bi, type PaperData } from './paper.ts';
+import { bi, both, esc, items, LETTERS, round2, tr, type Bi, type PaperData } from './paper.ts';
 
 const DISCLAIMER = tr('Prashnottar practice paper, not an official document', 'प्रश्नोत्तर अभ्यास प्रश्नपत्र, आधिकारिक दस्तावेज़ नहीं');
 
@@ -50,20 +50,26 @@ export function mountBooklet(root: HTMLElement, paper: PaperData, opts: { examHr
   const lang = readLang();
   const list = items(paper);
   const N = list.length;
-  const max = N * paper.marks_per_question;
-  const neg = paper.negative_marking;
+  const max = round2(N * paper.marks_per_question);
+  const neg = round2(paper.negative_marking);
+  const mpq = round2(paper.marks_per_question);
   const hasFive = list.some((it) => it.q.options.length === 5);
   const L = (t: Bi, cls = '') => langText(t, lang, cls);
 
   const instructions: Bi[] = [
     tr(`This booklet has ${N} questions. Time allowed: ${paper.duration_minutes} minutes. Maximum marks: ${max}.`, `इस पुस्तिका में ${N} प्रश्न हैं। निर्धारित समय: ${paper.duration_minutes} मिनट। पूर्णांक: ${max}।`),
-    tr(`Each question carries ${paper.marks_per_question} mark${paper.marks_per_question === 1 ? '' : 's'}.`, `प्रत्येक प्रश्न ${paper.marks_per_question} अंक का है।`),
+    tr(`Each question carries ${mpq} mark${mpq === 1 ? '' : 's'}.`, `प्रत्येक प्रश्न ${mpq} अंक का है।`),
     neg > 0
       ? tr(`${neg} mark will be deducted for each wrong answer.`, `प्रत्येक गलत उत्तर के लिए ${neg} अंक काटा जाएगा।`)
       : tr('There is no negative marking.', 'ऋणात्मक अंकन नहीं है।'),
     tr('Choose the one best answer and fill its bubble on the OMR sheet with a black or blue ball-point pen.', 'एक सबसे उपयुक्त उत्तर चुनें और ओएमआर शीट पर उसका गोला काले या नीले बॉल-पॉइंट पेन से भरें।'),
+    ...(paper.unmarked_penalty
+      ? [tr(`A question with no bubble filled also loses ${round2(paper.unmarked_penalty)} mark. If more than ${paper.unmarked_limit} questions have no bubble, the candidate is disqualified.`, `जिस प्रश्न में कोई गोला नहीं भरा, उस पर भी ${round2(paper.unmarked_penalty)} अंक कटेगा। ${paper.unmarked_limit} से अधिक प्रश्नों में कोई गोला न भरने पर अभ्यर्थी अयोग्य होगा।`)]
+      : []),
     ...(hasFive ? [tr('Option E means "question not attempted". Fill it if you leave a question.', 'विकल्प E का अर्थ है "प्रश्न अनुत्तरित"। प्रश्न छोड़ने पर इसे भरें।')] : []),
-    tr('If the Hindi and English versions differ, treat the Hindi version as final.', 'हिन्दी और अंग्रेज़ी पाठ में अंतर होने पर हिन्दी पाठ अंतिम माना जाए।'),
+    paper.exam === 'ras'
+      ? tr('If the Hindi and English versions differ, treat the English version as final.', 'हिन्दी और अंग्रेज़ी पाठ में अंतर होने पर अंग्रेज़ी पाठ को अंतिम मानें।')
+      : tr('If the Hindi and English versions differ, treat the Hindi version as final.', 'हिन्दी और अंग्रेज़ी पाठ में अंतर होने पर हिन्दी पाठ अंतिम माना जाए।'),
     tr('Do not use a calculator or mobile phone. Rough work may be done in the space provided.', 'कैलकुलेटर या मोबाइल का प्रयोग न करें। रफ़ कार्य दिए गए स्थान पर करें।'),
   ];
 

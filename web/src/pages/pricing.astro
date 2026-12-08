@@ -2,13 +2,13 @@
 import Base from '../layouts/Base.astro';
 import L from '../components/L.astro';
 import PackList from '../components/PackList.astro';
-import PricingLadder from '../components/PricingLadder.astro';
+import Checklist from '../components/Checklist.astro';
 import { EXAMS, EXAM_INFO, type Exam } from '../lib/exams.ts';
 import { BUNDLES, BUNDLE_INFO, TIERS, TIER_INFO, rupees } from '../lib/pricing.ts';
 import { href } from '../lib/url.ts';
 ---
 <Base title="Pricing: fast-track plans, most-probable set and Complete bundle" page="pricing" description={`Per exam: ${TIERS.map((t) => `${TIER_INFO[t].name.en} ${rupees(TIER_INFO[t].price)}`).join(', ')}. ${BUNDLES.map((b) => `${BUNDLE_INFO[b].name.en} ${rupees(BUNDLE_INFO[b].price)}`).join(', ')}.`}>
-  <section class="container block">
+  <section class="container narrow block">
     <h1><L en="Packs" hi="पैक" /></h1>
     <p class="muted lead"><L en="Pay once. No subscription. The free test stays free." hi="एक बार भुगतान। कोई सब्सक्रिप्शन नहीं। मुफ़्त टेस्ट हमेशा मुफ़्त।" /></p>
 
@@ -22,12 +22,13 @@ import { href } from '../lib/url.ts';
 
     {EXAMS.map((e) => (
       <div class="exam-ladder" data-ladder={e} hidden={e !== 'mppsc'}>
-        {e === 'mppsc' ? <><h2 class="h-sm"><L en="Prelims" hi="प्रारंभिक परीक्षा" /></h2><PackList /><h2 class="h-sm"><L en="Mains" hi="मुख्य परीक्षा" /></h2><PackList packs={['mains', 'prelims-mains']} lead="mains" /></> : <PricingLadder exam={e as Exam} />}
+        <PackList exam={e as Exam} />
+        {e !== 'mppsc' && <Checklist exam={e as Exam} />}
       </div>
     ))}
   </section>
 
-  <section class="container block">
+  <section class="container narrow block">
     <div class="panel small">
       <ul class="facts">
         <li><L en="Access is for the current exam cycle and is linked to your phone number." hi="एक्सेस मौजूदा परीक्षा चक्र के लिए है और आपके फ़ोन नंबर से जुड़ा है।" /></li>
@@ -56,7 +57,6 @@ import { href } from '../lib/url.ts';
     max-width: 60ch;
   }
   .picker {
-    max-width: 420px;
     margin-bottom: 1rem;
   }
 </style>

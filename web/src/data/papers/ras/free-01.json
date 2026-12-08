@@ -9,9 +9,9 @@
   "free": true,
   "status": "draft",
   "duration_minutes": 24,
-  "marks_per_question": 1.3333,
-  "negative_marking": 0.3333,
-  "options": 4,
+  "marks_per_question": 1.333333,
+  "negative_marking": 0.444444,
+  "options": 5,
   "questions": 20,
   "sections": [
     {
@@ -51,6 +51,10 @@
             {
               "en": "Gair",
               "hi": "गैर"
+            },
+            {
+              "en": "Question not attempted",
+              "hi": "अनुत्तरित प्रश्न"
             }
           ],
           "answer": 0,
@@ -88,6 +92,10 @@
             {
               "en": "Banas",
               "hi": "बनास"
+            },
+            {
+              "en": "Question not attempted",
+              "hi": "अनुत्तरित प्रश्न"
             }
           ],
           "answer": 1,
@@ -125,6 +133,10 @@
             {
               "en": "1, 3, 2",
               "hi": "1, 3, 2"
+            },
+            {
+              "en": "Question not attempted",
+              "hi": "अनुत्तरित प्रश्न"
             }
           ],
           "answer": 2,
@@ -162,6 +174,10 @@
             {
               "en": "Bhoop Singh",
               "hi": "भूपसिंह"
+            },
+            {
+              "en": "Question not attempted",
+              "hi": "अनुत्तरित प्रश्न"
             }
           ],
           "answer": 3,
@@ -199,6 +215,10 @@
             {
               "en": "Arjunlal Sethi",
               "hi": "अर्जुनलाल सेठी"
+            },
+            {
+              "en": "Question not attempted",
+              "hi": "अनुत्तरित प्रश्न"
             }
           ],
           "answer": 0,
@@ -246,6 +266,10 @@
             {
               "en": "North-west to south-east",
               "hi": "उत्तर-पश्चिम से दक्षिण-पूर्व"
+            },
+            {
+              "en": "Question not attempted",
+              "hi": "अनुत्तरित प्रश्न"
             }
           ],
           "answer": 1,
@@ -283,6 +307,10 @@
             {
               "en": "Bharatpur",
               "hi": "भरतपुर"
+            },
+            {
+              "en": "Question not attempted",
+              "hi": "अनुत्तरित प्रश्न"
             }
           ],
           "answer": 2,
@@ -330,6 +358,10 @@
             {
               "en": "Panchayat Samiti",
               "hi": "पंचायत समिति"
+            },
+            {
+              "en": "Question not attempted",
+              "hi": "अनुत्तरित प्रश्न"
             }
           ],
           "answer": 3,
@@ -367,6 +399,10 @@
             {
               "en": "Rural Industries and Investment Corporation",
               "hi": "ग्रामीण उद्योग एवं विनियोजन निगम"
+            },
+            {
+              "en": "Question not attempted",
+              "hi": "अनुत्तरित प्रश्न"
             }
           ],
           "answer": 0,
@@ -414,6 +450,10 @@
             {
               "en": "Alauddin Khalji",
               "hi": "अलाउद्दीन खिलजी"
+            },
+            {
+              "en": "Question not attempted",
+              "hi": "अनुत्तरित प्रश्न"
             }
           ],
           "answer": 1,
@@ -451,6 +491,10 @@
             {
               "en": "Lahore",
               "hi": "लाहौर"
+            },
+            {
+              "en": "Question not attempted",
+              "hi": "अनुत्तरित प्रश्न"
             }
           ],
           "answer": 2,
@@ -498,6 +542,10 @@
             {
               "en": "Temperature",
               "hi": "तापमान"
+            },
+            {
+              "en": "Question not attempted",
+              "hi": "अनुत्तरित प्रश्न"
             }
           ],
           "answer": 1,
@@ -545,6 +593,10 @@
             {
               "en": "Protection of life and personal liberty",
               "hi": "प्राण और दैहिक स्वतंत्रता का संरक्षण"
+            },
+            {
+              "en": "Question not attempted",
+              "hi": "अनुत्तरित प्रश्न"
             }
           ],
           "answer": 3,
@@ -582,6 +634,10 @@
             {
               "en": "Prime Minister",
               "hi": "प्रधानमंत्री"
+            },
+            {
+              "en": "Question not attempted",
+              "hi": "अनुत्तरित प्रश्न"
             }
           ],
           "answer": 0,
@@ -629,6 +685,10 @@
             {
               "en": "200 days",
               "hi": "200 दिन"
+            },
+            {
+              "en": "Question not attempted",
+              "hi": "अनुत्तरित प्रश्न"
             }
           ],
           "answer": 2,
@@ -666,6 +726,10 @@
             {
               "en": "The total borrowing requirement of the government",
               "hi": "सरकार की कुल उधारी आवश्यकता"
+            },
+            {
+              "en": "Question not attempted",
+              "hi": "अनुत्तरित प्रश्न"
             }
           ],
           "answer": 3,
@@ -713,6 +777,10 @@
             {
               "en": "Vitamin A",
               "hi": "विटामिन A"
+            },
+            {
+              "en": "Question not attempted",
+              "hi": "अनुत्तरित प्रश्न"
             }
           ],
           "answer": 0,
@@ -750,6 +818,10 @@
             {
               "en": "Carbon monoxide",
               "hi": "कार्बन मोनोऑक्साइड"
+            },
+            {
+              "en": "Question not attempted",
+              "hi": "अनुत्तरित प्रश्न"
             }
           ],
           "answer": 1,
@@ -797,6 +869,10 @@
             {
               "en": "₹1,000",
               "hi": "₹1,000"
+            },
+            {
+              "en": "Question not attempted",
+              "hi": "अनुत्तरित प्रश्न"
             }
           ],
           "answer": 2,
@@ -834,6 +910,10 @@
             {
               "en": "CRRNG",
               "hi": "CRRNG"
+            },
+            {
+              "en": "Question not attempted",
+              "hi": "अनुत्तरित प्रश्न"
             }
           ],
           "answer": 3,
@@ -856,7 +936,7 @@
       "options": "content/bank/ras/_pattern.md",
       "split": "defaults (pipeline/patterns.py)"
     },
-    "pattern_notes": "General Knowledge and General Science: 150 questions, 200 marks, 3 hours, 1/3 negative marking. RPSC prints a fifth bubble 'E' (question not attempted); it is not an answer option.",
+    "pattern_notes": "150 questions, 200 marks, 3 hours, OMR. Wrong answer: -1/3 of the question's marks. Choice 5 'Question not attempted' is free; a question with no bubble costs the same as a wrong one; more than 10% with no bubble disqualifies (RPSC booklets 2023-2026).",
     "subject_counts": {
       "rj-hist": 5,
       "rj-geo": 2,
@@ -868,5 +948,7 @@
       "sci": 2,
       "mental": 2
     }
-  }
+  },
+  "unmarked_penalty": 0.444444,
+  "unmarked_limit": 2
 }

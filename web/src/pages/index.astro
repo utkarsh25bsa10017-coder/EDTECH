@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import L from '../components/L.astro';
 import Dates from '../components/Dates.astro';
+import PackList from '../components/PackList.astro';
 import { papersFor } from '../lib/exams.ts';
 import { href, modeUrl } from '../lib/url.ts';
 import { MPPSC } from '../lib/mppsc.ts';
@@ -40,6 +41,11 @@ const faq = [
         <span class="stage-go">{rupees(MAINS_INFO.mains.price)}</span>
       </a>
     </div>
+  </section>
+
+  <section class="container narrow block" id="pricing">
+    <h2><L en="Packs" hi="पैक" /></h2>
+    <PackList exam="mppsc" />
   </section>
 
   <section class="container narrow block"><h2><L en="Exam dates 2027" hi="परीक्षा तिथियां 2027" /></h2><div class="panel"><Dates /></div></section>

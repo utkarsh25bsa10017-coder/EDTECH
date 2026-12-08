@@ -36,7 +36,7 @@ const modes = [
     <p class="eyebrow"><L t={info.short} /> · <L t={KIND_LABEL[paper.kind]} /></p>
     <h1><L t={paper.title} /></h1>
     <p class="muted">
-      <L t={{ en: `${total} questions · ${dur.en} · ${maxMarks(paper)} marks${paper.negative_marking > 0 ? ` · −${paper.negative_marking} per wrong answer` : ' · no negative marking'}`, hi: `${total} प्रश्न · ${dur.hi} · ${maxMarks(paper)} अंक${paper.negative_marking > 0 ? ` · गलत उत्तर पर −${paper.negative_marking}` : ' · ऋणात्मक अंकन नहीं'}` }} />
+      <L t={{ en: `${total} questions · ${dur.en} · ${maxMarks(paper)} marks${paper.negative_marking > 0 ? ` · −${Math.round(paper.negative_marking * 100) / 100} per wrong answer` : ' · no negative marking'}`, hi: `${total} प्रश्न · ${dur.hi} · ${maxMarks(paper)} अंक${paper.negative_marking > 0 ? ` · गलत उत्तर पर −${Math.round(paper.negative_marking * 100) / 100}` : ' · ऋणात्मक अंकन नहीं'}` }} />
     </p>
     {paper.status === 'draft' && (
       <p class="note"><L en="Draft set: answers are still being checked by subject experts. If you spot a mistake, tell us." hi="ड्राफ़्ट सेट: उत्तरों की जांच विषय विशेषज्ञ कर रहे हैं। कोई गलती दिखे तो हमें बताएं।" /></p>

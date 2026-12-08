@@ -83,8 +83,8 @@ export async function initMocks() {
 
   const facts = (p: ListedPaper, d: Bi): Bi => {
     const q = Number(p.questions) || 0;
-    const m = Number(p.marks) || 0;
-    const neg = Number(p.negative_marking) || 0;
+    const m = Math.round(Number(p.marks) || 0);
+    const neg = Math.round((Number(p.negative_marking) || 0) * 100) / 100;
     return tr(
       [`${q} questions`, m ? `${m} marks` : '', d.en, neg ? `−${neg} per wrong` : ''].filter(Boolean).join(' · '),
       [`${q} प्रश्न`, m ? `${m} अंक` : '', d.hi, neg ? `गलत पर −${neg}` : ''].filter(Boolean).join(' · '),

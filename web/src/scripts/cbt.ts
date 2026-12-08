@@ -3,7 +3,7 @@
 // free papers (embedded JSON) and paid papers (fetched from the API).
 import { ownsExam, postAttempt } from './api.ts';
 import { leadHtml, wireLead } from './lead.ts';
-import { bi, both, esc, fmtTime, forget, items, LETTERS, load, save, tr, type Item, type PaperData } from './paper.ts';
+import { bi, both, esc, fmtTime, forget, items, LETTERS, load, round2, save, tr, type Item, type PaperData } from './paper.ts';
 import { detailOf, QTimer } from './qtimer.ts';
 import { attemptBody, difficultyTable, score, sectionTable, solutionsHtml, summaryHtml, topicTable, wireSolutionFilter } from './result.ts';
 
@@ -65,12 +65,13 @@ export function mountCbt(root: HTMLElement, paper: PaperData, opts: CbtOptions) 
           <li>${bi(tr(`${paper.duration_minutes} minutes`, `${paper.duration_minutes} मिनट`))}</li>
           <li>${bi(
             tr(
-              `+${paper.marks_per_question} per right answer, ${paper.negative_marking > 0 ? `−${paper.negative_marking} per wrong answer` : 'no negative marking'}`,
-              `सही उत्तर पर +${paper.marks_per_question}, ${paper.negative_marking > 0 ? `गलत उत्तर पर −${paper.negative_marking}` : 'ऋणात्मक अंकन नहीं'}`,
+              `+${round2(paper.marks_per_question)} per right answer, ${paper.negative_marking > 0 ? `−${round2(paper.negative_marking)} per wrong answer` : 'no negative marking'}`,
+              `सही उत्तर पर +${round2(paper.marks_per_question)}, ${paper.negative_marking > 0 ? `गलत उत्तर पर −${round2(paper.negative_marking)}` : 'ऋणात्मक अंकन नहीं'}`,
             ),
           )}</li>
         </ul>
         <ol class="rules">
+          ${paper.unmarked_penalty ? `<li>${bi(tr(`As in the real exam: a question with no bubble at all costs −${round2(paper.unmarked_penalty)}. To skip without losing marks, choose option 5, "Question not attempted". More than ${paper.unmarked_limit} questions with no bubble disqualifies the attempt.`, `असली परीक्षा की तरह: बिना किसी गोले के छोड़े गए प्रश्न पर −${round2(paper.unmarked_penalty)}। बिना अंक कटे छोड़ने के लिए विकल्प 5, "अनुत्तरित प्रश्न" चुनें। ${paper.unmarked_limit} से अधिक प्रश्नों में कोई गोला न भरने पर प्रयास अयोग्य होगा।`))}</li>` : ''}
           <li>${bi(tr('The clock starts when you press Start. The test submits itself when time runs out.', 'स्टार्ट दबाते ही समय शुरू होगा। समय समाप्त होने पर टेस्ट अपने आप जमा हो जाएगा।'))}</li>
           ${
             omr
@@ -498,7 +499,7 @@ export function mountCbt(root: HTMLElement, paper: PaperData, opts: CbtOptions) 
     if (dialog.open) dialog.close();
     forget(KEY);
     const seconds = Math.min((Math.min(Date.now(), r.endsAt) - r.startedAt) / 1000, paper.duration_minutes * 60);
-    const o = score(paper, list, r.answers);
+    const o = score(paper, list, r.answers, true);
     save(LAST, { score: o.score, max: o.max, at: Date.now() });
     const ms = omr ? null : (timer?.end() ?? r.ms ?? null);
     void postAttempt(attemptBody(paper, list, r.answers, o, detailOf(paper, list, r.answers, omr ? 'omr' : 'test', ms, seconds)));

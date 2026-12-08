@@ -2576,3 +2576,26 @@ textarea {
   .exam-row a { padding-inline: 0.6rem; }
   .site-footer { margin-top: 1.5rem; }
 }
+/* Pack cards open from the header's pack menu: stop below the sticky header. */
+.pack { scroll-margin-top: 7.5rem; }
+.pack-save { color: var(--ok); font-weight: 600; font-size: 0.95rem; margin: 0 0 0.25rem; }
+
+/* ------------------------------------------------------------------ Plain surfaces (8 Dec 2026)
+   Owner asked to "unslop" the site: no colour blobs behind the page, no see-through glass,
+   no gradient buttons. Solid panels and one flat accent colour, in both themes.
+   :root:root:root outranks the theme blocks above (:root:not([data-theme='light'])). */
+:root:root:root {
+  --aurora: none;
+  --glass-shine: none;
+  --blur: none;
+  --panel: var(--panel-solid);
+  --glass-strong: var(--panel-solid);
+  --btn-fill: var(--accent);
+  --panel-2: #f2f5fa;
+}
+@media (prefers-color-scheme: dark) {
+  :root:root:root:not([data-theme='light']) { --panel-2: #232a35; }
+}
+:root:root:root[data-theme='dark'] { --panel-2: #232a35; }
+.btn-primary { box-shadow: none; }
+.panel { box-shadow: none; }

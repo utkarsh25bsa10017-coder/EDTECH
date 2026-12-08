@@ -1,5 +1,6 @@
 ---
-import type { Exam } from '../lib/exams.ts';
+import { EXAMS, EXAM_INFO, type Exam } from '../lib/exams.ts';
+import { packInfo, packsFor, rupees } from '../lib/pricing.ts';
 import { accountUrl, href, pricingUrl } from '../lib/url.ts';
 import { SITE_NAME, SITE_NAME_HI } from '../config.ts';
 
@@ -12,6 +13,10 @@ interface Props {
   page?: string;
 }
 const { exam, page } = Astro.props;
+// Home and packs pages only: "Packs" in the menu opens every pack, highest price first (owner, 8 Dec 2026).
+// Other exams' pages get their own menu; MPPSC and site pages keep the MPPSC one.
+const other = exam && exam !== 'mppsc';
+const menuExams: Exam[] = page === 'home' ? ['mppsc'] : page === 'pricing' ? [...EXAMS] : [];
 ---
 <header class="site-header glass-bar">
   <div class="container bar">
@@ -46,16 +51,44 @@ const { exam, page } = Astro.props;
   </div>
   <nav class="exam-nav no-buyer" aria-label="Main">
     <div class="container exam-row">
-      <a href={href('/mppsc/')} aria-current={page === 'mppsc' ? 'page' : undefined}><L en="Prelims" hi="प्रारंभिक" /></a>
-      <a href={href('/mppsc/mains/')} aria-current={page === 'mains' ? 'page' : undefined}><L en="Mains" hi="मुख्य" /></a>
-      <a href={href('/mppsc/mocks/')} aria-current={page === 'mocks' ? 'page' : undefined}><L en="Tests" hi="टेस्ट" /></a>
+      {other ? (
+        <>
+          <a href={href(`/${exam}/`)} aria-current={page === 'exam' ? 'page' : undefined}><L t={EXAM_INFO[exam!].short} /></a>
+          <a href={href(`/${exam}/mocks/`)} aria-current={page === 'mocks' ? 'page' : undefined}><L en="Tests" hi="टेस्ट" /></a>
+          <a href={href(`/${exam}/practice/`)} aria-current={page === 'practice' ? 'page' : undefined}><L en="Practice" hi="अभ्यास" /></a>
+        </>
+      ) : (
+        <>
+          <a href={href('/mppsc/')} aria-current={page === 'mppsc' ? 'page' : undefined}><L en="Prelims" hi="प्रारंभिक" /></a>
+          <a href={href('/mppsc/mains/')} aria-current={page === 'mains' ? 'page' : undefined}><L en="Mains" hi="मुख्य" /></a>
+          <a href={href('/mppsc/mocks/')} aria-current={page === 'mocks' ? 'page' : undefined}><L en="Tests" hi="टेस्ट" /></a>
+        </>
+      )}
       <a class="progress-link" href={href('/progress/')} aria-current={page === 'progress' ? 'page' : undefined} data-progress-link hidden>
         <L en="Progress" hi="प्रगति" />
       </a>
-      <a class="pricing-link" href={pricingUrl()} aria-current={page === 'pricing' ? 'page' : undefined}>
-        <L en="Packs" hi="पैक" />
-      </a>
+      {menuExams.length ? (
+        <button class="pricing-link menu-btn" type="button" aria-expanded="false" aria-controls="pack-menu" data-pack-menu-btn>
+          <L en="Packs" hi="पैक" /><span class="caret" aria-hidden="true"></span>
+        </button>
+      ) : (
+        <a class="pricing-link" href={exam ? `${pricingUrl()}?exam=${exam}` : pricingUrl()}><L en="Packs" hi="पैक" /></a>
+      )}
     </div>
+    {menuExams.length > 0 && (
+      <div class="pack-menu" id="pack-menu" data-pack-menu hidden>
+        <div class="container">
+          {menuExams.map((e) => (
+            <ul data-menu-exam={e} hidden={e !== 'mppsc'}>
+              {packsFor(e).map((p) => (
+                <li><a href={`#pack-${e}-${p}`}><L t={packInfo(p).name} /><strong class="price">{rupees(packInfo(p).price)}</strong></a></li>
+              ))}
+            </ul>
+          ))}
+          {page === 'home' && <a class="menu-more" href={pricingUrl()}><L en="Packs for other exams" hi="अन्य परीक्षाओं के पैक" /></a>}
+        </div>
+      </div>
+    )}
   </nav>
 </header>
 
@@ -64,6 +97,28 @@ const { exam, page } = Astro.props;
   import { cachedUser } from '../scripts/api.ts';
   const link = document.querySelector<HTMLElement>('[data-progress-link]');
   if (link && (cachedUser() || link.getAttribute('aria-current') === 'page')) link.hidden = false;
+
+  // Pack menu (home and packs pages). On the packs page it lists the exam picked there.
+  const btn = document.querySelector<HTMLButtonElement>('[data-pack-menu-btn]');
+  const menu = document.querySelector<HTMLElement>('[data-pack-menu]');
+  if (btn && menu) {
+    const set = (open: boolean) => {
+      if (open) {
+        const exam = document.querySelector<HTMLSelectElement>('[data-exam-pick]')?.value ?? 'mppsc';
+        for (const ul of menu.querySelectorAll<HTMLElement>('[data-menu-exam]')) ul.hidden = ul.dataset.menuExam !== exam;
+      }
+      menu.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open));
+    };
+    btn.addEventListener('click', () => set(menu.hasAttribute('hidden')));
+    menu.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) set(false);
+    });
+    document.addEventListener('keydown', (e) => e.key === 'Escape' && !menu.hidden && (set(false), btn.focus()));
+    document.addEventListener('click', (e) => {
+      if (!menu.hidden && !(e.target as HTMLElement).closest('.exam-nav')) set(false);
+    });
+  }
 </script>
 
 <style>
@@ -193,5 +248,73 @@ const { exam, page } = Astro.props;
   }
   .progress-link[hidden] + .pricing-link {
     margin-left: auto;
+  }
+  .menu-btn {
+    background: none;
+    font: inherit;
+    font-weight: 600;
+    font-size: 0.93rem;
+    color: var(--ink-2);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 38px;
+    padding: 0 0.75rem;
+    border-radius: 999px;
+    cursor: pointer;
+    flex: none;
+  }
+  .menu-btn[aria-expanded='true'] {
+    color: var(--accent-ink);
+    background: var(--accent);
+    border-color: transparent;
+  }
+  .caret {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+  }
+  .menu-btn[aria-expanded='true'] .caret {
+    transform: translateY(1px) rotate(225deg);
+  }
+  .pack-menu {
+    border-top: 1px solid var(--line);
+    background: var(--panel-solid);
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+  .pack-menu[hidden] {
+    display: none;
+  }
+  .pack-menu ul {
+    list-style: none;
+    margin: 0;
+    padding: 0.25rem 0;
+  }
+  .pack-menu ul[hidden] {
+    display: none;
+  }
+  .pack-menu li + li {
+    border-top: 1px solid var(--line);
+  }
+  .pack-menu a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    min-height: var(--tap);
+    padding: 0.55rem 0;
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .pack-menu a:hover {
+    color: var(--accent);
+  }
+  .pack-menu .menu-more {
+    color: var(--accent);
+    border-top: 1px solid var(--line);
   }
 </style>

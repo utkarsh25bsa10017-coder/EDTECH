@@ -1,11 +1,22 @@
 ---
+// Upcoming dates for one exam (researched facts, lib/focus.ts), with a one-line note.
+// Past dates are left out; if none are ahead, the latest known one is shown.
 import L from './L.astro';
-import { DATES_NOTE, MPPSC_DATES } from '../lib/mppsc.ts';
-interface Props { stage?: 'prelims' | 'mains' }
-const { stage } = Astro.props;
-const rows = MPPSC_DATES.filter((d) => !stage || d.stage === stage);
+import type { Exam } from '../lib/exams.ts';
+import { EXAM_INFO } from '../lib/exams.ts';
+import { upcoming } from '../lib/focus.ts';
+interface Props { exam?: Exam; stage?: 'prelims' | 'mains' }
+const { exam = 'mppsc', stage } = Astro.props;
+// Mains rows only on Mains pages; prelims pages show everything that isn't Mains.
+const rows = upcoming(exam).filter((d) => !stage || (stage === 'mains' ? d.stage === 'mains' : d.stage !== 'mains'));
+const STATUS = { official: { en: 'official', hi: 'आधिकारिक' }, tentative: { en: 'tentative', hi: 'संभावित' }, expected: { en: 'expected', hi: 'अनुमानित' } } as const;
+const site = EXAM_INFO[exam].website?.replace(/^https?:\/\//, '');
 ---
 <ul class="dates">
-  {rows.map((d) => <li><span><L t={d.name} /></span><strong><time datetime={d.iso}><L t={d.date} /></time></strong></li>)}
+  {rows.length
+    ? rows.map((d) => <li><span><L t={d.name} />{d.status && d.status !== 'official' && <span class="muted small"> (<L t={STATUS[d.status]} />)</span>}</span><strong>{d.iso ? <time datetime={d.iso}><L t={d.date} /></time> : <L t={d.date} />}</strong></li>)
+    : <li><span><L en="Next exam" hi="अगली परीक्षा" /></span><strong><L t={EXAM_INFO[exam].timing} /></strong></li>}
 </ul>
-<p class="muted dates-note"><L t={DATES_NOTE} /></p>
+<p class="muted dates-note">{site
+  ? <L en={`Dates can change. Confirm on ${site}.`} hi={`तिथियां बदल सकती हैं। ${site} पर पुष्टि करें।`} />
+  : <L en="Dates can change. Confirm with the official notice." hi="तिथियां बदल सकती हैं। आधिकारिक सूचना से पुष्टि करें।" />}</p>

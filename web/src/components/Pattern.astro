@@ -1,0 +1,44 @@
+---
+// The exam's paper pattern from the researched facts (lib/focus.ts). Nothing
+// is shown for an exam that has no researched facts yet.
+import L from './L.astro';
+import type { Exam } from '../lib/exams.ts';
+import { focusOf, type PaperFacts } from '../lib/focus.ts';
+interface Props { exam: Exam; stage?: 'prelims' | 'mains' }
+const { exam, stage } = Astro.props;
+const f = focusOf(exam);
+const groups: { name: { en: string; hi: string } | null; rows: PaperFacts[] }[] = [];
+if (f && stage !== 'mains' && f.papers.length) groups.push({ name: f.mains.length ? { en: 'Prelims', hi: 'प्रारंभिक' } : null, rows: f.papers });
+if (f && stage !== 'prelims' && f.mains.length) groups.push({ name: { en: 'Mains', hi: 'मुख्य परीक्षा' }, rows: f.mains });
+---
+{groups.length > 0 && (
+  <div class="pattern">
+    {groups.map((g) => (
+      <>
+        {g.name && <h3><L t={g.name} /></h3>}
+        <ul class="pat">
+          {g.rows.map((p) => (
+            <li>
+              <strong><L t={p.name} />{p.qualifying && <span class="muted small"> (<L en="qualifying" hi="क्वालीफ़ाइंग" />)</span>}</strong>
+              <span class="muted">
+                <L en={[p.questions && `${p.questions} questions`, p.marks && `${p.marks} marks`, p.minutes && `${p.minutes} min`].filter(Boolean).join(' · ')}
+                   hi={[p.questions && `${p.questions} प्रश्न`, p.marks && `${p.marks} अंक`, p.minutes && `${p.minutes} मिनट`].filter(Boolean).join(' · ')} />
+              </span>
+              {p.negative && <span class="muted"><L en="Wrong answer:" hi="गलत उत्तर:" /> <L t={p.negative} /></span>}
+            </li>
+          ))}
+        </ul>
+      </>
+    ))}
+    {f?.cycles && <p class="muted small"><L en="How often:" hi="कितनी बार:" /> <L t={f.cycles} /></p>}
+    {f?.posts && <p class="muted small"><L en={`Posts in the latest cycle (${f.posts.cycle}): ${f.posts.posts.toLocaleString('en-IN')}`} hi={`पिछले चक्र (${f.posts.cycle}) में पद: ${f.posts.posts.toLocaleString('en-IN')}`} /></p>}
+    <p class="muted small"><L en={`Checked ${f!.checked}. The official notification is final.`} hi={`${f!.checked} को जांचा गया। आधिकारिक अधिसूचना ही अंतिम है।`} /></p>
+  </div>
+)}
+<style>
+  .pattern h3 { margin: 0.75rem 0 0.35rem; }
+  .pattern h3:first-child { margin-top: 0; }
+  .pat { list-style: none; margin: 0; padding: 0; }
+  .pat li { display: flex; flex-direction: column; gap: 0.1rem; padding: 0.6rem 0; border-bottom: 1px solid var(--line); }
+  .pat li:last-child { border-bottom: 0; }
+</style>

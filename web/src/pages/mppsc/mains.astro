@@ -4,6 +4,7 @@ import L from '../../components/L.astro';
 import Dates from '../../components/Dates.astro';
 import PackList from '../../components/PackList.astro';
 import { MPPSC } from '../../lib/mppsc.ts';
+import { packsFor } from '../../lib/pricing.ts';
 import { href } from '../../lib/url.ts';
 const b = (en: string, hi: string) => ({ en, hi });
 const papers = [
@@ -26,5 +27,5 @@ const papers = [
     <p class="muted"><a href={href('/mppsc/mocks/?show=mains')}><L en="Open the papers" hi="प्रश्नपत्र खोलें" /></a></p>
   </section>
   <section class="container narrow block"><h2><L en="Exam dates" hi="परीक्षा तिथियां" /></h2><div class="panel"><Dates stage="mains" /></div></section>
-  <section class="container narrow block" id="pricing"><h2><L en="Packs" hi="पैक" /></h2><PackList packs={['mains', 'prelims-mains']} lead="mains" /></section>
+  <section class="container narrow block" id="pricing"><h2><L en="Packs" hi="पैक" /></h2><PackList packs={packsFor('mppsc', 'mains')} lead="mains" /></section>
 </Base>

@@ -60,7 +60,7 @@ export const EXAM_INFO: Record<Exam, ExamInfo> = {
   'bpsc-cce': {
     slug: 'bpsc-cce',
     short: b('BPSC CCE', 'बीपीएससी सीसीई'),
-    name: b('BPSC 73rd Combined Competitive Exam (Prelims)', 'बीपीएससी 73वीं संयुक्त प्रतियोगी परीक्षा (प्रारंभिक)'),
+    name: b('BPSC 72nd Combined Competitive Exam (Prelims)', 'बीपीएससी 72वीं संयुक्त प्रतियोगी परीक्षा (प्रारंभिक)'),
     body: b('Bihar Public Service Commission (BPSC)', 'बिहार लोक सेवा आयोग (बीपीएससी)'),
     website: 'https://bpsc.bihar.gov.in',
     state: b('Bihar', 'बिहार'),
@@ -227,6 +227,9 @@ const paperSchema = z.object({
   duration_minutes: z.number().positive(),
   marks_per_question: z.number().positive(),
   negative_marking: z.number().min(0),
+  /** RPSC: a question with no bubble costs this much in a timed test; over the limit disqualifies. */
+  unmarked_penalty: z.number().min(0).optional(),
+  unmarked_limit: z.number().int().min(0).optional(),
   sections: z
     .array(
       z.object({
@@ -284,7 +287,7 @@ export function questionCount(p: Paper): number {
 }
 
 export function maxMarks(p: Paper): number {
-  return questionCount(p) * p.marks_per_question;
+  return Math.round(questionCount(p) * p.marks_per_question * 100) / 100;
 }
 
 export function topicsOf(p: Paper): Bi[] {

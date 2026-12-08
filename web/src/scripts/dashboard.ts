@@ -15,11 +15,12 @@ const TAB: Record<DashTab, Bi> = {
   plan: tr('Study plan', 'अध्ययन योजना'),
   progress: tr('Progress', 'प्रगति'),
 };
-type Sub = 'pyq' | 'sample' | 'probable';
+type Sub = 'pyq' | 'sample' | 'probable' | 'trend';
 const SUB: Record<Sub, Bi> = {
   pyq: tr('PYQ', 'पीवाईक्यू'),
   sample: tr('Revision papers', 'रिवीज़न पेपर'),
   probable: tr('Most-probable', 'संभावित'),
+  trend: tr('Chapter trends', 'अध्यायवार ट्रेंड'),
 };
 
 export async function initDashboard() {
@@ -153,6 +154,7 @@ export async function initDashboard() {
       else if (tab === 'mains') await list(box, 'mains');
       else if (tab === 'papers') {
         if (sub === 'pyq') await (await import('./pyqpage.ts')).initPyq(box);
+        else if (sub === 'trend') await (await import('./trendpage.ts')).initTrend(box);
         else await list(box, sub);
       } else if (tab === 'practice') await (await import('./topics.ts')).initTopics(box);
       else if (tab === 'plan') await (await import('./planpage.ts')).initPlan(box);
