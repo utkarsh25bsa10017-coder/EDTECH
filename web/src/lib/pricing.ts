@@ -232,5 +232,5 @@ export const priceLabel = (p: PackInfo): Bi => (p.monthly ? b(`${rupees(p.price)
 /** Shown next to every buy button. Autopay must never be a surprise. */
 export const PAY_NOTE = {
   once: b('One payment, no subscription. 7-day refund policy.', 'एक बार भुगतान, कोई सब्सक्रिप्शन नहीं। 7 दिन की रिफ़ंड नीति।'),
-  monthly: b('Charged every month by UPI Autopay until you stop it. Stop any time in your account. 7-day refund policy.', 'जब तक आप बंद न करें, हर महीने यूपीआई ऑटोपे से भुगतान। खाते से कभी भी बंद करें। 7 दिन की रिफ़ंड नीति।'),
+  monthly: b('Charged every month by autopay until you stop it. Stop any time in your account. 7-day refund policy.', 'जब तक आप बंद न करें, हर महीने ऑटोपे से भुगतान। खाते से कभी भी बंद करें। 7 दिन की रिफ़ंड नीति।'),
 };

@@ -100,7 +100,7 @@ export async function initCheckout() {
     $('[data-price]').innerHTML = bi(priceBi(t));
     root!.querySelectorAll<HTMLElement>('[data-monthly]').forEach((el) => (el.hidden = !t.monthly));
     root!.querySelectorAll<HTMLElement>('[data-once]').forEach((el) => (el.hidden = !!t.monthly));
-    $('[data-mandate]').innerHTML = t.monthly ? bi(tr(`${inr(t.price)} today, then ${inr(t.price)} every month by UPI Autopay or card, until you stop it (at most 12 months).`, `आज ${inr(t.price)}, फिर हर महीने ${inr(t.price)} यूपीआई ऑटोपे या कार्ड से, जब तक आप बंद न करें (ज़्यादा से ज़्यादा 12 महीने)।`)) : '';
+    $('[data-mandate]').innerHTML = t.monthly ? bi(tr(`${inr(t.price)} today, then ${inr(t.price)} every month by autopay, until you stop it (at most 12 months).`, `आज ${inr(t.price)}, फिर हर महीने ${inr(t.price)} ऑटोपे से, जब तक आप बंद न करें (ज़्यादा से ज़्यादा 12 महीने)।`)) : '';
     $('[data-total]').textContent = inr(t.price);
     $('[data-includes]').innerHTML = t.includes.filter((i) => bundle || !(c.noProbable.includes(exam) && i.en.startsWith('Most-probable'))).map((i) => `<li>${bi(i)}</li>`).join('');
     const basis = tier === 'prelims-mains' || tier === 'probable' || (tier === 'complete' && !c.noProbable.includes(exam)) || (!!bundle && !mains);
@@ -224,7 +224,7 @@ export async function initCheckout() {
       ...(order.subscription_id ? { subscription_id: order.subscription_id } : { order_id: order.order_id, amount: order.amount, currency: order.currency }),
       name: 'Prashnottar',
       description: `${t.name.en} · ${c.exams[exam].en}`,
-      prefill: { name: order.name, contact: `+91${order.phone}` },
+      prefill: { name: order.name, contact: `+91${order.phone}`, ...(user!.email ? { email: user!.email } : {}) },
       theme: { color: '#1d5bb8' },
       handler: (r: RzpSuccess) => {
         payBtn.innerHTML = bi(tr('Confirming payment…', 'भुगतान की पुष्टि हो रही है…'));
