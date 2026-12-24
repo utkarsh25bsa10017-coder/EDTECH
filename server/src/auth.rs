@@ -10,6 +10,8 @@ use sqlx::PgPool;
 use crate::{now, AppState};
 
 pub const SESSION_DAYS: i64 = 30;
+/// The admin sees every student's number: a forgotten browser is signed out the next day.
+const ADMIN_SESSION_DAYS: i64 = 1;
 
 #[derive(Clone, Debug)]
 pub struct User {
@@ -89,11 +91,13 @@ pub async fn new_session(db: &PgPool, user_id: i64) -> sqlx::Result<String> {
     rand::thread_rng().fill_bytes(&mut bytes);
     let token = hex::encode(bytes);
     let t = now();
-    sqlx::query("INSERT INTO sessions (token, user_id, created_at, expires_at) VALUES ($1, $2, $3, $4)")
+    sqlx::query("INSERT INTO sessions (token, user_id, created_at, expires_at)
+         SELECT $1, id, $3, $3 + 86400 * CASE WHEN role = 'admin' THEN $5::bigint ELSE $4::bigint END FROM users WHERE id = $2")
         .bind(token_key(&token))
         .bind(user_id)
         .bind(t)
-        .bind(t + SESSION_DAYS * 86400)
+        .bind(SESSION_DAYS)
+        .bind(ADMIN_SESSION_DAYS)
         .execute(db)
         .await?;
     Ok(token)

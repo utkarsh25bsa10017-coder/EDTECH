@@ -4,13 +4,13 @@ import L from '../components/L.astro';
 import PackList from '../components/PackList.astro';
 import Checklist from '../components/Checklist.astro';
 import { EXAMS, EXAM_INFO, type Exam } from '../lib/exams.ts';
-import { BUNDLES, BUNDLE_INFO, TIERS, TIER_INFO, rupees } from '../lib/pricing.ts';
+import { BUNDLES, BUNDLE_INFO, TIERS, TIER_INFO, MPPSC_INFO, rupees } from '../lib/pricing.ts';
 import { href } from '../lib/url.ts';
 ---
-<Base title="Pricing: fast-track plans, most-probable set and Complete bundle" page="pricing" description={`Per exam: ${TIERS.map((t) => `${TIER_INFO[t].name.en} ${rupees(TIER_INFO[t].price)}`).join(', ')}. ${BUNDLES.map((b) => `${BUNDLE_INFO[b].name.en} ${rupees(BUNDLE_INFO[b].price)}`).join(', ')}.`}>
+<Base title="Pricing: MPPSC Crash Pack and packs for other exams" page="pricing" description={`MPPSC ${MPPSC_INFO.crash.name.en} ${rupees(MPPSC_INFO.crash.price)} a month. Other exams: ${TIERS.map((t) => `${TIER_INFO[t].name.en} ${rupees(TIER_INFO[t].price)}`).join(', ')}. ${BUNDLES.map((b) => `${BUNDLE_INFO[b].name.en} ${rupees(BUNDLE_INFO[b].price)}`).join(', ')}.`}>
   <section class="container narrow block">
     <h1><L en="Packs" hi="पैक" /></h1>
-    <p class="muted lead"><L en="Pay once. No subscription. The free test stays free." hi="एक बार भुगतान। कोई सब्सक्रिप्शन नहीं। मुफ़्त टेस्ट हमेशा मुफ़्त।" /></p>
+    <p class="muted lead"><L en="MPPSC packs are monthly and you can stop any time. Packs for other exams are one payment. The free test stays free." hi="एमपीपीएससी के पैक मासिक हैं, कभी भी बंद करें। अन्य परीक्षाओं के पैक एक बार के भुगतान पर। मुफ़्त टेस्ट हमेशा मुफ़्त।" /></p>
 
     <div class="panel picker">
       <label class="field" for="exam-pick"><span><L en="Choose your exam" hi="अपनी परीक्षा चुनें" /></span>
@@ -31,7 +31,7 @@ import { href } from '../lib/url.ts';
   <section class="container narrow block">
     <div class="panel small">
       <ul class="facts">
-        <li><L en="Access is for the current exam cycle and is linked to your phone number." hi="एक्सेस मौजूदा परीक्षा चक्र के लिए है और आपके फ़ोन नंबर से जुड़ा है।" /></li>
+        <li><L en="Your pack is linked to your phone number. Monthly packs stay open while you pay; other packs, for the current exam cycle." hi="आपका पैक आपके फ़ोन नंबर से जुड़ा है। मासिक पैक भुगतान चलने तक खुले रहते हैं; बाकी पैक मौजूदा परीक्षा चक्र तक।" /></li>
         <li><L en="7-day refund policy." hi="7 दिन की रिफ़ंड नीति।" /> <a href={href('/refund/')}><L en="Read it" hi="पढ़ें" /></a></li>
         <li><L en="We never promise selection. Our job is good practice; the hard work is yours." hi="हम चयन का वादा नहीं करते। हमारा काम अच्छा अभ्यास देना है; मेहनत आपकी।" /></li>
       </ul>

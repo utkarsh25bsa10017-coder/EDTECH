@@ -2,7 +2,7 @@
 // Shown once per exam per visit, never to someone who already owns a pack or
 // has a saved run to return to.
 import { cachedUser, getToken, me } from './api.ts';
-import { config } from './config.ts';
+import { config, payNote, priceBi } from './config.ts';
 import { bi, esc, load, tr, type PaperData } from './paper.ts';
 import { wireBuyButtons } from './track.ts';
 
@@ -29,13 +29,13 @@ export async function needsChoice(paper: PaperData): Promise<boolean> {
 export function showChoice(root: HTMLElement, paper: PaperData, link: (m: 'practice' | 'test') => string, mode: string): Promise<void> {
   const c = config();
   const n = paper.sections.reduce((s, x) => s + x.questions.length, 0);
-  const buy = (t: 'pass' | 'complete', cls: string) => {
+  const buy = (t: 'crash' | 'pass' | 'complete', cls: string) => {
     const i = c.tiers[t];
-    return `<a class="btn btn-block btn-lg ${cls}" href="${BASE}/buy/?exam=${esc(paper.exam)}&tier=${t}" data-buy="${t}" data-exam="${esc(paper.exam)}" data-price="${i.price}">${bi(tr(`Buy now · ${inr(i.price)}`, `अभी खरीदें · ${inr(i.price)}`))}</a>`;
+    return `<a class="btn btn-block btn-lg ${cls}" href="${BASE}/buy/?exam=${esc(paper.exam)}&tier=${t}&go=1" data-buy="${t}" data-exam="${esc(paper.exam)}" data-price="${i.price}">${bi(tr(`Buy now · ${priceBi(i).en}`, `अभी खरीदें · ${priceBi(i).hi}`))}</a>`;
   };
   const go = (m: 'practice' | 'test', cls: string, en: string, hi: string) =>
     `<a class="btn btn-block ${cls}" href="${esc(link(m))}" data-free="${m}">${bi(tr(en, hi))}</a>`;
-  const top = c.noProbable.includes(paper.exam) ? ('pass' as const) : ('complete' as const);
+  const top = paper.exam === 'mppsc' ? ('crash' as const) : c.noProbable.includes(paper.exam) ? ('pass' as const) : ('complete' as const);
   const { mocks, samples } = c.countsFor[paper.exam] ?? c.counts;
   root.innerHTML = `<div class="container page-pad pretest">
     <p class="eyebrow">${bi(c.exams[paper.exam] ?? tr(paper.exam, paper.exam))}</p>
@@ -44,8 +44,8 @@ export function showChoice(root: HTMLElement, paper: PaperData, link: (m: 'pract
       <section class="panel buy-hero">
         <h2>${bi(tr('Prepare with everything', 'पूरी तैयारी, एक जगह'))}</h2>
         <p>${bi(tr(`${mocks} full mocks, ${samples} revision papers, every practice question and a day-by-day plan. Know what to study each day, and see your score move.`, `${mocks} फ़ुल मॉक, ${samples} रिवीज़न पेपर, सभी अभ्यास प्रश्न और रोज़ की योजना। हर दिन क्या पढ़ना है पता हो, और स्कोर बढ़ता दिखे।`))}</p>
-        <div class="stack">${buy(top, 'btn-primary buy-btn buy-cta')}<a class="btn btn-block" href="${BASE}/pricing/?exam=${esc(paper.exam)}">${bi(tr(`All packs, from ${inr(c.tiers.fast2.price)}`, `सभी पैक, ${inr(c.tiers.fast2.price)} से`))}</a></div>
-        <p class="buy-assure small">${bi(tr('One payment, no subscription. 7-day refund policy.', 'एक भुगतान, कोई सब्सक्रिप्शन नहीं। 7 दिन की रिफ़ंड नीति।'))}</p>
+        <div class="stack">${buy(top, 'btn-primary buy-btn buy-cta')}<a class="btn btn-block" href="${BASE}/pricing/?exam=${esc(paper.exam)}">${bi(tr(`All packs, from ${inr(c.tiers[top === 'crash' ? 'crash' : 'fast2'].price)}`, `सभी पैक, ${inr(c.tiers[top === 'crash' ? 'crash' : 'fast2'].price)} से`))}</a></div>
+        <p class="buy-assure small">${bi(payNote(c.tiers[top]))}</p>
       </section>
       <section class="panel try-tile">
         <h2 class="h-sm">${bi(tr('Not sure? Test yourself free', 'तय नहीं? पहले मुफ़्त में परखें'))}</h2>

@@ -1,6 +1,7 @@
 //! Prashnottar API server: auth, leads, attempts, paid papers, chatbot,
 //! WhatsApp bot replies for n8n, admin. Contract: docs/ARCHITECTURE.md.
 
+mod alerts;
 mod api;
 mod auth;
 mod chatbot;
@@ -10,6 +11,7 @@ mod meta;
 mod checkout;
 mod openrouter;
 mod plan;
+mod subs;
 mod pyq;
 mod trend;
 mod claude;
@@ -52,6 +54,12 @@ pub struct Config {
     pub chat_model: String,
     pub google_id: String,
     pub google_secret: String,
+    /// Google accounts that are admins (ADMIN_GOOGLE_EMAILS, comma list). Google must have verified the address.
+    pub admin_google_emails: Vec<String>,
+    pub owner_whatsapp: String,
+    pub wa_token: String,
+    pub wa_phone_id: String,
+    pub wa_api: String,
     pub google_auth_url: String,
     pub google_token_url: String,
     pub openrouter_key: String,
@@ -104,6 +112,11 @@ impl Config {
             anthropic_key: env_or("ANTHROPIC_API_KEY", ""),
             google_id: env_or("GOOGLE_CLIENT_ID", ""),
             google_secret: env_or("GOOGLE_CLIENT_SECRET", ""),
+            admin_google_emails: env_or("ADMIN_GOOGLE_EMAILS", "").split(',').map(|s| s.trim().to_lowercase()).filter(|s| s.contains('@')).collect(),
+            owner_whatsapp: env_or("OWNER_WHATSAPP", ""),
+            wa_token: env_or("WHATSAPP_TOKEN", ""),
+            wa_phone_id: env_or("WHATSAPP_PHONE_NUMBER_ID", ""),
+            wa_api: env_or("WHATSAPP_API_BASE", "https://graph.facebook.com/v23.0").trim_end_matches('/').to_string(),
             google_auth_url: env_or("GOOGLE_AUTH_URL", "https://accounts.google.com/o/oauth2/v2/auth"),
             google_token_url: env_or("GOOGLE_TOKEN_URL", "https://oauth2.googleapis.com/token"),
             openrouter_key: env_or("OPENROUTER_API_KEY", ""),
@@ -280,7 +293,12 @@ async fn main() {
         .route("/webhooks/razorpay", post(checkout::webhook))
         .route("/checkout/order", post(checkout::create_order))
         .route("/checkout/verify", post(checkout::verify))
-        .route("/health", get(|| async { "ok" }));
+        .route("/checkout/cancel", post(subs::cancel))
+        .route("/health", get(|| async { "ok" }))
+        // Unknown API addresses answer in JSON, not with the website's 404 page.
+        .fallback(|| async { api::ApiError::not_found() })
+        .layer(axum::extract::DefaultBodyLimit::max(256 * 1024))
+        .layer(axum::middleware::from_fn_with_state(state.clone(), limits::guard));
 
     let mut origins: Vec<HeaderValue> = ["tauri://localhost", "http://tauri.localhost", "https://tauri.localhost"]
         .iter()
@@ -303,6 +321,16 @@ async fn main() {
         .not_found_service(ServeFile::new(dist.join("404.html")));
 
     let port = state.cfg.port;
+    // Old sessions are of no use to anyone but a thief.
+    let db = state.db.clone();
+    tokio::spawn(async move {
+        loop {
+            if let Err(e) = sqlx::query("DELETE FROM sessions WHERE expires_at < $1").bind(now()).execute(&db).await {
+                tracing::warn!("session clean-up failed: {e}");
+            }
+            tokio::time::sleep(std::time::Duration::from_secs(6 * 3600)).await;
+        }
+    });
     let app = Router::new()
         .nest("/api", api.with_state(state))
         .fallback_service(static_files)
@@ -330,6 +358,7 @@ async fn security_headers<B>(mut res: axum::http::Response<B>) -> axum::http::Re
         ("x-frame-options", "DENY"),
         ("referrer-policy", "strict-origin-when-cross-origin"),
         ("permissions-policy", "camera=(), microphone=(), geolocation=()"),
+        ("cross-origin-opener-policy", "same-origin-allow-popups"),
         ("strict-transport-security", "max-age=31536000"),
         ("content-security-policy", CSP),
     ] {

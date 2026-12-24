@@ -4,7 +4,7 @@ import { choiceRules } from './choice.ts';
 import { leadHtml, wireLead } from './lead.ts';
 import { bi, esc, forget, items, LETTERS, load, save, tr, type PaperData } from './paper.ts';
 import { detailOf, QTimer } from './qtimer.ts';
-import { attemptBody, diffTag, difficultyTable, isSkipOption, score, solutionsHtml, summaryHtml, topicTable, wireSolutionFilter } from './result.ts';
+import { attemptBody, diffTag, difficultyTable, fixNext, isSkipOption, score, solutionsHtml, summaryHtml, topicTable, wireSolutionFilter } from './result.ts';
 
 interface State {
   answers: (number | null)[];
@@ -137,8 +137,8 @@ export function mountPractice(root: HTMLElement, paper: PaperData, opts: Practic
           <button class="btn btn-quiet" type="button" data-again>${bi(tr('Practise again', 'फिर अभ्यास करें'))}</button>
         </div>
       </div>
-      ${opts.finishHtml ?? ''}
       ${paper.free ? `<div data-lead-slot>${leadHtml(paper.exam, 'p', o)}</div>` : ''}
+      ${opts.finishHtml ?? fixNext(paper, o)}
       <div class="panel">${difficultyTable(list, st.answers, o.off)}${topicTable(o)}</div>
       <div class="panel">${solutionsHtml(list, st.answers, undefined, ms, o.off)}</div>`;
     wireSolutionFilter(done);

@@ -1,0 +1,11 @@
+---
+// One tap to pay: opens sign-in if needed, then the payment window (go=1, scripts/checkout.ts).
+import L from './L.astro';
+import type { Exam } from '../lib/exams.ts';
+import { PAY_NOTE, buyUrl, leadTier, packInfo, priceLabel, type Pack } from '../lib/pricing.ts';
+interface Props { exam?: Exam; pack?: Pack }
+const { exam = 'mppsc', pack = leadTier(exam) } = Astro.props;
+const p = packInfo(pack);
+---
+<a class="btn btn-primary btn-lg btn-block buy-cta" href={buyUrl(exam, pack)} data-buy={pack} data-exam={exam} data-price={p.price}><L en={`Buy now · ${priceLabel(p).en}`} hi={`अभी खरीदें · ${priceLabel(p).hi}`} /></a>
+<p class="muted small center buy-terms"><L t={p.name} />. <L t={p.monthly ? PAY_NOTE.monthly : PAY_NOTE.once} /></p>

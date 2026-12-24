@@ -4,7 +4,7 @@
 // header's pack menu links to (#pack-<exam>-<pack>).
 import L from './L.astro';
 import type { Exam } from '../lib/exams.ts';
-import { BUNDLE_INFO, BUNDLE_SAVING, NO_PROBABLE, PROBABLE_BASIS, TIER_INFO, buyUrl, includesFor, leadTier, packInfo, packsFor, rupees, type Pack, type Tier } from '../lib/pricing.ts';
+import { BUNDLE_INFO, BUNDLE_SAVING, NO_PROBABLE, PROBABLE_BASIS, TIER_INFO, buyUrl, includesFor, PAY_NOTE, leadTier, packInfo, packsFor, priceLabel, rupees, type Pack, type Tier } from '../lib/pricing.ts';
 interface Props { exam?: Exam; packs?: Pack[]; lead?: Pack }
 const { exam = 'mppsc', packs = packsFor(exam), lead = leadTier(exam) } = Astro.props;
 const items = packs.map((id) => {
@@ -13,7 +13,7 @@ const items = packs.map((id) => {
   return {
     ...info,
     inc: id in TIER_INFO ? includesFor(exam, id as Tier) : info.includes,
-    basis: (id === 'probable' || id === 'complete' || id === 'prelims-mains') && !NO_PROBABLE.includes(exam),
+    basis: (id === 'probable' || id === 'complete' || id === 'crash' || id === 'prelims-mains') && !NO_PROBABLE.includes(exam),
     save: id === 'complete' && !NO_PROBABLE.includes(exam),
     buy: bundle ? `bundle-${id}` : id,
     buyExam: bundle ? BUNDLE_INFO[id as keyof typeof BUNDLE_INFO].exams.join('+') : exam,
@@ -23,7 +23,7 @@ const items = packs.map((id) => {
 <ul class="packs">
   {items.map((p) => (
     <li class:list={['panel', 'pack', { lead: p.id === lead }]} id={`pack-${exam}-${p.id}`}>
-      <div class="pack-top"><h3><L t={p.name} /></h3><span class="price">{rupees(p.price)}</span></div>
+      <div class="pack-top"><h3><L t={p.name} /></h3><span class="price"><L t={priceLabel(p)} /></span></div>
       <p class="muted pack-sum"><L t={p.summary} /></p>
       {p.save && <p class="pack-save"><L en={`${rupees(BUNDLE_SAVING)} less than buying the 3-month pack and the most-probable set separately`} hi={`3 महीने का पैक और संभावित सेट अलग-अलग लेने से ${rupees(BUNDLE_SAVING)} कम`} /></p>}
       <details>
@@ -31,8 +31,8 @@ const items = packs.map((id) => {
         <ul class="list-check">{p.inc.map((i) => <li><L t={i} /></li>)}</ul>
         {p.basis && <p class="muted"><L t={PROBABLE_BASIS} /></p>}
       </details>
-      <a class:list={['btn', 'btn-block', 'btn-lg', { 'btn-primary': p.id === lead }]} href={buyUrl(exam, p.id)} data-buy={p.buy} data-exam={p.buyExam} data-price={p.price}><L en={`Buy for ${rupees(p.price)}`} hi={`${rupees(p.price)} में खरीदें`} /></a>
+      <a class:list={['btn', 'btn-block', 'btn-lg', { 'btn-primary': p.id === lead }]} href={buyUrl(exam, p.id)} data-buy={p.buy} data-exam={p.buyExam} data-price={p.price}><L en={`Buy now · ${priceLabel(p).en}`} hi={`अभी खरीदें · ${priceLabel(p).hi}`} /></a>
     </li>
   ))}
 </ul>
-<p class="muted center"><L en="One payment, no subscription. 7-day refund policy." hi="एक बार भुगतान, कोई सब्सक्रिप्शन नहीं। 7 दिन की रिफ़ंड नीति।" /></p>
+<p class="muted center"><L t={items.some((p) => p.monthly) ? PAY_NOTE.monthly : PAY_NOTE.once} /></p>

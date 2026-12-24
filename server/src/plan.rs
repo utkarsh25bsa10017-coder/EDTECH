@@ -1,5 +1,6 @@
 //! Study plan: 8 weeks (2-month pack) or 12 weeks (3-month pack, Complete bundle,
-//! two-exam bundles). Built from what the buyer's pack really opens: topic rounds
+//! two-exam bundles). MPPSC has its own: from the day the student starts to the day
+//! before Prelims (`crash`). Built from what the buyer's pack really opens: topic rounds
 //! of ten questions, mocks, sample papers, past papers and the most-probable set.
 
 use axum::{
@@ -20,13 +21,90 @@ const ROUND: i64 = 10;
 
 /// Plan length for these packs: the longest one wins. None = no pack with a plan.
 fn weeks_for(tiers: &[String], admin: bool) -> Option<usize> {
-    if admin || tiers.iter().any(|t| checkout::plan_weeks(t) == 12) {
-        Some(12)
-    } else if tiers.iter().any(|t| checkout::plan_weeks(t) == 8) {
-        Some(8)
-    } else {
-        None
+    if admin {
+        return Some(12);
     }
+    tiers.iter().map(|t| checkout::plan_weeks(t)).max().filter(|w| *w > 0)
+}
+
+/// MPPSC State Service Prelims 2027 (advertisement 15/2026 of 24 December 2026).
+const MPPSC_PRELIMS: &str = "2027-02-07";
+/// Longest MPPSC plan, also used once the exam is over.
+const CRASH_DAYS: i64 = 42;
+
+/// Days since 1970-01-01 for "YYYY-MM-DD" (proleptic Gregorian).
+fn day_number(s: &str) -> Option<i64> {
+    let mut it = s.split('-').map(|x| x.parse::<i64>().ok());
+    let (y, m, d) = (it.next()??, it.next()??, it.next()??);
+    if !(1..=12).contains(&m) || !(1..=31).contains(&d) || !(1970..=2200).contains(&y) {
+        return None;
+    }
+    let y = if m <= 2 { y - 1 } else { y };
+    let doy = (153 * (m + if m > 2 { -3 } else { 9 }) + 2) / 5 + d - 1;
+    Some(y * 365 + y / 4 - y / 100 + y / 400 + doy - 719_468)
+}
+
+/// One paper of the MPPSC plan: what to drop first when days are short, and how far into the plan it belongs.
+struct Slot {
+    priority: u8,
+    at: f64,
+    task: Value,
+}
+
+/// Where a paper goes in the MPPSC plan. None = extra practice, not part of the plan.
+fn crash_slot(p: &Value) -> Option<(u8, f64)> {
+    let i = (p["order"].as_f64().unwrap_or(1.0) - 1.0).clamp(0.0, 9.0) / 10.0;
+    if p["free"] == true {
+        return Some((0, 0.0));
+    }
+    match (p["group"].as_str().unwrap_or(""), p["kind"].as_str().unwrap_or("")) {
+        ("topic", _) => Some((1, 0.01 + i * 0.5)),
+        ("mock", _) => Some((0, 0.1 + i * 0.9)),
+        ("csat", _) => Some((if i < 0.35 { 1 } else { 3 }, 0.14 + i * 0.85)),
+        ("special", _) => Some((2, 0.55 + i * 0.2)),
+        (_, "probable") => Some((2, 0.93)),
+        _ => None,
+    }
+}
+
+/// The MPPSC plan: at most one paper and two topic rounds a day, unit tests early, full
+/// tests throughout, only papers and revision in the last week, nothing timed on the last day.
+fn crash(days: usize, rounds: Vec<Vec<Value>>, mut papers: Vec<Slot>) -> Vec<Vec<Vec<Value>>> {
+    let mut out: Vec<Vec<Value>> = vec![Vec::new(); days.max(1)];
+    let days = out.len();
+    let paper_days = (days - 1).max(1);
+    papers.sort_by(|a, b| a.priority.cmp(&b.priority).then(a.at.total_cmp(&b.at)));
+    papers.truncate(paper_days);
+    papers.sort_by(|a, b| a.at.total_cmp(&b.at));
+    let n = papers.len();
+    for (i, p) in papers.into_iter().enumerate() {
+        out[i * paper_days / n].push(p.task);
+    }
+    // Two rounds a day, shared between subjects by size and spread over each subject's topics.
+    let study = days - (days / 3).min(7);
+    let total: usize = rounds.iter().map(Vec::len).sum();
+    let budget = (study * 2).min(total);
+    let mut picked: Vec<(f64, Value)> = Vec::new();
+    for list in &rounds {
+        let k = (list.len() * budget).div_ceil(total.max(1)).min(list.len());
+        for j in 0..k {
+            picked.push(((j as f64 + 0.5) / k as f64, list[j * list.len() / k].clone()));
+        }
+    }
+    picked.sort_by(|a, b| a.0.total_cmp(&b.0));
+    picked.truncate(budget); // rounding up gave each subject at least one
+    let n = picked.len();
+    for (i, (_, r)) in picked.into_iter().enumerate() {
+        out[i * study / n].push(r);
+    }
+    for (d, tasks) in out.iter_mut().enumerate() {
+        if d % 7 == 6 {
+            tasks.push(task("review", format!("r:{}:6", d / 7), json!({})));
+        } else if tasks.is_empty() || d >= study {
+            tasks.push(task("revise", format!("r:{}:{}", d / 7, d % 7), json!({})));
+        }
+    }
+    out.chunks(7).map(<[_]>::to_vec).collect()
 }
 
 fn task(kind: &str, key: String, extra: Value) -> Value {
@@ -39,16 +117,12 @@ fn task(kind: &str, key: String, extra: Value) -> Value {
     v
 }
 
-/// Weeks × 7 days of tasks. Day 7 of each week is a paper day. The last week (two
-/// for the 12-week plan) is revision and full papers only.
-fn build(weeks: usize, topics: &[(Value, Value, i64)], full_practice: bool, papers: &[Value]) -> Vec<Vec<Vec<Value>>> {
-    let revision = if weeks >= 12 { 2 } else { 1 };
-    let study_days = (weeks - revision) * 6;
-
+/// Topic rounds per subject, in order.
+fn subject_rounds(topics: &[(Value, Value, i64)], full_practice: bool) -> Vec<Vec<Value>> {
     // Rounds of ten within each subject, in the order topic practice lists its
     // questions (by topic), so small topics share a round. A tail of one to three
     // questions joins the round before it.
-    let mut by_subject: Vec<(String, Vec<Value>)> = Vec::new();
+    let mut by_subject: Vec<Vec<Value>> = Vec::new();
     let mut i = 0;
     while i < topics.len() {
         let subject = &topics[i].0;
@@ -73,21 +147,31 @@ fn build(weeks: usize, topics: &[(Value, Value, i64)], full_practice: bool, pape
             list.push(task("topic", format!("t:{s}|{from}"), json!({ "subject": subject, "topics": names, "offset": from, "questions": to - from })));
             from = to;
         }
-        by_subject.push((s, list));
+        by_subject.push(list);
     }
-    let total: usize = by_subject.iter().map(|(_, l)| l.len()).sum();
+    by_subject
+}
+
+/// Weeks × 7 days of tasks. Day 7 of each week is a paper day. The last week (two
+/// for the 12-week plan) is revision and full papers only.
+fn build(weeks: usize, topics: &[(Value, Value, i64)], full_practice: bool, papers: &[Value]) -> Vec<Vec<Vec<Value>>> {
+    let revision = if weeks >= 12 { 2 } else { 1 };
+    let study_days = (weeks - revision) * 6;
+
+    let by_subject = subject_rounds(topics, full_practice);
+    let total: usize = by_subject.iter().map(Vec::len).sum();
     let mut rounds: Vec<Value> = Vec::with_capacity(total);
     let mut taken: Vec<usize> = vec![0; by_subject.len()];
     for _ in 0..total {
         // The subject that is furthest behind its share goes next.
         let next = (0..by_subject.len())
-            .filter(|&i| taken[i] < by_subject[i].1.len())
+            .filter(|&i| taken[i] < by_subject[i].len())
             .min_by(|&a, &b| {
-                let f = |i: usize| (taken[i] as f64 + 0.5) / by_subject[i].1.len() as f64;
+                let f = |i: usize| (taken[i] as f64 + 0.5) / by_subject[i].len() as f64;
                 f(a).total_cmp(&f(b))
             });
         if let Some(i) = next {
-            rounds.push(by_subject[i].1[taken[i]].clone());
+            rounds.push(by_subject[i][taken[i]].clone());
             taken[i] += 1;
         }
     }
@@ -136,10 +220,19 @@ pub async fn get(State(state): State<AppState>, headers: HeaderMap, Path(exam): 
     let weeks = weeks_for(&tiers, admin).ok_or_else(|| ApiError(StatusCode::PAYMENT_REQUIRED, "this pack has no study plan".into()))?;
     let opens = |what: &str| admin || tiers.iter().any(|t| checkout::unlocks(t, what));
 
+    let saved: Option<(Option<String>, Value)> = sqlx::query_as("SELECT start_date, done FROM plans WHERE user_id = $1 AND exam = $2")
+        .bind(user.id)
+        .bind(&exam)
+        .fetch_optional(&state.db)
+        .await
+        .map_err(ApiError::internal)?;
+    let (start, done) = saved.unwrap_or((None, json!([])));
+
     let topics: Vec<(Value, Value, i64)> = topic_rows(&state, &exam).await?;
     let mut tests: Vec<Value> = Vec::new();
     let mut past: Vec<Value> = Vec::new();
     let mut last: Vec<Value> = Vec::new();
+    let mut slots: Vec<Slot> = Vec::new(); // MPPSC only
     for p in content::list_papers(&state, &exam) {
         let kind = p["kind"].as_str().unwrap_or("");
         let free = p["free"] == true;
@@ -147,6 +240,9 @@ pub async fn get(State(state): State<AppState>, headers: HeaderMap, Path(exam): 
             continue;
         }
         let t = task("paper", format!("p:{}", p["id"].as_str().unwrap_or("")), json!({ "id": p["id"], "title": p["title"], "free": free, "questions": p["questions"], "minutes": p["duration_minutes"] }));
+        if let Some((priority, at)) = crash_slot(&p) {
+            slots.push(Slot { priority, at, task: t.clone() });
+        }
         if kind == "probable" {
             last.push(t);
         } else if free {
@@ -156,8 +252,9 @@ pub async fn get(State(state): State<AppState>, headers: HeaderMap, Path(exam): 
         }
     }
     if opens("pyq") {
-        for p in pyq::list(&state, &exam) {
+        for (i, p) in pyq::list(&state, &exam).into_iter().enumerate() {
             past.push(task("pyq", format!("y:{}", p["id"].as_str().unwrap_or("")), json!({ "id": p["id"], "title": p["title"], "solved": p["solved"] })));
+            slots.push(Slot { priority: 4, at: (0.3 + i as f64 * 0.06).min(0.9), task: past[i].clone() });
         }
     }
     // Free set first, then mocks and past papers in turn, most-probable set at the end.
@@ -171,15 +268,16 @@ pub async fn get(State(state): State<AppState>, headers: HeaderMap, Path(exam): 
     }
     papers.extend(last);
 
-    let plan = build(weeks, &topics, opens("practice"), &papers);
-    let saved: Option<(Option<String>, Value)> = sqlx::query_as("SELECT start_date, done FROM plans WHERE user_id = $1 AND exam = $2")
-        .bind(user.id)
-        .bind(&exam)
-        .fetch_optional(&state.db)
-        .await
-        .map_err(ApiError::internal)?;
-    let (start, done) = saved.unwrap_or((None, json!([])));
-    let body = json!({ "exam": exam, "weeks": weeks, "start": start, "done": done, "plan": plan });
+    let (plan, exam_day) = if exam == "mppsc" {
+        let from = start.as_deref().and_then(day_number).unwrap_or((now() + 19_800) / 86_400); // today in India
+        let left = day_number(MPPSC_PRELIMS).unwrap_or(0) - from;
+        let ahead = left > 0;
+        let days = if ahead { left.min(CRASH_DAYS + 7) } else { CRASH_DAYS };
+        (crash(days as usize, subject_rounds(&topics, opens("practice")), slots), ahead.then_some(MPPSC_PRELIMS))
+    } else {
+        (build(weeks, &topics, opens("practice"), &papers), None)
+    };
+    let body = json!({ "exam": exam, "weeks": plan.len(), "exam_day": exam_day, "start": start, "done": done, "plan": plan });
     Ok(([(header::CACHE_CONTROL, "private, no-store")], Json(body)).into_response())
 }
 
@@ -226,4 +324,65 @@ pub async fn save(State(state): State<AppState>, headers: HeaderMap, Path(exam):
     .await
     .map_err(ApiError::internal)?;
     Ok(Json(json!({ "ok": true })))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_pack_with_a_plan_opens_it() {
+        let w = |t: &[&str]| weeks_for(&t.iter().map(|x| x.to_string()).collect::<Vec<_>>(), false);
+        assert_eq!(w(&["crash"]), Some(checkout::CRASH_WEEKS));
+        assert_eq!((w(&["fast2"]), w(&["fast2", "pass"]), w(&["mains", "crash"])), (Some(8), Some(12), Some(checkout::CRASH_WEEKS)));
+        assert_eq!((w(&[]), w(&["mains"]), w(&["probable"])), (None, None, None));
+    }
+
+    #[test]
+    fn counts_days() {
+        assert_eq!(day_number("1970-01-01"), Some(0));
+        assert_eq!(day_number("2000-03-01"), Some(11_017));
+        assert_eq!(day_number("2027-02-07").unwrap() - day_number("2026-12-29").unwrap(), 40);
+        assert_eq!(day_number("2027-13-01"), None);
+        assert_eq!(day_number("abc"), None);
+    }
+
+    fn inputs() -> (Vec<Vec<Value>>, Vec<Slot>) {
+        let rounds = (0..8).map(|s| (0..30 + s).map(|i| task("topic", format!("t:{s}|{i}"), json!({}))).collect()).collect();
+        let mut slots = Vec::new();
+        for (group, n) in [("mock", 10), ("csat", 10), ("topic", 10), ("special", 2), ("extra", 13)] {
+            for i in 1..=n {
+                let p = json!({ "group": group, "kind": "mock", "order": i, "free": false });
+                if let Some((priority, at)) = crash_slot(&p) {
+                    slots.push(Slot { priority, at, task: task("paper", format!("p:{group}-{i}"), json!({})) });
+                }
+            }
+        }
+        (rounds, slots)
+    }
+
+    #[test]
+    fn crash_plan_fits_any_number_of_days() {
+        for days in 1..=49 {
+            let (r, s) = inputs();
+            let plan: Vec<Vec<Value>> = crash(days, r, s).into_iter().flatten().collect();
+            assert_eq!(plan.len(), days);
+            let count = |d: &[Value], k: &str| d.iter().filter(|t| t["kind"] == k).count();
+            for (i, d) in plan.iter().enumerate() {
+                assert!(!d.is_empty() && count(d, "paper") <= 1 && count(d, "topic") <= 4, "day {i} of {days}: {d:?}");
+            }
+            let mut keys: Vec<&str> = plan.iter().flatten().map(|t| t["key"].as_str().unwrap()).collect();
+            let n = keys.len();
+            keys.sort();
+            keys.dedup();
+            assert_eq!(keys.len(), n, "a task twice in {days} days");
+            if days > 1 {
+                assert_eq!(count(&plan[days - 1], "paper"), 0, "no timed paper the day before the exam");
+            }
+            if days >= 40 {
+                let has = |g: &str| plan.iter().flatten().filter(|t| t["key"].as_str().unwrap().starts_with(g)).count();
+                assert_eq!((has("p:mock"), has("p:topic"), has("p:special"), has("p:extra")), (10, 10, 2, 0));
+            }
+        }
+    }
 }

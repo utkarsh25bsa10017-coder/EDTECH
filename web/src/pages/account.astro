@@ -94,6 +94,11 @@ import { href, pricingUrl } from '../lib/url.ts';
       </div>
       <h2 class="h-sm"><L en="Your packs" hi="आपके पैक" /></h2>
       <ul class="pass-list" data-me-passes></ul>
+      <div data-me-subs hidden>
+        <h2 class="h-sm"><L en="Autopay" hi="ऑटोपे" /></h2>
+        <ul class="pass-list" data-sub-list></ul>
+        <p class="form-err" role="alert" data-sub-err hidden></p>
+      </div>
       <div class="row-actions">
         <a class="btn btn-primary" href={href('/dashboard/')} data-me-dash hidden><L en="Open my dashboard" hi="मेरा डैशबोर्ड खोलें" /></a>
         <a class="btn" href={href('/admin/')} data-me-admin hidden><L en="Open admin" hi="एडमिन खोलें" /></a>

@@ -1,6 +1,6 @@
 # Prashnottar: plan
 
-Last updated: 27 November 2026. Launch target: **January 2027**.
+Last updated: 25 December 2026. Launch target: **January 2027**.
 
 Prashnottar sells exam-practice packs for Hindi-belt government exams: question banks built from past-paper (PYQ) analysis, mock tests that work like the real exam, a most-probable question paper, and fast-track sets for the last 2–3 months before an exam. It is sold through Meta ads (Instagram and Facebook) to a **landing page**, with WhatsApp follow-up. Technical contracts live in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
@@ -22,7 +22,7 @@ Content structure: **one shared General Studies bank** (history, polity, geograp
 
 | Months | Paid ads | Notes |
 |---|---|---|
-| Jan–Feb | Launch; TRE 4.0 early bird; collect leads | MPPSC 24 Jan is too close to sell for; collect leads for May |
+| Jan–Feb | Launch with the MPPSC Crash Pack; TRE 4.0 early bird; collect leads | MPPSC Prelims is 7 February 2027 (advertisement 15/2026) |
 | Mar–Apr | TRE 3-month fast-track; MPPSC (2 May) 2-month fast-track; TRE + CTET and TRE + STET bundles | |
 | May | MPPSC prelims (2 May); TRE 2-month fast-track | |
 | Jun–Jul | TRE 4.0 final push (exam about July); Bihar STET if held | |
@@ -41,6 +41,16 @@ Exams are mostly pen-paper OMR, so the app offers an OMR practice mode as well a
 | Most-probable set (with past papers; not for CTET and Bihar STET) | ₹699 |
 | Complete bundle (everything for one exam) | ₹1,499 |
 | TRE + CTET bundle, TRE + STET bundle | ₹799 |
+
+MPPSC has its own three packs since 25 December 2026, in place of the four per-exam packs above:
+
+| MPPSC pack | Price |
+|---|---|
+| 7 February Crash Pack (10 GS and 10 CSAT tests, 10 unit tests, 2 MP Special sets, current affairs update, topic practice, most-probable set, past papers, plan up to the exam) | ₹499 a month |
+| Mains (6 written papers with model answers) | ₹999 a month |
+| Prelims + Mains (both) | ₹1,299 a month |
+
+`pipeline/mppsc_crash.py` builds the content, `pipeline/mppsc_teacher_sheet.py` prints the questions a teacher still has to check.
 
 "Most probable" means **chosen by topic weight from past-paper analysis**, never "these exact questions will come". Before any accuracy claim appears in an ad, backtest it: build the set from older papers, measure coverage on the latest real paper, and quote only that measured number.
 

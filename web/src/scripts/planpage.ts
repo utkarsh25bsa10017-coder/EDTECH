@@ -1,7 +1,7 @@
 // /<exam>/plan/: day-by-day study plan from GET /api/plan/{exam}; ticks and the
 // start date are saved to the account.
 import { dashHref } from './api.ts';
-import { config } from './config.ts';
+import { config, priceBi } from './config.ts';
 import { initPrefs } from './prefs.ts';
 import { api, ApiError, BASE, bi, errorPanel, esc, sessionHref, signInHref, tr, type Bi } from './study.ts';
 
@@ -21,6 +21,8 @@ interface Task {
 interface Plan {
   exam: string;
   weeks: number;
+  /** Set when the plan runs up to a fixed exam day (MPPSC). */
+  exam_day?: string | null;
   start: string | null;
   done: string[];
   plan: Task[][][];
@@ -41,10 +43,11 @@ export async function initPlan(box = document.querySelector<HTMLElement>('[data-
   } catch (e) {
     const s = e instanceof ApiError ? e.status : 0;
     const tiers = config().tiers;
-    const buy = (t: 'fast2' | 'pass' | 'complete') => `<a class="btn ${t === 'complete' ? 'btn-primary' : ''}" href="${BASE}/buy/?exam=${exam}&tier=${t}">${bi(tiers[t].name)} · ₹${tiers[t].price.toLocaleString('en-IN')}</a>`;
+    const mp = exam === 'mppsc';
+    const buy = (t: 'crash' | 'fast2' | 'pass' | 'complete') => `<a class="btn ${t === 'complete' || t === 'crash' ? 'btn-primary' : ''}" href="${BASE}/buy/?exam=${exam}&tier=${t}&go=1">${bi(tiers[t].name)} · ${bi(priceBi(tiers[t]))}</a>`;
     box.innerHTML =
       s === 401 || s === 402
-        ? `<div class="panel"><p>${bi(tr('A day-by-day plan with a tick list: topic practice, mocks and previous-year papers. It comes with the 2-month and 3-month fast-tracks and the bundles.', 'रोज़ की योजना, टिक सूची के साथ: विषयवार अभ्यास, मॉक और पिछले वर्षों के प्रश्नपत्र। 2 और 3 महीने के फ़ास्ट-ट्रैक और बंडलों के साथ मिलती है।'))}</p><div class="row-actions">${buy('complete')}${buy('pass')}${buy('fast2')}${s === 401 ? `<a class="btn btn-quiet" href="${esc(signInHref())}">${bi(tr('Sign in', 'साइन इन करें'))}</a>` : ''}</div></div>`
+        ? `<div class="panel"><p>${bi(mp ? tr('A day-by-day plan up to 7 February with a tick list: full tests, unit tests and topic practice. It comes with the Crash Pack.', '7 फ़रवरी तक रोज़ की योजना, टिक सूची के साथ: फ़ुल टेस्ट, इकाई टेस्ट और विषयवार अभ्यास। क्रैश पैक के साथ मिलती है।') : tr('A day-by-day plan with a tick list: topic practice, mocks and previous-year papers. It comes with the 2-month and 3-month fast-tracks and the bundles.', 'रोज़ की योजना, टिक सूची के साथ: विषयवार अभ्यास, मॉक और पिछले वर्षों के प्रश्नपत्र। 2 और 3 महीने के फ़ास्ट-ट्रैक और बंडलों के साथ मिलती है।'))}</p><div class="row-actions">${mp ? buy('crash') : `${buy('complete')}${buy('pass')}${buy('fast2')}`}${s === 401 ? `<a class="btn btn-quiet" href="${esc(signInHref())}">${bi(tr('Sign in', 'साइन इन करें'))}</a>` : ''}</div></div>`
         : errorPanel(e);
     return initPrefs(box);
   }
@@ -95,7 +98,7 @@ export async function initPlan(box = document.querySelector<HTMLElement>('[data-
   const curWeek = Math.min(p.weeks - 1, Math.max(0, Math.floor(today / 7)));
 
   box.innerHTML = `<div class="panel plan-head">
-      <p><strong>${bi(p.weeks === 8 ? tr('2-month plan', '2 महीने की योजना') : tr('3-month plan', '3 महीने की योजना'))}</strong> <span class="muted">${bi(tr(`${p.weeks} weeks, ${all.length} tasks`, `${p.weeks} हफ़्ते, ${all.length} काम`))}</span></p>
+      <p><strong>${bi(p.exam_day ? tr(`Plan up to the exam, ${day(p.exam_day, 0).toLocaleDateString('en-IN', { day: 'numeric', month: 'long' })}`, `परीक्षा (${day(p.exam_day, 0).toLocaleDateString('hi-IN', { day: 'numeric', month: 'long' })}) तक की योजना`) : exam === 'mppsc' ? tr('6-week plan', '6 हफ़्ते की योजना') : p.weeks === 8 ? tr('2-month plan', '2 महीने की योजना') : tr('3-month plan', '3 महीने की योजना'))}</strong> <span class="muted">${bi(tr(`${p.weeks} weeks, ${all.length} tasks`, `${p.weeks} हफ़्ते, ${all.length} काम`))}</span></p>
       <div class="plan-bar"><span class="meter" aria-hidden="true"><i data-meter></i></span><span data-pct></span></div>
       <label class="field"><span>${bi(tr('Start date', 'शुरू करने की तारीख'))}</span><input type="date" data-start value="${esc(start)}" /></label>
       <p class="form-err" data-save-err role="alert" hidden>${bi(tr('Could not save. Check your connection; your ticks are kept on this page.', 'सहेजा नहीं जा सका। इंटरनेट जांचें; टिक इस पेज पर बने हैं।'))}</p>
@@ -126,7 +129,15 @@ export async function initPlan(box = document.querySelector<HTMLElement>('[data-
     if (t.dataset.key) {
       if (t.checked) done.add(t.dataset.key);
       else done.delete(t.dataset.key);
-    } else if (t.hasAttribute('data-start') && t.value) start = t.value;
+    } else if (t.hasAttribute('data-start') && t.value) {
+      start = t.value;
+      // The number of days left changes the whole plan: save, then build it again.
+      if (exam === 'mppsc') {
+        clearTimeout(timer);
+        void api(`/api/plan/${exam}`, { body: { start, done: [...done] } }).then(() => location.reload(), save);
+        return;
+      }
+    }
     else return;
     refresh();
     save();

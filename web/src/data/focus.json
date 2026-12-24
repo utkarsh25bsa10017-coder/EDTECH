@@ -1,6 +1,6 @@
 {
  "mppsc": {
-  "checked": "2026-12-08",
+  "checked": "2026-12-25",
   "dates": [
    {
     "name": {
@@ -56,16 +56,42 @@
    },
    {
     "name": {
+     "en": "Online application, State Service 2027",
+     "hi": "राज्य सेवा परीक्षा 2027: ऑनलाइन आवेदन"
+    },
+    "date": {
+     "en": "26 December 2026 to 8 January 2027",
+     "hi": "26 दिसंबर 2026 से 8 जनवरी 2027"
+    },
+    "iso": "2027-01-08",
+    "stage": "application",
+    "status": "official"
+   },
+   {
+    "name": {
+     "en": "Prelims admit card",
+     "hi": "प्रारंभिक परीक्षा का प्रवेश पत्र"
+    },
+    "date": {
+     "en": "28 January 2027",
+     "hi": "28 जनवरी 2027"
+    },
+    "iso": "2027-01-28",
+    "stage": "notification",
+    "status": "official"
+   },
+   {
+    "name": {
      "en": "State Service (and State Forest Service) Prelims 2027",
      "hi": "राज्य सेवा (एवं राज्य वन सेवा) प्रारंभिक परीक्षा 2027"
     },
     "date": {
-     "en": "24 January 2027",
-     "hi": "24 जनवरी 2027"
+     "en": "7 February 2027",
+     "hi": "7 फ़रवरी 2027"
     },
-    "iso": "2027-01-24",
+    "iso": "2027-02-07",
     "stage": "prelims",
-    "status": "tentative"
+    "status": "official"
    },
    {
     "name": {
@@ -118,19 +144,6 @@
     "iso": "2027-08-09",
     "stage": "mains",
     "status": "tentative"
-   },
-   {
-    "name": {
-     "en": "State Service 2027 advertisement and online application",
-     "hi": "राज्य सेवा परीक्षा 2027 का विज्ञापन एवं ऑनलाइन आवेदन"
-    },
-    "date": {
-     "en": "not published as of 6 December 2026",
-     "hi": "6 दिसंबर 2026 तक जारी नहीं"
-    },
-    "iso": null,
-    "stage": "application",
-    "status": "expected"
    }
   ],
   "datesNote": {
@@ -244,8 +257,8 @@
    }
   ],
   "cycles": {
-   "en": "Normally one cycle a year; 2027 has two: a regular cycle (Prelims 24 Jan 2027) and a Special cycle (Prelims 2 May 2027), both tentative.",
-   "hi": "सामान्यतः वर्ष में एक चक्र; 2027 में दो: नियमित (प्रारंभिक 24 जनवरी 2027) और विशेष (प्रारंभिक 2 मई 2027), दोनों संभावित।"
+   "en": "Usually one cycle a year; two in 2027: regular (Prelims 7 February 2027, official) and special (Prelims 2 May 2027, tentative).",
+   "hi": "सामान्यतः वर्ष में एक चक्र; 2027 में दो: नियमित (प्रारंभिक 7 फ़रवरी 2027, आधिकारिक) और विशेष (प्रारंभिक 2 मई 2027, संभावित)।"
   },
   "posts": {
    "cycle": "2026 (Advt 29/2025, 31.12.2025)",

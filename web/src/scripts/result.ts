@@ -1,6 +1,6 @@
 // Scoring and the result screen shared by the mock test, OMR mode and practice.
 import { blockNames, pickBlocks } from './choice.ts';
-import { bi, esc, LETTERS, NOT_ATTEMPTED, round2, fmtTime, tr, type Bi, type Item, type PaperData, type Question } from './paper.ts';
+import { BASE, bi, esc, LETTERS, NOT_ATTEMPTED, round2, fmtTime, tr, type Bi, type Item, type PaperData, type Question } from './paper.ts';
 
 export type Answers = (number | null)[];
 
@@ -155,6 +155,27 @@ export function summaryHtml(paper: PaperData, o: Outcome, seconds: number | null
     ${stat(tr('Wrong', 'गलत'), String(o.wrong), 'bad')}
     ${stat(tr('Skipped', 'छोड़े'), String(o.skipped))}
     ${seconds !== null ? stat(tr('Time taken', 'लिया गया समय'), fmtTime(seconds)) : ''}
+  </div>`;
+}
+
+/** The three topics that cost the most marks, what wrong answers took away, and where to practise. */
+export function fixNext(paper: PaperData, o: Outcome): string {
+  const mpq = paper.marks_per_question;
+  const neg = paper.negative_marking;
+  if (o.right + o.wrong === 0 || o.right === o.right + o.wrong + o.skipped) return '';
+  const cost = round2(o.wrong * neg);
+  const worst = o.topics
+    .map((t) => ({ ...t, lost: round2((t.total - t.right) * mpq + (t.attempted - t.right) * neg) }))
+    .filter((t) => t.lost > 0)
+    .sort((a, b) => b.lost - a.lost || a.right / a.total - b.right / b.total)
+    .slice(0, 3);
+  const base = `${BASE}/${encodeURIComponent(paper.exam)}/practice/topic/?topic=`;
+  // With one of four options ruled out, a guess is right one time in three.
+  const guess = o.skipped > 0 && neg > 0 && mpq / 3 > (neg * 2) / 3 && paper.sections[0]?.questions[0]?.options.length === 4;
+  return `<div class="panel fix-next"><h2 class="h-sm">${bi(tr('What to fix next', 'अब क्या सुधारें'))}</h2>
+    ${cost ? `<p>${bi(tr(`Wrong answers took away ${cost} marks. Without that you would be at ${round2(o.score + cost)}.`, `गलत उत्तरों से ${cost} अंक कटे। ये न कटते तो स्कोर ${round2(o.score + cost)} होता।`))}</p>` : ''}
+    <ol class="fix-list">${worst.map((t) => `<li><span><strong>${bi(t.topic)}</strong> <span class="muted small">${bi(tr(`${t.right} of ${t.total} right, ${t.lost} marks missed`, `${t.total} में से ${t.right} सही, ${t.lost} अंक छूटे`))}</span></span><a class="btn" href="${esc(base + encodeURIComponent(t.topic.en))}">${bi(tr('Practise', 'अभ्यास करें'))}</a></li>`).join('')}</ol>
+    ${guess ? `<p class="muted small">${bi(tr(`You left ${o.skipped} blank. If you can rule out even one option, answering gains marks on average.`, `आपने ${o.skipped} प्रश्न छोड़े। एक भी विकल्प हटा सकें, तो उत्तर देने से औसतन अंक बढ़ते हैं।`))}</p>` : ''}
   </div>`;
 }
 

@@ -64,7 +64,8 @@ pub(crate) async fn require_admin(state: &AppState, headers: &HeaderMap) -> ApiR
 
 pub(crate) fn require_automation(state: &AppState, headers: &HeaderMap) -> ApiResult<()> {
     let key = headers.get("x-automation-key").and_then(|v| v.to_str().ok()).unwrap_or("");
-    if state.cfg.automation_key.is_empty() || key != state.cfg.automation_key {
+    // Compared as hashes, so the time taken says nothing about how much of a guess was right.
+    if state.cfg.automation_key.is_empty() || auth::token_key(key) != auth::token_key(&state.cfg.automation_key) {
         return Err(ApiError::forbidden("bad automation key"));
     }
     Ok(())
@@ -235,7 +236,8 @@ pub async fn me(State(state): State<AppState>, headers: HeaderMap) -> ApiResult<
         .await
         .map_err(ApiError::internal)?;
     let email = email.filter(|e| !e.is_empty());
-    Ok(Json(json!({ "role": user.role, "name": user.name, "phone": user.phone, "email": email, "google": google, "password": hash.starts_with("$argon2"), "passes": exams, "packs": packs })))
+    let subs = crate::subs::list(&state, user.phone.as_deref()).await;
+    Ok(Json(json!({ "subs": subs, "role": user.role, "name": user.name, "phone": user.phone, "email": email, "google": google, "password": hash.starts_with("$argon2"), "passes": exams, "packs": packs })))
 }
 
 #[derive(Deserialize)]
@@ -279,8 +281,12 @@ pub struct LeadReq {
     consent: bool,
 }
 
-pub async fn create_lead(State(state): State<AppState>, Json(req): Json<LeadReq>) -> ApiResult<Json<Value>> {
+pub async fn create_lead(State(state): State<AppState>, ConnectInfo(addr): ConnectInfo<SocketAddr>, headers: HeaderMap, Json(req): Json<LeadReq>) -> ApiResult<Json<Value>> {
     let phone = auth::normalize_phone(&req.phone).ok_or_else(|| ApiError::bad("enter a valid 10-digit mobile number"))?;
+    // A lead leads to WhatsApp messages: nobody should be able to sign up strangers in bulk.
+    if !state.limits.allow(&format!("lead:{}", client_ip(&headers, &addr)), 20, 3600) || !state.limits.allow(&format!("lead-phone:{phone}"), 5, 3600) {
+        return Err(ApiError(StatusCode::TOO_MANY_REQUESTS, "too many tries, wait a while".into()));
+    }
     if !content::valid_exam(&req.exam) {
         return Err(ApiError::bad("unknown exam"));
     }
@@ -292,14 +298,16 @@ pub async fn create_lead(State(state): State<AppState>, Json(req): Json<LeadReq>
     }
     let name = req.name.as_deref().map(str::trim).filter(|n| !n.is_empty()).map(|n| n.chars().take(80).collect::<String>());
     let t = now();
-    sqlx::query(
+    let alert = format!("New lead: {} {phone}, {}", name.as_deref().unwrap_or(""), req.exam);
+    let new: bool = sqlx::query_scalar(
         "INSERT INTO leads (phone, name, exam, score, total, source, consent, followup_step, next_followup_at, created_at)
          VALUES ($1, $2, $3, $4, $5, $6, true, 0, $7, $7)
          ON CONFLICT (phone, exam) DO UPDATE SET
             name = COALESCE(EXCLUDED.name, leads.name),
             score = COALESCE(EXCLUDED.score, leads.score),
             total = COALESCE(EXCLUDED.total, leads.total),
-            consent = true",
+            consent = true
+         RETURNING created_at = $7 AND (xmax = 0)",
     )
     .bind(&phone)
     .bind(name)
@@ -308,9 +316,12 @@ pub async fn create_lead(State(state): State<AppState>, Json(req): Json<LeadReq>
     .bind(req.total)
     .bind(&req.source)
     .bind(t)
-    .execute(db(&state))
+    .fetch_one(db(&state))
     .await
     .map_err(ApiError::internal)?;
+    if new {
+        crate::alerts::owner(&state, alert);
+    }
     Ok(Json(json!({ "ok": true })))
 }
 
@@ -328,11 +339,15 @@ pub struct AttemptReq {
 
 pub async fn create_attempt(
     State(state): State<AppState>,
+    ConnectInfo(addr): ConnectInfo<SocketAddr>,
     headers: HeaderMap,
     Json(req): Json<AttemptReq>,
 ) -> ApiResult<Json<Value>> {
-    if !content::valid_exam(&req.exam) || req.paper.len() > 64 || req.answers.len() > 400 {
+    if !content::valid_exam(&req.exam) || req.paper.len() > 64 || req.answers.len() > 400 || req.topics.to_string().len() > 20_000 || !req.score.is_finite() || !req.total.is_finite() {
         return Err(ApiError::bad("invalid attempt"));
+    }
+    if !state.limits.allow(&format!("attempt:{}", client_ip(&headers, &addr)), 120, 3600) {
+        return Err(ApiError(StatusCode::TOO_MANY_REQUESTS, "too many tries, wait a while".into()));
     }
     let detail = req.detail.filter(|d| d["q"].as_array().is_some_and(|q| q.len() <= 400) && d.to_string().len() <= 60_000);
     let user_id = auth::current_user(&state, &headers).await.map(|u| u.id);
@@ -589,7 +604,10 @@ pub(crate) const PRODUCT_FACTS: &str = r#"PRODUCT FACTS (the only facts you may 
 - Exams covered: BPSC TRE 4.0 (Bihar school teacher recruitment), BPSC CCE Prelims, MPPSC State Service Prelims, RPSC RAS Prelims, Bihar STET, CTET, CG TET. Dates: only from LIVE EXAM STATUS.
 - Pages on this site: Pricing, Account, Progress (score trend, time on each question, weak topics), Contact, Refund policy; and for each exam: topic practice, mock tests, previous-year papers, study plan.
 - What students get: a free 20-question set per exam (no sign-up); practice mode with instant explanations; full mock tests that work like the real exam (timer, sections, question palette, mark for review, negative marking only in exams that have it, section- and topic-wise results); an OMR practice mode; a printable sample paper; a most-probable question paper chosen by topic weight from past-paper analysis.
-- Packs (one-time payment on the website, each opens for a year). Every exam has 8 full mocks and 10 sample papers (MPPSC: 10 GS mocks and 3 CSAT papers instead of 8 mocks). Every pack includes previous-year papers with official answer keys where we have them (none yet for CG TET). Per exam: 2-month fast-track ₹499 (8 full mocks, 2-month study plan); 3-month fast-track ₹999 (8 mocks, 10 sample papers, all topic-wise practice, 3-month study plan); Most-probable set ₹699 (NOT sold for CTET and Bihar STET; the most-probable paper with solutions; based on past-paper analysis, actual questions may differ); Complete bundle ₹1,499 (everything for that exam; for CTET and Bihar STET there is no most-probable set, so it holds the same as the ₹999 pack: tell the student to take ₹999). Two-exam bundles: TRE + CTET ₹799, TRE + STET ₹799 (everything for both exams).
+- Packs for every exam except MPPSC are one-time payments and open for a year. Every pack includes previous-year papers with official answer keys where we have them (none yet for CG TET).
+- MPPSC packs are monthly, paid by UPI Autopay or card: the same amount is charged every month until the student cancels (at most 12 months). Always say "per month" with these prices. To cancel: Account page, "Stop autopay"; the pack stays open until the end of the month already paid.
+- MPPSC packs: 7 February Crash Pack ₹499 per month (10 GS mocks, 10 CSAT mocks, 10 unit tests, 2 MP Special sets, a 37-question current affairs update for October to December 2026, older mocks and revision papers as extra practice, all topic-wise practice, a most-probable paper, past papers and a day-by-day plan that ends on exam day); Mains ₹999 per month (6 written papers with model answers); Prelims + Mains ₹1,299 per month (both).
+- All other exams have 8 full mocks and 10 sample papers. Per exam: 2-month fast-track ₹499 (8 full mocks, 2-month study plan); 3-month fast-track ₹999 (8 mocks, 10 sample papers, all topic-wise practice, 3-month study plan); Most-probable set ₹699 (NOT sold for CTET and Bihar STET; the most-probable paper with solutions; based on past-paper analysis, actual questions may differ); Complete bundle ₹1,499 (everything for that exam; for CTET and Bihar STET there is no most-probable set, so it holds the same as the ₹999 pack: tell the student to take ₹999). Two-exam bundles: TRE + CTET ₹799, TRE + STET ₹799 (everything for both exams).
 - Refund: 7-day refund policy (details on the refund page).
 - Questions are written in the pattern of official past papers and checked before going live. Hindi and English.
 "#;
@@ -771,6 +789,9 @@ fn followup_message(site: &str, exam: &str, name: Option<&str>, step: i64) -> Op
         )),
         2 => Some(format!(
             "असली परीक्षा जैसा अनुभव चाहिए? हमारे मॉक टेस्ट में टाइमर, सेक्शन और OMR अभ्यास है। सैंपल देखें: {free}"
+        )),
+        3 if exam == "mppsc" => Some(format!(
+            "7 फ़रवरी की परीक्षा तक की पूरी तैयारी: क्रैश पैक ₹499 प्रति माह, कभी भी बंद करें। पैक यहाँ देखें: {price}\nकोई सवाल हो तो जवाब दें।"
         )),
         3 => Some(format!(
             "पिछले वर्षों के प्रश्नपत्रों के विश्लेषण से बना Most-probable सेट ₹699 में उपलब्ध है। पूरा पैक और बंडल यहाँ देखें: {price}\nकोई सवाल हो तो जवाब दें।"

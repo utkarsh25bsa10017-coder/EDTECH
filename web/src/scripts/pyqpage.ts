@@ -1,6 +1,6 @@
 // /<exam>/pyq/: previous-year papers. The list is public; PDFs and answers need a pack.
 import { apiBase } from './api.ts';
-import { config } from './config.ts';
+import { config, priceBi } from './config.ts';
 import { openExternal } from './native.ts';
 import { initPrefs } from './prefs.ts';
 import { api, BASE, bi, errorPanel, esc, signInHref, tr, type Bi } from './study.ts';
@@ -40,10 +40,11 @@ export async function initPyq(box = document.querySelector<HTMLElement>('[data-p
     box.innerHTML = errorPanel(e);
     return initPrefs(box);
   }
-  const c = config().tiers.fast2;
+  const tier = exam === 'mppsc' ? 'crash' : 'fast2';
+  const c = config().tiers[tier];
   const lock = data.locked
     ? `<div class="panel unlock-note"><div><p class="unlock-h">${bi(tr('Included in every pack for this exam.', 'इस परीक्षा के हर पैक में शामिल।'))}</p></div>
-      <div class="row-actions"><a class="btn btn-primary" href="${BASE}/buy/?exam=${exam}&tier=fast2">${bi(tr(`Buy now · ₹${c?.price}`, `अभी खरीदें · ₹${c?.price}`))}</a><a class="btn btn-quiet" href="${BASE}/pricing/?exam=${exam}">${bi(tr('Compare packs', 'पैक की तुलना'))}</a><a class="btn btn-quiet" href="${esc(signInHref())}">${bi(tr('Sign in', 'साइन इन करें'))}</a></div></div>`
+      <div class="row-actions"><a class="btn btn-primary" href="${BASE}/buy/?exam=${exam}&tier=${tier}&go=1">${bi(tr(`Buy now · ${priceBi(c).en}`, `अभी खरीदें · ${priceBi(c).hi}`))}</a><a class="btn btn-quiet" href="${BASE}/pricing/?exam=${exam}">${bi(tr('Compare packs', 'पैक की तुलना'))}</a><a class="btn btn-quiet" href="${esc(signInHref())}">${bi(tr('Sign in', 'साइन इन करें'))}</a></div></div>`
     : '';
   const item = (p: Pyq) => {
     const tag = p.solved

@@ -1,14 +1,43 @@
 ---
+// Shown by Vercel and by the API server for any address that doesn't exist.
 import Base from '../layouts/Base.astro';
 import L from '../components/L.astro';
-import { href } from '../lib/url.ts';
+import { EXAMS, EXAM_INFO, papersFor } from '../lib/exams.ts';
+import { examUrl, href, modeUrl, pricingUrl } from '../lib/url.ts';
+const first = papersFor('mppsc')[0];
 ---
-<Base title="Page not found" noindex>
-  <section class="container narrow page-pad">
-    <div class="panel">
-      <h1><L en="Page not found" hi="पेज नहीं मिला" /></h1>
-      <p><L en="The link may be old. Pick your exam from the home page." hi="लिंक पुराना हो सकता है। होम पेज से अपनी परीक्षा चुनें।" /></p>
-      <a class="btn btn-primary" href={href('/')}><L en="Go home" hi="होम पर जाएं" /></a>
-    </div>
+<Base title="Page not found" noindex page="404">
+  <section class="container narrow home-hero">
+    <p class="nf-code" aria-hidden="true">404</p>
+    <h1><L en="This page isn't here" hi="यह पेज यहां नहीं है" /></h1>
+    <p class="sub"><L en="The link may be old or mistyped. Your account and scores are safe." hi="लिंक पुराना या गलत हो सकता है। आपका खाता और स्कोर सुरक्षित हैं।" /></p>
+    {EXAMS.map((e) => (
+      <a class="btn btn-primary btn-lg btn-block" href={examUrl(e)} data-nf-exam={e} hidden><L en={`Go to ${EXAM_INFO[e].short.en}`} hi={`${EXAM_INFO[e].short.hi} पर जाएं`} /></a>
+    ))}
+    <a class="btn btn-primary btn-lg btn-block" href={href('/')} data-nf-home><L en="Go to the home page" hi="होम पेज पर जाएं" /></a>
+  </section>
+  <section class="container narrow block">
+    <ul class="rows panel">
+      <li data-nf-dash hidden><a href={href('/dashboard/')}><span><strong><L en="My dashboard" hi="मेरा डैशबोर्ड" /></strong><span class="muted"><L en="Your packs, tests and plan" hi="आपके पैक, टेस्ट और योजना" /></span></span><span class="chev" aria-hidden="true">›</span></a></li>
+      <li><a href={first ? modeUrl('mppsc', first.id, 'test') : href('/mppsc/')}><span><strong><L en="Free MPPSC test" hi="मुफ़्त एमपीपीएससी टेस्ट" /></strong><span class="muted"><L en="20 questions, no sign-up" hi="20 प्रश्न, साइन-अप नहीं" /></span></span><span class="chev" aria-hidden="true">›</span></a></li>
+      <li><a href={pricingUrl()}><span><strong><L en="Packs" hi="पैक" /></strong><span class="muted"><L en="Prices and what each one holds" hi="कीमत और हर पैक में क्या है" /></span></span><span class="chev" aria-hidden="true">›</span></a></li>
+      <li><a href={href('/other-exams/')}><span><strong><L en="All exams" hi="सभी परीक्षाएं" /></strong></span><span class="chev" aria-hidden="true">›</span></a></li>
+    </ul>
   </section>
 </Base>
+<script>
+  import { cachedPacks } from '../scripts/api.ts';
+  // An address under an exam leads back to that exam.
+  const hit = [...document.querySelectorAll<HTMLElement>('[data-nf-exam]')].find((a) => location.pathname.split('/').includes(a.dataset.nfExam!));
+  if (hit) {
+    hit.hidden = false;
+    document.querySelector('[data-nf-home]')!.classList.remove('btn-primary');
+  }
+  if (cachedPacks().length) document.querySelector<HTMLElement>('[data-nf-dash]')!.hidden = false;
+</script>
+<style>
+  .nf-code { font-size: 4rem; font-weight: 800; line-height: 1; margin: 0 0 0.5rem; color: var(--accent); }
+  [data-nf-exam][hidden], [data-nf-dash][hidden] { display: none; }
+  [data-nf-dash][hidden] + li { border-top: 0; }
+  .home-hero .btn + .btn { margin-top: 0.6rem; }
+</style>

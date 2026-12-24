@@ -106,6 +106,7 @@ export async function initAccount() {
           })
           .join('')
       : `<li class="muted">${bi('No packs yet. Your purchases appear here once the payment is confirmed.', 'अभी कोई पैक नहीं। भुगतान की पुष्टि होते ही आपकी खरीद यहां दिखेगी।')}</li>`;
+    drawSubs(m);
     const admin = meEl.querySelector<HTMLElement>('[data-me-admin]');
     // Removed, not just hidden: students never get an admin link in the page.
     if (m.role !== 'admin') admin?.remove();
@@ -113,6 +114,49 @@ export async function initAccount() {
     const dash = meEl.querySelector<HTMLElement>('[data-me-dash]');
     if (dash) dash.hidden = !(passes.length || m.role === 'admin');
   }
+
+  // Monthly packs: what is charged next, and one button to stop it.
+  function drawSubs(m: Me) {
+    const subs = m.subs ?? [];
+    meEl.querySelector<HTMLElement>('[data-me-subs]')!.hidden = !subs.length;
+    const day = (t: number | null, hi: boolean) => (t ? new Date(t * 1000).toLocaleDateString(hi ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
+    meEl.querySelector('[data-sub-list]')!.innerHTML = subs
+      .map((s) => {
+        const n = config().tiers[s.tier as TierId]?.name ?? { en: s.tier, hi: s.tier };
+        const over = s.status === 'cancelled' || s.status === 'completed';
+        const late = s.status === 'pending' || s.status === 'halted';
+        const [en, hi] = [day(s.current_end, false), day(s.current_end, true)];
+        const line = over
+          ? bi(`Autopay is off. Open until ${en}.`, `ऑटोपे बंद है। ${hi} तक खुला है।`)
+          : late
+            ? bi(`The bank refused the last payment of ₹${s.price}. Check your UPI app or balance.`, `₹${s.price} का पिछला भुगतान बैंक ने रोक दिया। अपना यूपीआई ऐप या बैलेंस देखें।`)
+            : bi(`₹${s.price} every month. Next payment on ${en}.`, `हर महीने ₹${s.price}। अगला भुगतान ${hi} को।`);
+        return `<li class="sub-item"><span><strong>${bi(esc(n.en), esc(n.hi))}</strong><span class="muted small">${line}</span></span>${over ? '' : `<button class="btn" type="button" data-stop="${esc(s.id)}">${bi('Stop autopay', 'ऑटोपे बंद करें')}</button>`}</li>`;
+      })
+      .join('');
+  }
+  meEl.querySelector('[data-sub-list]')!.addEventListener('click', async (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-stop]');
+    if (!b) return;
+    // A second tap confirms, so a slip doesn't end the pack.
+    if (!b.dataset.sure) {
+      b.dataset.sure = '1';
+      b.innerHTML = bi('Tap again to stop', 'बंद करने के लिए फिर दबाएं');
+      return;
+    }
+    const err = meEl.querySelector<HTMLElement>('[data-sub-err]')!;
+    err.hidden = true;
+    b.disabled = true;
+    try {
+      await api('/api/checkout/cancel', { body: { subscription_id: b.dataset.stop } });
+      const m = await me();
+      if (m) drawSubs(m);
+    } catch {
+      b.disabled = false;
+      err.hidden = false;
+      err.innerHTML = bi('Could not stop autopay. Please try again, or stop it in your UPI app.', 'ऑटोपे बंद नहीं हो सका। फिर कोशिश करें, या अपने यूपीआई ऐप से बंद करें।');
+    }
+  });
 
   // Sign in <-> create account
   const views = root.querySelectorAll<HTMLElement>('[data-view]');

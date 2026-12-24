@@ -33,7 +33,7 @@ function toolbar(examHref: string, extra = ''): string {
     <label class="inline-field"><span>${bi(tr('Language', 'भाषा'))}</span>
       <select data-lang-select>${opt('both', 'हिन्दी + English')}${opt('hi', 'हिन्दी')}${opt('en', 'English')}</select></label>
     ${extra}
-    <button class="btn btn-primary" type="button" onclick="window.print()">${bi(tr('Print / save as PDF', 'प्रिंट / पीडीएफ़ सहेजें'))}</button>
+    <button class="btn btn-primary" type="button" data-print>${bi(tr('Print / save as PDF', 'प्रिंट / पीडीएफ़ सहेजें'))}</button>
   </div>`;
 }
 

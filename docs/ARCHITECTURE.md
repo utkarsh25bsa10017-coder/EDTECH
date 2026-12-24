@@ -134,3 +134,24 @@ Anthropic (chatbot, filter agent), Meta WhatsApp Cloud API, Razorpay, ElevenLabs
 ## Secrets
 
 Live in `.env` files on the server (gitignored); `*.env.example` files list the names only. That covers `DATABASE_URL`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ANTHROPIC_API_KEY`, `META_*`, `RAZORPAY_*`, `ELEVENLABS_API_KEY`, `HIGGSFIELD_API_KEY` and `AUTOMATION_KEY`. Never commit a real value.
+
+## Turning on payments
+
+1. In the Razorpay dashboard (Settings, API keys) create a key. Put the id and secret in `server/.env` as `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`.
+2. Make up a long random webhook secret and save it as `RAZORPAY_WEBHOOK_SECRET`.
+3. In the dashboard (Settings, Webhooks) add `<site>/api/webhooks/razorpay` with that same secret and the events `payment.captured`, `order.paid`, `refund.processed` and every `subscription.*` event.
+4. Set payment capture to automatic, then restart the API. Until all three values are set, Pay answers "not available right now" and nobody is charged.
+
+MPPSC packs are monthly Razorpay Subscriptions (`server/src/subs.rs`): ask Razorpay to enable Subscriptions with UPI Autopay on the account, and turn on Flash Checkout (Account & Settings, Checkout Features). Plans are created by the server the first time a pack is bought. Packs for other exams are one-time payments.
+
+## Admins and alerts
+
+- `ADMIN_GOOGLE_EMAILS` in `server/.env`: these Google accounts get the admin panel when they sign in with Google.
+- WhatsApp alerts to the owner (new lead, payment, failed mandate): set `OWNER_WHATSAPP`, `WHATSAPP_PHONE_NUMBER_ID` and `WHATSAPP_TOKEN`, and get the template described in `server/src/alerts.rs` approved. The sending number must be a different one.
+
+## Limits and database access
+
+- `server/src/limits.rs`: per visitor and minute 240 reads and 60 writes; 6,000 a minute per connecting machine. Leads 20 an hour, attempts 120 an hour. Sign-in, sign-up and checkout have their own. Signed payment and WhatsApp webhooks are exempt. Counters live in memory, so a restart clears them.
+- Request bodies are capped at 256 KB. Admin sessions last one day, student sessions 30.
+- `server/src/db.rs` turns on row security for every table and takes all rights away from Supabase's public roles (`anon`, `authenticated`) at each start. Queries stop after 30 seconds.
+- Every built page carries a `<meta>` policy listing the hashes of its own inline scripts (`web/astro.config.mjs`). Don't use `onclick=` attributes: they are blocked.

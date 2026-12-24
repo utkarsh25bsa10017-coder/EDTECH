@@ -2,11 +2,12 @@
 import Base from '../layouts/Base.astro';
 import L from '../components/L.astro';
 import Dates from '../components/Dates.astro';
+import BuyNow from '../components/BuyNow.astro';
 import PackList from '../components/PackList.astro';
 import { papersFor } from '../lib/exams.ts';
 import { href, modeUrl } from '../lib/url.ts';
 import { MPPSC } from '../lib/mppsc.ts';
-import { MAINS_INFO, TIER_INFO, rupees } from '../lib/pricing.ts';
+import { MPPSC_INFO, priceLabel } from '../lib/pricing.ts';
 import { DESCRIPTION, SITE_NAME } from '../config.ts';
 
 const first = papersFor('mppsc')[0];
@@ -16,6 +17,7 @@ const faq = [
   { q: { en: 'Is everything in Hindi?', hi: 'क्या सब कुछ हिन्दी में है?' }, a: { en: 'Yes. Questions are in Hindi and English, and you can switch any time. Language papers stay in their own language.', hi: 'हां। प्रश्न हिन्दी और अंग्रेज़ी में हैं, कभी भी बदल सकते हैं। भाषा के प्रश्न अपनी भाषा में रहते हैं।' } },
   { q: { en: 'Who writes the questions?', hi: 'प्रश्न कौन बनाता है?' }, a: { en: 'They are original, written with AI help after studying past papers, and checked by software and a second AI pass. They can still contain mistakes: report one and we fix it within 24 hours.', hi: 'प्रश्न मौलिक हैं। पिछले प्रश्नपत्र देखकर एआई की मदद से लिखे गए और सॉफ़्टवेयर व दोबारा एआई से जांचे गए हैं। फिर भी गलती हो सकती है: बताइए, हम 24 घंटे में सुधारेंगे।' } },
   { q: { en: 'Are Mains answers checked by a teacher?', hi: 'क्या मुख्य परीक्षा के उत्तर शिक्षक जांचते हैं?' }, a: { en: 'No. You get a model answer and a checklist, and you mark your own answer.', hi: 'नहीं। आपको आदर्श उत्तर और जांच सूची मिलती है, और आप खुद अंक देते हैं।' } },
+  { q: { en: 'How does the monthly payment work?', hi: 'मासिक भुगतान कैसे होता है?' }, a: { en: 'You approve UPI Autopay once. The same amount is charged every month until you stop it, for at most 12 months. Stop it any time in your account: the pack stays open for the month you paid for.', hi: 'आप यूपीआई ऑटोपे एक बार मंज़ूर करते हैं। जब तक आप बंद न करें, हर महीने वही राशि कटती है, ज़्यादा से ज़्यादा 12 महीने। खाते से कभी भी बंद करें: जिस महीने का भुगतान हो चुका है, उतने दिन पैक खुला रहेगा।' } },
   { q: { en: 'What if I want my money back?', hi: 'पैसे वापस चाहिए तो?' }, a: { en: 'Ask within 7 days of buying. The refund policy has the details.', hi: 'खरीद के 7 दिन के भीतर बताएं। विवरण रिफ़ंड नीति में है।' } },
 ];
 ---
@@ -23,22 +25,23 @@ const faq = [
   <section class="container narrow home-hero">
     <h1><L en="MPPSC practice, in Hindi and English" hi="एमपीपीएससी की तैयारी, हिन्दी और अंग्रेज़ी में" /></h1>
     <p class="sub"><L en="Full tests in the current exam pattern. Every answer explained." hi="मौजूदा परीक्षा पैटर्न पर पूरे टेस्ट। हर उत्तर की व्याख्या।" /></p>
-    <a class="btn btn-primary btn-lg btn-block" href={first ? modeUrl('mppsc', first.id, 'test') : href('/mppsc/')}><L en="Take a free test" hi="मुफ़्त टेस्ट दें" /></a>
+    <BuyNow />
+    <a class="btn btn-lg btn-block" href={first ? modeUrl('mppsc', first.id, 'test') : href('/mppsc/')}><L en="Take a free test" hi="मुफ़्त टेस्ट दें" /></a>
     <p class="muted center"><L en="20 questions. No sign-up." hi="20 प्रश्न। साइन-अप नहीं।" /></p>
   </section>
 
   <section class="container narrow block">
     <h2><L en="Choose your stage" hi="अपना चरण चुनें" /></h2>
     <div class="stages">
-      <a class="panel stage" href={href('/mppsc/')}>
-        <h3><L en="Prelims" hi="प्रारंभिक परीक्षा" /></h3>
-        <p><L en={`${MPPSC.gsMocks} GS tests, ${MPPSC.csatMocks} CSAT tests, topic practice`} hi={`${MPPSC.gsMocks} सामान्य अध्ययन टेस्ट, ${MPPSC.csatMocks} सीसैट टेस्ट, विषयवार अभ्यास`} /></p>
-        <span class="stage-go"><L en={`From ${rupees(TIER_INFO.fast2.price)}`} hi={`${rupees(TIER_INFO.fast2.price)} से`} /></span>
-      </a>
       <a class="panel stage" href={href('/mppsc/mains/')}>
         <h3><L en="Mains" hi="मुख्य परीक्षा" /></h3>
         <p><L en={`${MPPSC.mainsPapers} written papers with model answers`} hi={`${MPPSC.mainsPapers} लिखित प्रश्नपत्र, आदर्श उत्तर सहित`} /></p>
-        <span class="stage-go">{rupees(MAINS_INFO.mains.price)}</span>
+        <span class="stage-go"><L t={priceLabel(MPPSC_INFO.mains)} /></span>
+      </a>
+      <a class="panel stage" href={href('/mppsc/')}>
+        <h3><L en="Prelims" hi="प्रारंभिक परीक्षा" /></h3>
+        <p><L en={`${MPPSC.gsMocks} GS tests, ${MPPSC.csatMocks} CSAT tests, ${MPPSC.unitTests} unit tests, topic practice`} hi={`${MPPSC.gsMocks} सामान्य अध्ययन टेस्ट, ${MPPSC.csatMocks} सीसैट टेस्ट, ${MPPSC.unitTests} इकाई टेस्ट, विषयवार अभ्यास`} /></p>
+        <span class="stage-go"><L t={priceLabel(MPPSC_INFO.crash)} /></span>
       </a>
     </div>
   </section>

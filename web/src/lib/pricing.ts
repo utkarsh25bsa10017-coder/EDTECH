@@ -4,8 +4,8 @@ import { MPPSC } from './mppsc.ts';
 import { href } from './url.ts';
 
 /**
- * The four packs for one exam, in the order they are shown (highest price first,
- * owner's call 7 Dec 2026), plus two two-exam
+ * The four packs for one exam (not MPPSC, which has its own below), highest price first
+ * (owner's call 7 Dec 2026), plus two two-exam
  * bundles. Prices and what each pack opens are enforced by
  * server/src/checkout.rs (PACKS, unlocks, plan_weeks): change both together.
  */
@@ -13,10 +13,10 @@ export const TIERS = ['complete', 'pass', 'probable', 'fast2'] as const;
 export type Tier = (typeof TIERS)[number];
 export const BUNDLES = ['tre-ctet', 'tre-stet'] as const;
 export type Bundle = (typeof BUNDLES)[number];
-export type Pack = Tier | Bundle | MainsPack;
-/** Written-paper packs, sold for MPPSC only (server/src/checkout.rs). */
-export const MAINS_PACKS = ['mains', 'prelims-mains'] as const;
-export type MainsPack = (typeof MAINS_PACKS)[number];
+export type Pack = Tier | Bundle | MppscPack;
+/** The packs sold for MPPSC, and only for MPPSC (server/src/checkout.rs). The four packs above are for the other exams. */
+export const MPPSC_PACKS = ['crash', 'mains', 'prelims-mains'] as const;
+export type MppscPack = (typeof MPPSC_PACKS)[number];
 
 /** Full mocks and sample papers in every exam (pipeline/assemble.py). */
 export const MOCKS = 8;
@@ -26,9 +26,9 @@ export const mocksFor = (exam: Exam) => (exam === 'mppsc' ? MPPSC.gsMocks : MOCK
 export const samplesFor = (exam: Exam) => (exam === 'mppsc' ? MPPSC.revision : SAMPLES);
 /** No most-probable set is sold for these (server/src/checkout.rs refuses it too). */
 export const NO_PROBABLE: readonly Exam[] = ['ctet', 'bihar-stet'];
-export const tiersFor = (exam: Exam): Tier[] => TIERS.filter((t) => t !== 'probable' || !NO_PROBABLE.includes(exam));
+export const tiersFor = (exam: Exam): Tier[] => (exam === 'mppsc' ? [] : TIERS).filter((t) => t !== 'probable' || !NO_PROBABLE.includes(exam));
 /** What to lead with on an exam's buy buttons. */
-export const leadTier = (exam: Exam): Tier => (NO_PROBABLE.includes(exam) ? 'pass' : 'complete');
+export const leadTier = (exam: Exam): Pack => (exam === 'mppsc' ? 'crash' : NO_PROBABLE.includes(exam) ? 'pass' : 'complete');
 
 export interface PackInfo {
   id: Pack;
@@ -36,6 +36,8 @@ export interface PackInfo {
   name: Bi;
   summary: Bi;
   includes: Bi[];
+  /** Charged every month through a mandate (server/src/checkout.rs `monthly`). */
+  monthly?: boolean;
 }
 export interface BundleInfo extends PackInfo {
   exams: Exam[];
@@ -116,10 +118,31 @@ const BOTH = [
   PLAN3,
 ];
 
-export const MAINS_INFO: Record<MainsPack, PackInfo> = {
+export const MPPSC_INFO: Record<MppscPack, PackInfo> = {
+  crash: {
+    id: 'crash',
+    price: 499,
+    monthly: true,
+    name: b('7 February Crash Pack', '7 फ़रवरी क्रैश पैक'),
+    summary: b('Everything for MPPSC Prelims, with a daily plan up to the exam.', 'एमपीपीएससी प्रारंभिक की हर चीज़, परीक्षा तक की रोज़ की योजना के साथ।'),
+    includes: [
+      b(`${MPPSC.gsMocks} GS full tests in the current exam pattern`, `मौजूदा परीक्षा पैटर्न पर ${MPPSC.gsMocks} सामान्य अध्ययन फ़ुल टेस्ट`),
+      b(`${MPPSC.csatMocks} CSAT full tests, with Hindi grammar`, `${MPPSC.csatMocks} सीसैट फ़ुल टेस्ट, हिन्दी व्याकरण सहित`),
+      b(`${MPPSC.unitTests} unit tests of 25 questions, 30 minutes each`, `${MPPSC.unitTests} इकाई टेस्ट: 25 प्रश्न, 30 मिनट`),
+      b(`${MPPSC.special} MP Special sets: history, geography and tribes of MP`, `${MPPSC.special} म.प्र. विशेष सेट: म.प्र. का इतिहास, भूगोल और जनजातियां`),
+      b(`Current affairs update, October to December 2026: ${MPPSC.caUpdate} questions`, `समसामयिकी अपडेट, अक्टूबर से दिसंबर 2026: ${MPPSC.caUpdate} प्रश्न`),
+      b('Day-by-day plan that ends the day before the exam', 'परीक्षा से एक दिन पहले तक की रोज़ की योजना'),
+      b('All topic-wise practice questions', 'सभी विषयवार अभ्यास प्रश्न'),
+      b('Most-probable set with solutions', 'संभावित प्रश्न सेट, हल के साथ'),
+      b(`${MPPSC.extra} harder practice tests and ${MPPSC.revision} revision papers`, `${MPPSC.extra} कठिन अभ्यास टेस्ट और ${MPPSC.revision} रिवीज़न पेपर`),
+      PYQ,
+      TREND,
+    ],
+  },
   mains: {
     id: 'mains',
     price: 999,
+    monthly: true,
     name: b('Mains', 'मुख्य परीक्षा'),
     summary: b('Written practice for all six Mains papers.', 'मुख्य परीक्षा के सभी छह प्रश्नपत्रों का लिखित अभ्यास।'),
     includes: [
@@ -131,10 +154,11 @@ export const MAINS_INFO: Record<MainsPack, PackInfo> = {
   },
   'prelims-mains': {
     id: 'prelims-mains',
-    price: 1999,
+    price: 1299,
+    monthly: true,
     name: b('Prelims + Mains', 'प्रारंभिक + मुख्य परीक्षा'),
-    summary: b('The Complete bundle and the Mains pack together.', 'कम्प्लीट बंडल और मुख्य परीक्षा पैक, एक साथ।'),
-    includes: [b('Everything in the Complete bundle', 'कम्प्लीट बंडल की हर चीज़'), b('Everything in the Mains pack', 'मुख्य परीक्षा पैक की हर चीज़')],
+    summary: b('The Crash Pack and the Mains pack together.', 'क्रैश पैक और मुख्य परीक्षा पैक, एक साथ।'),
+    includes: [b('Everything in the 7 February Crash Pack', '7 फ़रवरी क्रैश पैक की हर चीज़'), b('Everything in the Mains pack', 'मुख्य परीक्षा पैक की हर चीज़')],
   },
 };
 
@@ -158,20 +182,9 @@ export const BUNDLE_INFO: Record<Bundle, BundleInfo> = {
 };
 
 /** Pack contents as sold for one exam. */
-export const includesFor = (exam: Exam, t: Tier): Bi[] => (exam === 'mppsc' ? MPPSC_INCLUDES[t] : TIER_INFO[t].includes).filter((i) => !(t === 'complete' && NO_PROBABLE.includes(exam) && i.en.startsWith('Most-probable')));
+export const includesFor = (exam: Exam, t: Tier): Bi[] => TIER_INFO[t].includes.filter((i) => !(t === 'complete' && NO_PROBABLE.includes(exam) && i.en.startsWith('Most-probable')));
 
-const GS = b(`${MPPSC.gsMocks} GS mocks (Paper I), no repeated questions`, `${MPPSC.gsMocks} सामान्य अध्ययन मॉक (प्रश्नपत्र I), कोई प्रश्न दोहराया नहीं`);
-const CSAT = b(`${MPPSC.csatMocks} CSAT mocks (Paper II)`, `${MPPSC.csatMocks} सीसैट मॉक (प्रश्नपत्र II)`);
-const REV = b(`${MPPSC.revision} revision papers, made from the mock questions`, `${MPPSC.revision} रिवीज़न पेपर, मॉक के प्रश्नों से बने`);
-/** MPPSC has its own counts, and a CSAT paper the other exams don't have. */
-const MPPSC_INCLUDES: Record<Tier, Bi[]> = {
-  fast2: [GS, CSAT, PYQ, PLAN2, REPORT, PRINT],
-  pass: [b('Everything in the 2-month fast-track', '2 महीने के फ़ास्ट-ट्रैक की हर चीज़'), b('All topic-wise practice questions', 'सभी विषयवार अभ्यास प्रश्न'), REV, TREND, PLAN3],
-  probable: TIER_INFO.probable.includes,
-  complete: [GS, CSAT, b('All topic-wise practice questions', 'सभी विषयवार अभ्यास प्रश्न'), b('Most-probable set with solutions', 'संभावित प्रश्न सेट, हल के साथ'), REV, TREND, PYQ, PLAN3],
-};
-
-export const packInfo = (p: Pack): PackInfo => (p in TIER_INFO ? TIER_INFO[p as Tier] : p in MAINS_INFO ? MAINS_INFO[p as MainsPack] : BUNDLE_INFO[p as Bundle]);
+export const packInfo = (p: Pack): PackInfo => (p in TIER_INFO ? TIER_INFO[p as Tier] : p in MPPSC_INFO ? MPPSC_INFO[p as MppscPack] : BUNDLE_INFO[p as Bundle]);
 
 /** Checklist under the packs: true = included, false = not, text = included with a limit. */
 export interface Feature {
@@ -184,7 +197,6 @@ const M3 = b('3 months', '3 महीने');
 export const features = (exam: Exam): Feature[] => [
   { name: pyqLabel(exam), has: all },
   { name: b(`${mocksFor(exam)} full timed mock tests`, `${mocksFor(exam)} समयबद्ध फ़ुल मॉक टेस्ट`), has: { ...all, probable: false } },
-  ...(exam === 'mppsc' ? [{ name: CSAT, has: { ...all, probable: false } as const }] : []),
   { name: b('Study plan', 'अध्ययन योजना'), has: { fast2: M2, pass: M3, probable: false, complete: M3, bundle: M3 } },
   { name: b(`${SAMPLES} revision papers`, `${SAMPLES} रिवीज़न पेपर`), has: { ...all, fast2: false, probable: false } },
   { name: b('All topic-wise practice questions', 'सभी विषयवार अभ्यास प्रश्न'), has: { ...all, fast2: false, probable: false } },
@@ -202,16 +214,23 @@ export const BUNDLE_SAVING = TIER_INFO.pass.price + TIER_INFO.probable.price - T
 export const bundlesFor = (exam: Exam): Bundle[] => (exam === 'bpsc-tre' ? [] : BUNDLES.filter((x) => BUNDLE_INFO[x].exams.includes(exam)));
 
 /**
- * Every pack sold for an exam, highest price first (owner, 8 Dec 2026: ₹1,999, then ₹1,499, then the rest).
- * MPPSC `stage`: 'prelims' = Prelims packs + Prelims + Mains; 'mains' = Mains packs; none = all of them.
- * At equal prices a Prelims pack comes before a Mains pack and a bundle.
+ * Every pack sold for an exam, highest price first (owner, 8 Dec 2026).
+ * MPPSC `stage`: 'prelims' or 'mains' leaves out the other stage's single pack.
  */
 export function packsFor(exam: Exam, stage?: 'prelims' | 'mains'): Pack[] {
-  const mains: Pack[] = exam !== 'mppsc' ? [] : stage === 'prelims' ? ['prelims-mains'] : [...MAINS_PACKS];
-  const list: Pack[] = stage === 'mains' ? mains : [...tiersFor(exam), ...mains, ...bundlesFor(exam)];
+  const list: Pack[] = exam === 'mppsc' ? MPPSC_PACKS.filter((p) => (stage === 'prelims' ? p !== 'mains' : stage === 'mains' ? p !== 'crash' : true)) : [...tiersFor(exam), ...bundlesFor(exam)];
   return list.map((p, i) => ({ p, i })).sort((a, b) => packInfo(b.p).price - packInfo(a.p).price || a.i - b.i).map((x) => x.p);
 }
 
-export const buyUrl = (exam: Exam, tier: Pack) => href(`/buy/?exam=${exam}&tier=${tier}`);
+/** go=1 opens the payment window straight away (after sign-in, if needed): scripts/checkout.ts. */
+export const buyUrl = (exam: Exam, tier: Pack) => href(`/buy/?exam=${exam}&tier=${tier}&go=1`);
 
 export const rupees = (n: number) => `₹${n.toLocaleString('en-IN')}`;
+
+/** "₹499/month" for a monthly pack, "₹999" for the rest. */
+export const priceLabel = (p: PackInfo): Bi => (p.monthly ? b(`${rupees(p.price)}/month`, `${rupees(p.price)}/माह`) : b(rupees(p.price), rupees(p.price)));
+/** Shown next to every buy button. Autopay must never be a surprise. */
+export const PAY_NOTE = {
+  once: b('One payment, no subscription. 7-day refund policy.', 'एक बार भुगतान, कोई सब्सक्रिप्शन नहीं। 7 दिन की रिफ़ंड नीति।'),
+  monthly: b('Charged every month by UPI Autopay until you stop it. Stop any time in your account. 7-day refund policy.', 'जब तक आप बंद न करें, हर महीने यूपीआई ऑटोपे से भुगतान। खाते से कभी भी बंद करें। 7 दिन की रिफ़ंड नीति।'),
+};

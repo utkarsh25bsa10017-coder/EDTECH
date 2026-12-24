@@ -2,13 +2,13 @@
 // Buy bar that stays on screen on exam pages.
 import L from './L.astro';
 import { EXAM_INFO, type Exam } from '../lib/exams.ts';
-import { MOCKS, SAMPLES, TIER_INFO, buyUrl, leadTier, rupees } from '../lib/pricing.ts';
+import { MOCKS, SAMPLES, buyUrl, leadTier, packInfo, rupees } from '../lib/pricing.ts';
 
 interface Props {
   exam: Exam;
 }
 const { exam } = Astro.props;
-const t = TIER_INFO[leadTier(exam)];
+const t = packInfo(leadTier(exam));
 ---
 <aside class="buybar no-buyer" data-buybar aria-label="Buy">
   <div class="buybar-in">

@@ -6,7 +6,7 @@ import { leadHtml, wireLead } from './lead.ts';
 import { answerCount, blockNames, choiceOf, choiceRules, choiceShort, pickBlocks } from './choice.ts';
 import { bi, both, esc, fmtTime, forget, items, LETTERS, load, round2, save, tr, type Item, type PaperData } from './paper.ts';
 import { detailOf, QTimer } from './qtimer.ts';
-import { attemptBody, difficultyTable, score, sectionTable, solutionsHtml, summaryHtml, topicTable, wireSolutionFilter } from './result.ts';
+import { attemptBody, difficultyTable, fixNext, score, sectionTable, solutionsHtml, summaryHtml, topicTable, wireSolutionFilter } from './result.ts';
 
 type Status = 'nv' | 'na' | 'a' | 'm' | 'am';
 
@@ -543,6 +543,7 @@ export function mountCbt(root: HTMLElement, paper: PaperData, opts: CbtOptions) 
         </div>
       </div>
       ${paper.free ? `<div data-lead-slot>${leadHtml(paper.exam, 'r', o)}</div>` : ''}
+      ${fixNext(paper, o)}
       <div class="panel">${sectionTable(o)}${difficultyTable(list, r.answers, o.off)}${topicTable(o)}</div>
       <div class="panel">${solutionsHtml(list, r.answers, omr ? undefined : r.marked, ms ?? undefined, o.off)}</div>`;
     wireSolutionFilter(resultEl);

@@ -1,7 +1,7 @@
 // /buy/?exam=&tier=: sign in first (account page, then back here), one Pay
 // button, Razorpay Checkout. The server sets the amount and grants the pack.
 import { api, ApiError, dashHref, me, needsRegister, owns, type Me } from './api.ts';
-import { config, type TierId } from './config.ts';
+import { config, priceBi, type TierId } from './config.ts';
 import { bi, tr, type Bi } from './paper.ts';
 import { adsOk, savedUtm, track } from './track.ts';
 import { normalisePhone } from './lead.ts';
@@ -11,7 +11,9 @@ const BASE = import.meta.env.BASE_URL.replace(/\/+$/, '');
 const SDK = 'https://checkout.razorpay.com/v1/checkout.js';
 
 interface Order {
-  order_id: string;
+  /** One of the two: a single payment, or a monthly mandate. */
+  order_id?: string;
+  subscription_id?: string;
   key: string;
   amount: number;
   currency: string;
@@ -58,13 +60,17 @@ export async function initCheckout() {
   let tier = (qs.get('tier') ?? '') as TierId;
   if (!c.exams[exam] || !ids.includes(tier)) return location.replace(`${BASE}/pricing/`);
   if (tier === 'probable' && c.noProbable.includes(exam)) return location.replace(`${BASE}/pricing/?exam=${exam}`);
-  // Someone with the Prelims bundle only needs the Mains pack.
+  // MPPSC has its own packs: old links and the exam picker lead to the Prelims one.
+  const go = qs.get('go') === '1'; // from a Buy now button: open the payment window at once
+  const swap = () => exam === 'mppsc' && !c.tiers[tier].exams?.includes('mppsc');
+  if (swap()) return location.replace(`${BASE}/buy/?exam=mppsc&tier=crash${go ? '&go=1' : ''}`);
+  // Someone with a full Prelims pack only needs the Mains pack.
   const bundle = c.tiers[tier].exams;
   const mains = tier === 'mains' || tier === 'prelims-mains';
   if (bundle && !bundle.includes(exam)) exam = bundle[0];
 
   const here = () => `${BASE}/buy/?exam=${exam}&tier=${tier}`;
-  const toLogin = () => location.replace(`${BASE}/account/?next=${encodeURIComponent(here())}${needsRegister() ? '#register' : ''}`);
+  const toLogin = () => location.replace(`${BASE}/account/?next=${encodeURIComponent(here() + (go ? '&go=1' : ''))}${needsRegister() ? '#register' : ''}`);
 
   let user: Me | null;
   try {
@@ -91,17 +97,22 @@ export async function initCheckout() {
   function draw() {
     const t = c.tiers[tier];
     $('[data-name]').innerHTML = bi(t.name);
-    $('[data-price]').textContent = inr(t.price);
+    $('[data-price]').innerHTML = bi(priceBi(t));
+    root!.querySelectorAll<HTMLElement>('[data-monthly]').forEach((el) => (el.hidden = !t.monthly));
+    root!.querySelectorAll<HTMLElement>('[data-once]').forEach((el) => (el.hidden = !!t.monthly));
+    $('[data-mandate]').innerHTML = t.monthly ? bi(tr(`${inr(t.price)} today, then ${inr(t.price)} every month by UPI Autopay or card, until you stop it (at most 12 months).`, `आज ${inr(t.price)}, फिर हर महीने ${inr(t.price)} यूपीआई ऑटोपे या कार्ड से, जब तक आप बंद न करें (ज़्यादा से ज़्यादा 12 महीने)।`)) : '';
     $('[data-total]').textContent = inr(t.price);
-    $('[data-includes]').innerHTML = (c.includes[exam]?.[tier] ?? t.includes).filter((i) => bundle || !(c.noProbable.includes(exam) && i.en.startsWith('Most-probable'))).map((i) => `<li>${bi(i)}</li>`).join('');
+    $('[data-includes]').innerHTML = t.includes.filter((i) => bundle || !(c.noProbable.includes(exam) && i.en.startsWith('Most-probable'))).map((i) => `<li>${bi(i)}</li>`).join('');
     const basis = tier === 'prelims-mains' || tier === 'probable' || (tier === 'complete' && !c.noProbable.includes(exam)) || (!!bundle && !mains);
     $('[data-basis]').hidden = !basis;
     $('[data-upsell-box]').hidden = baseTier === 'complete' || !!bundle || c.noProbable.includes(exam);
     $('[data-exam-field]').hidden = !!bundle;
     const diff = c.tiers.complete.price - c.tiers[baseTier].price;
     $('[data-upsell-diff]').innerHTML = bi(tr(`+${inr(diff)}`, `+${inr(diff)}`));
-    const hasPrelims = tier === 'prelims-mains' && owns(user!, ['mppsc'], 'complete') && !owns(user!, ['mppsc'], 'mains');
-    if (hasPrelims) return location.replace(`${BASE}/buy/?exam=mppsc&tier=mains`);
+    // A monthly Crash Pack is replaced by Prelims + Mains (the server ends the old mandate), so only a
+    // one-time Prelims pack leads to Mains alone.
+    const hasPrelims = tier === 'prelims-mains' && owns(user!, ['mppsc'], 'crash') && !owns(user!, ['mppsc'], 'mains') && !user!.subs?.some((x) => x.tier === 'crash');
+    if (hasPrelims) return location.replace(`${BASE}/buy/?exam=mppsc&tier=mains${go ? '&go=1' : ''}`);
     // No number yet (Google or email sign-up): asked here, since packs follow it.
     $('[data-phone-field]').hidden = !!user!.phone;
     $('[data-phone-line]').hidden = !user!.phone;
@@ -109,13 +120,14 @@ export async function initCheckout() {
     const have = owns(user!, bundle ?? [exam], tier);
     $('[data-owned]').hidden = !have;
     payBtn.disabled = have || busy;
-    payBtn.innerHTML = busy ? bi(tr('Opening payment…', 'भुगतान खुल रहा है…')) : bi(tr(`Pay ${inr(t.price)}`, `${inr(t.price)} का भुगतान करें`));
+    payBtn.innerHTML = busy ? bi(tr('Opening payment…', 'भुगतान खुल रहा है…')) : bi(t.monthly ? tr(`Pay ${inr(t.price)} and start autopay`, `${inr(t.price)} दें और ऑटोपे शुरू करें`) : tr(`Pay ${inr(t.price)}`, `${inr(t.price)} का भुगतान करें`));
     history.replaceState(null, '', here());
   }
 
   picker.value = exam;
   picker.addEventListener('change', () => {
     exam = picker.value;
+    if (swap()) return location.assign(`${BASE}/buy/?exam=mppsc&tier=crash`);
     if (c.noProbable.includes(exam)) {
       upsell.checked = false;
       tier = baseTier;
@@ -145,10 +157,10 @@ export async function initCheckout() {
     for (let i = 0; i < 5; i++) {
       try {
         const v = await api<{ paid: boolean }>('/api/checkout/verify', {
-          body: { order_id: order.order_id, payment_id: r.razorpay_payment_id, signature: r.razorpay_signature },
+          body: { ...(order.subscription_id ? { subscription_id: order.subscription_id } : { order_id: order.order_id }), payment_id: r.razorpay_payment_id, signature: r.razorpay_signature },
         });
         if (v.paid) {
-          track('Purchase', { content_name: tier, content_category: exam, value: total, currency: 'INR' }, order.order_id);
+          track('Purchase', { content_name: tier, content_category: exam, value: total, currency: 'INR' }, order.subscription_id ?? order.order_id);
           return done(true);
         }
       } catch {
@@ -209,9 +221,7 @@ export async function initCheckout() {
     }
     const rzp = new window.Razorpay!({
       key: order.key,
-      order_id: order.order_id,
-      amount: order.amount,
-      currency: order.currency,
+      ...(order.subscription_id ? { subscription_id: order.subscription_id } : { order_id: order.order_id, amount: order.amount, currency: order.currency }),
       name: 'Prashnottar',
       description: `${t.name.en} · ${c.exams[exam].en}`,
       prefill: { name: order.name, contact: `+91${order.phone}` },
@@ -231,6 +241,11 @@ export async function initCheckout() {
   $('[data-loading]').hidden = true;
   $('[data-form]').hidden = false;
   draw();
+  if (go && !payBtn.disabled) {
+    // Google and email accounts have no number yet: ask for it, then one tap on Pay.
+    if (user.phone) payBtn.click();
+    else $<HTMLInputElement>('[data-phone-input]').focus();
+  }
   void loadSdk().catch(() => {}); // warm it up so Pay opens fast
 }
 
@@ -242,5 +257,5 @@ export function pendingPurchase(next: string | null): string {
   const t = c.tiers[(q.get('tier') ?? '') as TierId];
   const ex = c.exams[q.get('exam') ?? ''];
   if (!t || !ex) return '';
-  return `<p class="order-line"><span><strong>${bi(t.name)}</strong> <span class="muted">${t.exams ? '' : bi(ex)}</span></span><strong class="price">${inr(t.price)}</strong></p>`;
+  return `<p class="order-line"><span><strong>${bi(t.name)}</strong> <span class="muted">${t.exams ? '' : bi(ex)}</span></span><strong class="price">${bi(priceBi(t))}</strong></p>`;
 }

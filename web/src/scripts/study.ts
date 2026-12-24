@@ -48,7 +48,32 @@ export interface ListedPaper {
   /** Added 2 Dec 2026; an older API doesn't send them. */
   marks?: number;
   negative_marking?: number;
+  /** Heading to list it under, when its kind is not enough (MPPSC, pipeline/mppsc_crash.py). */
+  group?: string | null;
 }
+
+/** Headings for a list of papers, in the order they are shown. */
+export const GROUPS: Record<string, Bi> = {
+  mock: tr('Full mocks', 'फ़ुल मॉक'),
+  csat: tr('CSAT', 'सीसैट'),
+  topic: tr('Unit tests', 'इकाई टेस्ट'),
+  special: tr('MP Special and current affairs', 'म.प्र. विशेष और समसामयिकी'),
+  probable: tr('Most-probable sets', 'संभावित प्रश्न सेट'),
+  extra: tr('Extra practice', 'अतिरिक्त अभ्यास'),
+  sample: tr('Revision papers', 'रिवीज़न पेपर'),
+  pyq: tr('Past papers', 'पिछले प्रश्नपत्र'),
+  free: tr('Free sets', 'मुफ़्त सेट'),
+  mains: tr('Mains', 'मुख्य परीक्षा'),
+};
+export const groupOf = (p: ListedPaper): string => (p.free ? 'free' : p.group && p.group in GROUPS ? p.group : p.kind in GROUPS ? p.kind : 'mock');
+/** MPPSC Prelims has two papers, so its full mocks are named after Paper I. */
+export const groupName = (exam: string, g: string): Bi => (exam === 'mppsc' && g === 'mock' ? tr('GS tests', 'सामान्य अध्ययन') : GROUPS[g]);
+export const GROUP_NOTE: Record<string, Bi> = {
+  topic: tr('One test per syllabus unit. Many questions also appear in the extra practice tests.', 'पाठ्यक्रम की हर इकाई का एक टेस्ट। कई प्रश्न अतिरिक्त अभ्यास टेस्ट में भी हैं।'),
+  special: tr('Many MP Special questions also appear in the extra practice tests.', 'म.प्र. विशेष के कई प्रश्न अतिरिक्त अभ्यास टेस्ट में भी हैं।'),
+  extra: tr('Older and harder than the real paper. Take these after the main tests.', 'पुराने और असली पेपर से कठिन। मुख्य टेस्ट के बाद दें।'),
+  sample: tr('Made from the mock questions, mixed again for revision.', 'मॉक के प्रश्नों से बने, रिवीज़न के लिए दोबारा मिलाए हुए।'),
+};
 
 /** Older paper files still call the revision papers "Sample Paper". */
 export const paperTitle = (p: { id: string; title: Bi | string }): Bi => {
@@ -96,6 +121,7 @@ export const signInHref = (next = location.pathname + location.search) => `${BAS
 export const KIND: Record<string, Bi> = {
   free: tr('Free set', 'मुफ़्त सेट'),
   mock: tr('Full mock', 'फ़ुल मॉक'),
+  topic: tr('Short test', 'छोटा टेस्ट'),
   sample: tr('Revision paper', 'रिवीज़न पेपर'),
   probable: tr('Most-probable set', 'संभावित प्रश्न सेट'),
   pyq: tr('Past paper', 'पिछला प्रश्नपत्र'),
@@ -182,5 +208,5 @@ export function errorPanel(e: unknown): string {
   const msg = offline
     ? tr('Could not reach the server. Check your connection and try again.', 'सर्वर से संपर्क नहीं हो सका। इंटरनेट जांचकर फिर कोशिश करें।')
     : tr('Something went wrong. Please try again.', 'कुछ गड़बड़ हुई। कृपया फिर कोशिश करें।');
-  return `<div class="panel load-error" role="alert"><p>${bi(msg)}</p><div class="row-actions"><button class="btn btn-primary" type="button" onclick="location.reload()">${bi(tr('Try again', 'फिर कोशिश करें'))}</button></div></div>`;
+  return `<div class="panel load-error" role="alert"><p>${bi(msg)}</p><div class="row-actions"><button class="btn btn-primary" type="button" data-reload>${bi(tr('Try again', 'फिर कोशिश करें'))}</button></div></div>`;
 }

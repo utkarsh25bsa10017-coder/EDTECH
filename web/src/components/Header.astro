@@ -1,6 +1,6 @@
 ---
 import { EXAMS, EXAM_INFO, type Exam } from '../lib/exams.ts';
-import { packInfo, packsFor, rupees } from '../lib/pricing.ts';
+import { packInfo, packsFor, priceLabel } from '../lib/pricing.ts';
 import { accountUrl, href, pricingUrl } from '../lib/url.ts';
 import { SITE_NAME, SITE_NAME_HI } from '../config.ts';
 
@@ -81,7 +81,7 @@ const menuExams: Exam[] = page === 'home' ? ['mppsc'] : page === 'pricing' ? [..
           {menuExams.map((e) => (
             <ul data-menu-exam={e} hidden={e !== 'mppsc'}>
               {packsFor(e).map((p) => (
-                <li><a href={`#pack-${e}-${p}`}><L t={packInfo(p).name} /><strong class="price">{rupees(packInfo(p).price)}</strong></a></li>
+                <li><a href={`#pack-${e}-${p}`}><L t={packInfo(p).name} /><strong class="price"><L t={priceLabel(packInfo(p))} /></strong></a></li>
               ))}
             </ul>
           ))}

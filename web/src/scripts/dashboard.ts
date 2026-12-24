@@ -4,9 +4,9 @@
 import { api, ApiError, dashHref, fetchMe, unlocks, type DashTab, type Me } from './api.ts';
 import { config, type TierId } from './config.ts';
 import { initPrefs } from './prefs.ts';
-import { BASE, bi, durationBi, errorPanel, esc, examName, myAttempts, paperTitle, pricingHref, scoreLine, signInHref, tr, type Bi, type ListedPaper, type MyAttempt } from './study.ts';
+import { BASE, bi, durationBi, errorPanel, esc, examName, GROUP_NOTE, GROUPS, groupName, groupOf, myAttempts, paperTitle, pricingHref, scoreLine, signInHref, tr, type Bi, type ListedPaper, type MyAttempt } from './study.ts';
 
-const PLAN_TIERS = ['fast2', 'pass', 'complete', 'tre-ctet', 'tre-stet', 'prelims-mains'];
+const PLAN_TIERS = ['crash', 'fast2', 'pass', 'complete', 'tre-ctet', 'tre-stet', 'prelims-mains'];
 const TAB: Record<DashTab, Bi> = {
   papers: tr('Papers', 'प्रश्नपत्र'),
   mocks: tr('Mock tests', 'मॉक टेस्ट'),
@@ -103,11 +103,15 @@ export async function initDashboard() {
       <div class="row-actions"><a class="btn btn-primary" href="${play('test')}">${bi(tr('Start', 'शुरू करें'))}</a><a class="btn" href="${play('practice')}">${bi(tr('Practise', 'अभ्यास'))}</a><a class="btn btn-quiet" href="${play('booklet')}">${bi(tr('Print', 'प्रिंट'))}</a></div></li>`;
   }
 
-  async function list(box: HTMLElement, kind: string) {
+  async function list(box: HTMLElement, ...kinds: string[]) {
     const [ps, at] = await Promise.all([getPapers(exam), myAttempts(exam).catch(() => null)]);
-    const mine = ps.filter((p) => p.kind === kind && !p.free && /^[a-z0-9-]+$/.test(p.id));
+    const mine = ps.filter((p) => kinds.includes(p.kind) && !p.free && /^[a-z0-9-]+$/.test(p.id));
     box.innerHTML = mine.length
-      ? `<ul class="dash-list">${mine.map((p) => card(p, at ?? [])).join('')}</ul>`
+      ? Object.keys(GROUPS)
+          .map((g) => [g, mine.filter((p) => groupOf(p) === g)] as const)
+          .filter(([, ps]) => ps.length)
+          .map(([g, ps], _, all) => `${all.length > 1 ? `<h2 class="h-sm dash-group">${bi(groupName(exam, g))}</h2>${GROUP_NOTE[g] ? `<p class="muted small">${bi(GROUP_NOTE[g])}</p>` : ''}` : ''}<ul class="dash-list">${ps.map((p) => card(p, at ?? [])).join('')}</ul>`)
+          .join('')
       : `<p class="muted">${bi(tr('Nothing here yet.', 'अभी यहां कुछ नहीं है।'))}</p>`;
   }
 
@@ -150,7 +154,7 @@ export async function initDashboard() {
     box.innerHTML = `<p class="muted">${bi(tr('Loading…', 'लोड हो रहा है…'))}</p>`;
     pane.append(box);
     try {
-      if (tab === 'mocks') await list(box, 'mock');
+      if (tab === 'mocks') await list(box, 'mock', 'topic');
       else if (tab === 'mains') await list(box, 'mains');
       else if (tab === 'papers') {
         if (sub === 'pyq') await (await import('./pyqpage.ts')).initPyq(box);

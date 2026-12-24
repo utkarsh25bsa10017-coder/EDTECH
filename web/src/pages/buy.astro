@@ -13,7 +13,7 @@ import { href, pricingUrl } from '../lib/url.ts';
 
     <div class="panel" data-offline hidden>
       <p><L en="Could not reach the server. Check your connection and try again." hi="सर्वर से संपर्क नहीं हो सका। इंटरनेट जांचकर फिर कोशिश करें।" /></p>
-      <button class="btn btn-primary" type="button" onclick="location.reload()"><L en="Try again" hi="फिर कोशिश करें" /></button>
+      <button class="btn btn-primary" type="button" data-reload><L en="Try again" hi="फिर कोशिश करें" /></button>
     </div>
 
     <div class="checkout" data-form hidden>
@@ -23,6 +23,7 @@ import { href, pricingUrl } from '../lib/url.ts';
           <h2 class="h-sm" data-name></h2>
           <span class="price" data-price></span>
         </div>
+        <p class="note" data-monthly hidden data-mandate></p>
         <ul class="list-check" data-includes></ul>
         <p class="muted small" data-basis><L t={PROBABLE_BASIS} /></p>
         <label class="field" data-exam-field><span><L en="Exam" hi="परीक्षा" /></span>
@@ -52,7 +53,8 @@ import { href, pricingUrl } from '../lib/url.ts';
         </div>
         <ul class="assure small">
           <li><L en="UPI, cards and netbanking through Razorpay" hi="रेज़रपे से यूपीआई, कार्ड और नेट बैंकिंग" /></li>
-          <li><L en="One-time payment, no subscription" hi="एक बार भुगतान, कोई सब्सक्रिप्शन नहीं" /></li>
+          <li data-once><L en="One-time payment, no subscription" hi="एक बार भुगतान, कोई सब्सक्रिप्शन नहीं" /></li>
+          <li data-monthly hidden><L en="Stop autopay any time in your account" hi="खाते से ऑटोपे कभी भी बंद करें" /></li>
           <li><L en="Opens as soon as the payment is confirmed" hi="भुगतान की पुष्टि होते ही खुलता है" /></li>
           <li><a href={href('/refund/')}><L en="7-day refund policy" hi="7 दिन की रिफ़ंड नीति" /></a></li>
         </ul>

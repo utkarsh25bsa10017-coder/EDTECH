@@ -186,7 +186,7 @@ export function loadErrorHtml(kind: LoadError, exam: string, base: string): stri
   const actions: string[] = [];
   if (kind === 'signin') actions.push(`<a class="btn btn-primary" href="${base}/account/?next=${encodeURIComponent(location.pathname + location.search)}">${bi(tr('Sign in', 'साइन इन करें'))}</a>`);
   if (!owner && (kind === 'nopass' || kind === 'signin')) actions.push(`<a class="btn" href="${examLink}#pricing">${bi(tr('See packs', 'पैक देखें'))}</a>`);
-  if (kind === 'offline' || kind === 'bad') actions.push(`<button class="btn btn-primary" type="button" onclick="location.reload()">${bi(tr('Try again', 'फिर कोशिश करें'))}</button>`);
+  if (kind === 'offline' || kind === 'bad') actions.push(`<button class="btn btn-primary" type="button" data-reload>${bi(tr('Try again', 'फिर कोशिश करें'))}</button>`);
   actions.push(`<a class="btn btn-quiet" href="${examLink}">${bi(owner ? tr('Back to my dashboard', 'मेरे डैशबोर्ड पर लौटें') : tr('Back to the exam page', 'परीक्षा पेज पर लौटें'))}</a>`);
   return `<div class="panel load-error" role="alert"><p>${bi(msg[kind])}</p><div class="row-actions">${actions.join('')}</div></div>`;
 }

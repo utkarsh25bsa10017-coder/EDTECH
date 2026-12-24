@@ -164,14 +164,17 @@ async fn finish(state: &AppState, headers: &HeaderMap, q: CallbackQ) -> Result<(
     let name: String = claims["name"].as_str().filter(|n| !n.trim().is_empty()).unwrap_or("Student").trim().chars().take(80).collect();
     // '!' is not a password hash, so these accounts can't sign in with a password.
     // Accounts are matched by Google's subject id only, never by email.
+    // The owner's address becomes an admin here, and only here: Google has just proved it is theirs.
+    let admin = state.cfg.admin_google_emails.contains(&email.to_lowercase());
     let id: i64 = sqlx::query_scalar(
-        "INSERT INTO users (name, password_hash, role, created_at, google_sub, email) VALUES ($1, '!', 'student', $2, $3, $4)
-         ON CONFLICT (google_sub) DO UPDATE SET email = EXCLUDED.email RETURNING id",
+        "INSERT INTO users (name, password_hash, role, created_at, google_sub, email) VALUES ($1, '!', CASE WHEN $5 THEN 'admin' ELSE 'student' END, $2, $3, $4)
+         ON CONFLICT (google_sub) DO UPDATE SET email = EXCLUDED.email, role = CASE WHEN $5 THEN 'admin' ELSE users.role END RETURNING id",
     )
     .bind(&name)
     .bind(now())
     .bind(sub)
     .bind(&email)
+    .bind(admin)
     .fetch_one(&state.db)
     .await
     .map_err(|e| e.to_string())?;

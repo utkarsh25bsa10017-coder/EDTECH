@@ -8,7 +8,7 @@ import Pixel from '../components/Pixel.astro';
 import { DESCRIPTION, SITE_NAME, WHATSAPP_NUMBER } from '../config.ts';
 import { href } from '../lib/url.ts';
 import { EXAMS, EXAM_INFO, type Exam } from '../lib/exams.ts';
-import { BUNDLES, BUNDLE_INFO, MAINS_INFO, MAINS_PACKS, MOCKS, NO_PROBABLE, PROBABLE_BASIS, SAMPLES, TIERS, TIER_INFO, includesFor, mocksFor, samplesFor } from '../lib/pricing.ts';
+import { BUNDLES, BUNDLE_INFO, MPPSC_INFO, MPPSC_PACKS, MOCKS, NO_PROBABLE, PAY_NOTE, PROBABLE_BASIS, SAMPLES, TIERS, TIER_INFO, mocksFor, samplesFor } from '../lib/pricing.ts';
 
 interface Props {
   /** Page title; the site name is appended unless it is already present. */
@@ -50,7 +50,7 @@ location.replace(${JSON.stringify(href('/dashboard/'))}+(t?'?'+t:''));
 
 const tiers = Object.fromEntries([
   ...TIERS.map((t) => [t, { price: TIER_INFO[t].price, name: TIER_INFO[t].name, includes: TIER_INFO[t].includes }] as const),
-  ...MAINS_PACKS.map((m) => [m, { price: MAINS_INFO[m].price, name: MAINS_INFO[m].name, includes: MAINS_INFO[m].includes, exams: ['mppsc'] }] as const),
+  ...MPPSC_PACKS.map((m) => [m, { price: MPPSC_INFO[m].price, name: MPPSC_INFO[m].name, includes: MPPSC_INFO[m].includes, exams: ['mppsc'], monthly: MPPSC_INFO[m].monthly }] as const),
   ...BUNDLES.map((b) => [b, { price: BUNDLE_INFO[b].price, name: BUNDLE_INFO[b].name, includes: BUNDLE_INFO[b].includes, exams: BUNDLE_INFO[b].exams }] as const),
 ]);
 const exams = Object.fromEntries(EXAMS.map((e) => [e, EXAM_INFO[e].short]));
@@ -59,10 +59,10 @@ const clientConfig = JSON.stringify({
   whatsapp: WHATSAPP_NUMBER,
   tiers,
   basis: PROBABLE_BASIS,
+  payNote: PAY_NOTE,
   noProbable: NO_PROBABLE,
   counts: { mocks: MOCKS, samples: SAMPLES },
   countsFor: { mppsc: { mocks: mocksFor('mppsc'), samples: samplesFor('mppsc') } },
-  includes: { mppsc: Object.fromEntries(TIERS.map((t) => [t, includesFor('mppsc', t)])) },
   exams,
 }).replace(/</g, '\\u003c');
 ---
@@ -120,6 +120,11 @@ const clientConfig = JSON.stringify({
       import { cachedUser, flushAttempts, me, packsKnown } from '../scripts/api.ts';
       // Signed in before packs were remembered on this device: look them up once.
       if (cachedUser() && !packsKnown()) void me().then((m) => m?.packs?.length && m.role !== 'admin' && location.reload());
+      document.addEventListener('click', (e) => {
+        const t = e.target as HTMLElement;
+        if (t.closest('[data-reload]')) location.reload();
+        else if (t.closest('[data-print]')) window.print();
+      });
       saveUtm();
       initNative();
       initPrefs();

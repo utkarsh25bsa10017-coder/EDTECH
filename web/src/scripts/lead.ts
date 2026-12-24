@@ -1,7 +1,7 @@
 // Shown after a free set: one large Buy tile built from the student's own result,
 // and a one-line WhatsApp link that opens a form (POST /api/leads with source "landing").
 import { api, ApiError, ownsExam } from './api.ts';
-import { config, type TierId } from './config.ts';
+import { config, payNote, priceBi, type TierId } from './config.ts';
 import { bi, esc, tr, type Bi } from './paper.ts';
 import { track, wireBuyButtons } from './track.ts';
 
@@ -26,11 +26,12 @@ export function leadHtml(exam: string, idSuffix = 'r', r?: Result): string {
   const c = config();
   const examName = c.exams[exam] ?? { en: exam, hi: exam };
   const id = (s: string) => `lead-${s}-${idSuffix}`;
-  const t: TierId = c.noProbable.includes(exam) ? 'pass' : 'complete';
+  const mp = exam === 'mppsc';
+  const t: TierId = mp ? 'crash' : c.noProbable.includes(exam) ? 'pass' : 'complete';
   const i = c.tiers[t];
   if (!i) return '';
   const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
-  const url = (x: string) => `${esc(c.base)}/buy/?exam=${esc(exam)}&tier=${x}`;
+  const url = (x: string) => `${esc(c.base)}/buy/?exam=${esc(exam)}&tier=${x}&go=1`;
   // Everything said here comes from the test just taken or from what the pack holds.
   const total = r ? r.right + r.wrong + r.skipped : 0;
   const lost = r ? r.wrong + r.skipped : 0;
@@ -49,10 +50,10 @@ export function leadHtml(exam: string, idSuffix = 'r', r?: Result): string {
       <p class="eyebrow">${bi(examName)} · ${bi(i.name)}</p>
       <h2 id="${id('h')}">${bi(head)}</h2>
       <p class="buy-why">${bi(why)}</p>
-      <ul class="list-check">${(c.includes[exam]?.[t] ?? i.includes).filter((x) => !(c.noProbable.includes(exam) && x.en.startsWith('Most-probable'))).map((x) => `<li>${bi(x)}</li>`).join('')}</ul>
-      <a class="btn btn-block btn-primary buy-btn buy-cta" href="${url(t)}" data-buy="${t}" data-exam="${esc(exam)}" data-price="${i.price}">${bi(tr(`Buy now · ${inr(i.price)}`, `अभी खरीदें · ${inr(i.price)}`))}</a>
-      <p class="buy-assure small">${bi(tr('One payment, no subscription. 7-day refund policy. Opens right after payment.', 'एक भुगतान, कोई सब्सक्रिप्शन नहीं। 7 दिन की रिफ़ंड नीति। भुगतान के तुरंत बाद खुलता है।'))}</p>
-      <p class="buy-other small">${bi(tr('Smaller packs:', 'छोटे पैक:'))} ${c.noProbable.includes(exam) ? '' : `<a href="${url('probable')}" data-buy="probable" data-exam="${esc(exam)}" data-price="${c.tiers.probable.price}">${bi(c.tiers.probable.name)} ${inr(c.tiers.probable.price)}</a> <span class="muted">(${bi(c.basis)})</span> · `}<a href="${url('fast2')}" data-buy="fast2" data-exam="${esc(exam)}" data-price="${c.tiers.fast2.price}">${bi(c.tiers.fast2.name)} ${inr(c.tiers.fast2.price)}</a></p>
+      <a class="btn btn-block btn-primary buy-btn buy-cta" href="${url(t)}" data-buy="${t}" data-exam="${esc(exam)}" data-price="${i.price}">${bi(tr(`Buy now · ${priceBi(i).en}`, `अभी खरीदें · ${priceBi(i).hi}`))}</a>
+      <p class="buy-assure small">${bi(payNote(i))}</p>
+      <ul class="list-check">${i.includes.filter((x) => !(c.noProbable.includes(exam) && x.en.startsWith('Most-probable'))).map((x) => `<li>${bi(x)}</li>`).join('')}</ul>
+      ${mp ? `<p class="muted small">${bi(c.basis)}</p>` : `<p class="buy-other small">${bi(tr('Smaller packs:', 'छोटे पैक:'))} ${c.noProbable.includes(exam) ? '' : `<a href="${url('probable')}" data-buy="probable" data-exam="${esc(exam)}" data-price="${c.tiers.probable.price}">${bi(c.tiers.probable.name)} ${inr(c.tiers.probable.price)}</a> <span class="muted">(${bi(c.basis)})</span> · `}<a href="${url('fast2')}" data-buy="fast2" data-exam="${esc(exam)}" data-price="${c.tiers.fast2.price}">${bi(c.tiers.fast2.name)} ${inr(c.tiers.fast2.price)}</a></p>`}
     </div>
     <details class="lead-card">
       <summary>${bi(tr('Ask on WhatsApp', 'व्हाट्सऐप पर पूछें'))}</summary>

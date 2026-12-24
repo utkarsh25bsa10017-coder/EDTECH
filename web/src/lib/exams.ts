@@ -99,7 +99,7 @@ export const EXAM_INFO: Record<Exam, ExamInfo> = {
       b('Current Affairs', 'समसामयिकी'),
       b('General Aptitude (CSAT)', 'सामान्य अभिरुचि (सीसैट)'),
     ],
-    timing: b('Prelims 24 January and 2 May 2027', 'प्रारंभिक 24 जनवरी और 2 मई 2027'),
+    timing: b('Prelims 7 February 2027', 'प्रारंभिक 7 फ़रवरी 2027'),
     track: 'core',
   },
   ras: {

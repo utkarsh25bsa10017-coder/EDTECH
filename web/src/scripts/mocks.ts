@@ -2,7 +2,7 @@
 // (passes from /api/auth/me; admins see everything), with the student's best
 // and last score from GET /api/me/attempts.
 import { me, tierFor, unlocks } from './api.ts';
-import { config } from './config.ts';
+import { config, priceBi } from './config.ts';
 import { initPrefs } from './prefs.ts';
 import {
   api,
@@ -12,6 +12,10 @@ import {
   bi,
   durationBi,
   esc,
+  GROUP_NOTE,
+  GROUPS,
+  groupName,
+  groupOf,
   myAttempts,
   pricingHref,
   scoreLine,
@@ -22,27 +26,7 @@ import {
   type MyAttempt,
 } from './study.ts';
 
-const ORDER = ['mock', 'csat', 'probable', 'sample', 'pyq', 'free', 'mains'];
-const HEAD: Record<string, [string, string]> = {
-  mock: ['Full mocks', 'फ़ुल मॉक'],
-  probable: ['Most-probable sets', 'संभावित प्रश्न सेट'],
-  csat: ['CSAT', 'सीसैट'],
-  sample: ['Revision papers', 'रिवीज़न पेपर'],
-  mains: ['Mains', 'मुख्य परीक्षा'],
-  pyq: ['Past papers', 'पिछले प्रश्नपत्र'],
-  free: ['Free sets', 'मुफ़्त सेट'],
-};
-
-/** CSAT mocks are ordinary mocks with their own heading. */
-const groupOf = (p: ListedPaper) => (p.free ? 'free' : p.kind === 'mock' && p.id.startsWith('csat-') ? 'csat' : ORDER.includes(p.kind) ? p.kind : 'mock');
-const NOTE: Record<string, [string, string]> = {
-  sample: ['Made from the mock questions, mixed again for revision.', 'मॉक के प्रश्नों से बने, रिवीज़न के लिए दोबारा मिलाए हुए।'],
-};
-
-/** MPPSC Prelims has two papers, so its full mocks are named after Paper I. */
-const headOf = (exam: string, kind: string): [string, string] => (exam === 'mppsc' && kind === 'mock' ? ['GS tests', 'सामान्य अध्ययन'] : HEAD[kind]);
-
-const price = (kind: string) => `₹${(config().tiers[tierFor(kind)]?.price ?? 0).toLocaleString('en-IN')}`;
+const price = (kind: string, exam: string): Bi => priceBi(config().tiers[tierFor(kind, exam)] ?? { price: 0 });
 
 export async function initMocks() {
   const box = document.querySelector<HTMLElement>('[data-mocks]');
@@ -104,7 +88,7 @@ export async function initMocks() {
       ? p.kind === 'mains'
         ? `<a class="btn btn-primary" href="${play(p.id, 'mains')}">${bi(tr('Open paper', 'प्रश्नपत्र खोलें'))}</a>`
         : `<a class="btn btn-primary" href="${url(p, 'test')}">${bi(tr('Start test', 'टेस्ट शुरू करें'))}</a><a class="btn btn-quiet" href="${url(p, 'practice')}">${bi(tr('Practice', 'अभ्यास'))}</a>`
-      : `<a class="btn" href="${BASE}/buy/?exam=${exam}&tier=${tierFor(p.kind)}">${bi(tr(`Unlock for ${price(p.kind)}`, `${price(p.kind)} में अनलॉक करें`))}</a>`;
+      : `<a class="btn" href="${BASE}/buy/?exam=${exam}&tier=${tierFor(p.kind, exam)}&go=1">${bi(tr(`Unlock for ${price(p.kind, exam).en}`, `${price(p.kind, exam).hi} में अनलॉक करें`))}</a>`;
     return `<li class="paper-item ${open ? '' : 'locked'}">
       <div class="paper-meta">${tags}
         <h3 class="h-sm">${bi(t)}</h3>
@@ -115,7 +99,7 @@ export async function initMocks() {
     </li>`;
   }
 
-  const groups = ORDER.map((kind) => [kind, list.filter((p) => groupOf(p) === kind)] as const).filter(
+  const groups = Object.keys(GROUPS).map((kind) => [kind, list.filter((p) => groupOf(p) === kind)] as const).filter(
     ([, ps]) => ps.length,
   );
   const lockedAny = list.some((p) => !p.free && !unlocks(user, exam, p.kind));
@@ -130,8 +114,8 @@ export async function initMocks() {
       : '';
 
   box.innerHTML = list.length
-    ? `<div class="mtabs" role="tablist">${groups.map(([kind, ps], i) => `<button type="button" role="tab" class="mtab" id="mtab-${kind}" aria-controls="mt-${kind}" aria-selected="${i === 0}">${bi(tr(...headOf(exam, kind)))} <span class="mtab-n">${ps.length}</span></button>`).join('')}</div>${note}${groups
-        .map(([kind, ps], i) => `<section role="tabpanel" id="mt-${kind}" aria-labelledby="mtab-${kind}" ${i ? 'hidden' : ''}>${NOTE[kind] ? `<p class="muted">${bi(tr(NOTE[kind][0], NOTE[kind][1]))}</p>` : ''}<ul class="paper-list">${ps.map(item).join('')}</ul></section>`)
+    ? `<div class="mtabs" role="tablist">${groups.map(([kind, ps], i) => `<button type="button" role="tab" class="mtab" id="mtab-${kind}" aria-controls="mt-${kind}" aria-selected="${i === 0}">${bi(groupName(exam, kind))} <span class="mtab-n">${ps.length}</span></button>`).join('')}</div>${note}${groups
+        .map(([kind, ps], i) => `<section role="tabpanel" id="mt-${kind}" aria-labelledby="mtab-${kind}" ${i ? 'hidden' : ''}>${GROUP_NOTE[kind] ? `<p class="muted">${bi(GROUP_NOTE[kind])}</p>` : ''}<ul class="paper-list">${ps.map(item).join('')}</ul></section>`)
         .join('')}`
     : `<div class="panel"><p>${bi(tr('Mock tests for this exam are being prepared.', 'इस परीक्षा के मॉक टेस्ट तैयार हो रहे हैं।'))}</p></div>`;
   initPrefs(box);

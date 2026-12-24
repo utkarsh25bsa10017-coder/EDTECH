@@ -22,7 +22,8 @@ use crate::{
 
 /// Packs per exam, price in rupees. Keep in step with web/src/lib/pricing.ts
 /// (create_order refuses a price the page didn't show).
-const PACKS: [(&str, i64); 8] = [
+const PACKS: [(&str, i64); 9] = [
+    ("crash", 499),
     ("fast2", 499),
     ("pass", 999),
     ("probable", 699),
@@ -30,8 +31,13 @@ const PACKS: [(&str, i64); 8] = [
     ("tre-ctet", 799),
     ("tre-stet", 799),
     ("mains", 999),
-    ("prelims-mains", 1999),
+    ("prelims-mains", 1299),
 ];
+
+/// Sold as a monthly mandate (subs.rs). Every other pack is one payment.
+pub fn monthly(tier: &str) -> bool {
+    matches!(tier, "crash" | "mains" | "prelims-mains")
+}
 
 /// The exams a pack covers: two for the teacher bundles, else the one chosen.
 fn exams_of<'a>(tier: &str, exam: &'a str) -> Option<Vec<&'a str>> {
@@ -39,14 +45,20 @@ fn exams_of<'a>(tier: &str, exam: &'a str) -> Option<Vec<&'a str>> {
         "tre-ctet" => matches!(exam, "bpsc-tre" | "ctet").then(|| vec!["bpsc-tre", "ctet"]),
         "tre-stet" => matches!(exam, "bpsc-tre" | "bihar-stet").then(|| vec!["bpsc-tre", "bihar-stet"]),
         // Written papers exist for MPPSC only.
-        "mains" | "prelims-mains" => (exam == "mppsc").then(|| vec![exam]),
+        "crash" | "mains" | "prelims-mains" => (exam == "mppsc").then(|| vec![exam]),
+        // MPPSC sells one Prelims pack; the older packs stay valid for people who own them.
+        "fast2" | "pass" | "probable" | "complete" if exam == "mppsc" => None,
         _ => Some(vec![exam]),
     }
 }
 
+/// The crash pack's plan: about 40 days, ending the day before Prelims (plan.rs).
+pub const CRASH_WEEKS: usize = 6;
+
 /// Weeks of study plan in a pack (0 = none).
 pub fn plan_weeks(tier: &str) -> usize {
     match tier {
+        "crash" => CRASH_WEEKS,
         "fast2" => 8,
         "pass" | "complete" | "tre-ctet" | "tre-stet" | "prelims-mains" => 12,
         _ => 0,
@@ -64,19 +76,19 @@ pub fn unlocks(tier: &str, what: &str) -> bool {
         "mains" => what == "mains",
         // Prelims packs never open the Mains papers.
         _ if what == "mains" => false,
-        "complete" | "tre-ctet" | "tre-stet" => true,
-        "pass" => matches!(what, "mock" | "sample" | "pyq" | "practice" | "trend"),
-        "fast2" => matches!(what, "mock" | "pyq"),
+        "crash" | "complete" | "tre-ctet" | "tre-stet" => true,
+        "pass" => matches!(what, "mock" | "topic" | "sample" | "pyq" | "practice" | "trend"),
+        "fast2" => matches!(what, "mock" | "topic" | "pyq"),
         "probable" => matches!(what, "probable" | "pyq"),
         _ => false,
     }
 }
 
 /// True if a buyer holding `owned` gains nothing from `wanted`.
-fn covers(owned: &str, wanted: &str) -> bool {
+pub(crate) fn covers(owned: &str, wanted: &str) -> bool {
     owned == wanted
         || owned == "prelims-mains"
-        || (matches!(owned, "complete" | "tre-ctet" | "tre-stet") && !matches!(wanted, "mains" | "prelims-mains"))
+        || (matches!(owned, "crash" | "complete" | "tre-ctet" | "tre-stet") && !matches!(wanted, "mains" | "prelims-mains"))
         || (owned == "pass" && wanted == "fast2")
 }
 
@@ -87,7 +99,7 @@ fn hmac_ok(secret: &str, data: &[u8], signature_hex: &str) -> bool {
     mac.verify_slice(&sig).is_ok() // constant time
 }
 
-async fn razorpay(state: &AppState, req: reqwest::RequestBuilder) -> Result<Value, String> {
+pub(crate) async fn razorpay(state: &AppState, req: reqwest::RequestBuilder) -> Result<Value, String> {
     let res = req
         .basic_auth(&state.cfg.razorpay_key_id, Some(&state.cfg.razorpay_key_secret))
         .timeout(std::time::Duration::from_secs(20))
@@ -149,6 +161,9 @@ pub async fn create_order(State(state): State<AppState>, headers: HeaderMap, Jso
         return Err(ApiError(StatusCode::TOO_MANY_REQUESTS, "too many tries, wait a few minutes".into()));
     }
 
+    if monthly(&req.tier) {
+        return crate::subs::start(&state, &phone, &user.name, &req.exam, &req.tier, price * 100, crate::meta::attribution(&headers, req.utm.as_deref(), req.ads_ok)).await;
+    }
     let t = now();
     let body = json!({
         "amount": price * 100,
@@ -212,7 +227,8 @@ async fn grant(state: &AppState, order_id: &str, payment_id: &str, amount: i64) 
         .execute(&mut *tx)
         .await
         .map_err(ApiError::internal)?;
-    for (i, e) in exams_of(&tier, &exam).unwrap_or_default().into_iter().enumerate() {
+    // An order made before a pack was withdrawn is still honoured for its own exam.
+    for (i, e) in exams_of(&tier, &exam).unwrap_or_else(|| vec![exam.as_str()]).into_iter().enumerate() {
         sqlx::query(
             "INSERT INTO passes (phone, exam, tier, payment_id, created_at, expires_at) VALUES ($1, $2, $3, $4, $5, $6)
              ON CONFLICT (payment_id) DO NOTHING",
@@ -230,12 +246,17 @@ async fn grant(state: &AppState, order_id: &str, payment_id: &str, amount: i64) 
     tx.commit().await.map_err(ApiError::internal)?;
     tracing::info!("order {order_id} paid: {tier} for {exam}");
     crate::meta::purchase(state, order_id, &phone, &exam, &tier, amount, attribution);
+    crate::alerts::owner(state, format!("Payment of ₹{} for {exam} {tier} from {phone}", amount / 100));
     Ok(true)
 }
 
 #[derive(Deserialize)]
 pub struct VerifyReq {
+    #[serde(default)]
     order_id: String,
+    /// Set instead of order_id for a monthly pack.
+    #[serde(default)]
+    subscription_id: String,
     payment_id: String,
     signature: String,
 }
@@ -248,6 +269,24 @@ pub async fn verify(State(state): State<AppState>, headers: HeaderMap, Json(req)
         return Err(ApiError(StatusCode::SERVICE_UNAVAILABLE, "payments not configured yet".into()));
     }
     let safe = |s: &str| !s.is_empty() && s.len() <= 64 && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_');
+    if safe(&req.payment_id) && safe(&req.subscription_id) {
+        let mine: bool = sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM subscriptions WHERE id = $1 AND phone = $2)")
+            .bind(&req.subscription_id)
+            .bind(user.phone.as_deref().unwrap_or(""))
+            .fetch_one(&state.db)
+            .await
+            .map_err(ApiError::internal)?;
+        if !mine {
+            return Err(ApiError::not_found());
+        }
+        // Subscriptions sign the payment id first, orders the order id first.
+        if !hmac_ok(&state.cfg.razorpay_key_secret, format!("{}|{}", req.payment_id, req.subscription_id).as_bytes(), &req.signature) {
+            tracing::warn!("subscription {}: bad payment signature", req.subscription_id);
+            return Err(ApiError::forbidden("bad signature"));
+        }
+        let paid = crate::subs::confirm(&state, &req.subscription_id, &req.payment_id).await?;
+        return Ok(Json(json!({ "paid": paid, "phone": user.phone })));
+    }
     if !safe(&req.payment_id) || !safe(&req.order_id) {
         return Err(ApiError::bad("invalid payment"));
     }
@@ -303,24 +342,31 @@ pub async fn webhook(State(state): State<AppState>, headers: HeaderMap, body: By
     let order_id = p["order_id"].as_str().unwrap_or("");
     let amount = p["amount"].as_i64().unwrap_or(0);
     match v["event"].as_str().unwrap_or("") {
+        e if e.starts_with("subscription.") => crate::subs::event(&state, &v).await,
         "payment.captured" | "order.paid" if p["status"] == "captured" && p["currency"] == "INR" => {
             let ok = grant(&state, order_id, payment_id, amount).await?;
             Ok(Json(json!({ "ok": true, "granted": ok })))
         }
         "refund.processed" if amount > 0 && p["amount_refunded"].as_i64() == Some(amount) => {
             let mut tx = state.db.begin().await.map_err(ApiError::internal)?;
-            sqlx::query("UPDATE orders SET status = 'refunded' WHERE id = $1")
+            let sub: Option<Option<String>> = sqlx::query_scalar("UPDATE orders SET status = 'refunded' WHERE id = $1 OR payment_id = $2 RETURNING subscription_id")
                 .bind(order_id)
-                .execute(&mut *tx)
+                .bind(payment_id)
+                .fetch_optional(&mut *tx)
                 .await
                 .map_err(ApiError::internal)?;
+            let sub = sub.flatten();
             sqlx::query("UPDATE passes SET expires_at = LEAST(expires_at, $1) WHERE split_part(payment_id, ':', 1) = $2")
                 .bind(now())
-                .bind(payment_id)
+                .bind(sub.as_deref().unwrap_or(payment_id))
                 .execute(&mut *tx)
                 .await
                 .map_err(ApiError::internal)?;
             tx.commit().await.map_err(ApiError::internal)?;
+            // Money given back means no more monthly charges. On failure Razorpay sends the refund message again.
+            if let Some(id) = sub {
+                crate::subs::stop(&state, &id).await?;
+            }
             Ok(Json(json!({ "ok": true, "refunded": true })))
         }
         _ => Ok(Json(json!({ "ok": true, "ignored": true }))),
@@ -333,7 +379,7 @@ mod tests {
 
     #[test]
     fn mains_is_its_own_product() {
-        for t in ["fast2", "pass", "probable", "complete", "tre-ctet", "tre-stet"] {
+        for t in ["crash", "fast2", "pass", "probable", "complete", "tre-ctet", "tre-stet"] {
             assert!(!unlocks(t, "mains"), "{t} must not open Mains");
         }
         for w in ["mock", "sample", "pyq", "practice", "probable"] {
@@ -351,7 +397,42 @@ mod tests {
             assert_eq!(exams_of("mains", e), None);
             assert_eq!(exams_of("prelims-mains", e), None);
         }
-        assert_eq!((price_of("mains"), price_of("prelims-mains")), (Some(999), Some(1999)));
+        assert_eq!((price_of("mains"), price_of("prelims-mains")), (Some(999), Some(1299)));
+    }
+
+    #[test]
+    fn mppsc_sells_the_crash_pack_only() {
+        assert_eq!(exams_of("crash", "mppsc"), Some(vec!["mppsc"]));
+        for e in ["bpsc-tre", "ras"] {
+            assert_eq!(exams_of("crash", e), None);
+        }
+        for t in ["fast2", "pass", "probable", "complete"] {
+            assert_eq!(exams_of(t, "mppsc"), None, "{t} is no longer sold for MPPSC");
+            assert!(exams_of(t, "bpsc-cce").is_some());
+        }
+        for w in ["mock", "topic", "sample", "pyq", "practice", "probable", "trend"] {
+            assert!(unlocks("crash", w));
+        }
+        // The bundle must cost less than its two halves.
+        assert!(price_of("prelims-mains") < Some(price_of("crash").unwrap() + price_of("mains").unwrap()));
+        assert!(covers("prelims-mains", "crash") && covers("complete", "crash") && !covers("crash", "mains"));
+    }
+
+    #[test]
+    fn only_mppsc_packs_are_monthly() {
+        for (t, _) in PACKS {
+            assert_eq!(monthly(t), exams_of(t, "mppsc").is_some(), "{t}");
+        }
+    }
+
+    #[test]
+    fn webhook_signature() {
+        let body = br#"{"event":"payment.captured"}"#;
+        let mut mac = Hmac::<Sha256>::new_from_slice(b"whsec").unwrap();
+        mac.update(body);
+        let sig = hex::encode(mac.finalize().into_bytes());
+        assert!(hmac_ok("whsec", body, &sig));
+        assert!(!hmac_ok("other", body, &sig) && !hmac_ok("whsec", b"{}", &sig) && !hmac_ok("whsec", body, "") && !hmac_ok("whsec", body, "zz"));
     }
 
     #[test]

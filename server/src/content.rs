@@ -186,9 +186,13 @@ pub fn list_papers(state: &AppState, exam: &str) -> Vec<Value> {
                 "duration_minutes": p["duration_minutes"],
                 "marks": p["marks"].as_f64().unwrap_or(questions as f64 * p["marks_per_question"].as_f64().unwrap_or(1.0)),
                 "negative_marking": p["negative_marking"],
+                "group": p["group"],
+                "order": p["order"],
             }));
         }
     }
+    // Files are in id order; papers that carry an "order" go first, in that order.
+    out.sort_by_key(|p| p["order"].as_i64().unwrap_or(i64::MAX));
     out
 }
 
