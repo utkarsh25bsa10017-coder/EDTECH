@@ -28,7 +28,7 @@ import {
   type TopicsResponse,
 } from './study.ts';
 
-const EXAM_ORDER = ['bpsc-tre', 'bpsc-cce', 'mppsc', 'uptet', 'ras', 'bihar-stet', 'ctet', 'cg-tet'];
+const EXAM_ORDER = ['bpsc-tre', 'bpsc-cce', 'mppsc', 'uptet', 'ras', 'ctet'];
 const WEAK_BELOW = 60;
 const WEAK_MIN_QUESTIONS = 3;
 
@@ -89,7 +89,8 @@ export async function initProgress(box = document.querySelector<HTMLElement>('[d
 
   let list: MyAttempt[];
   try {
-    list = (await myAttempts(only, 1000, true)) ?? [];
+    // Attempts at exams we no longer offer stay in the database but have no pages to link to.
+    list = ((await myAttempts(only, 1000, true)) ?? []).filter((a) => EXAM_ORDER.includes(a.exam));
   } catch (e) {
     box.innerHTML = errorPanel(e);
     return done();

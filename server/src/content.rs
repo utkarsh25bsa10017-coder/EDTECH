@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 
 use crate::{now, AppState};
 
-pub const EXAMS: [&str; 8] = ["bpsc-tre", "bpsc-cce", "mppsc", "uptet", "ras", "bihar-stet", "ctet", "cg-tet"];
+pub const EXAMS: [&str; 6] = ["bpsc-tre", "bpsc-cce", "mppsc", "uptet", "ras", "ctet"];
 
 pub fn valid_exam(exam: &str) -> bool {
     EXAMS.contains(&exam)

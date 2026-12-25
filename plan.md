@@ -11,10 +11,10 @@ Chosen by one rule: **revenue per lead (conversion × average order) must beat c
 | Track | Exams | Role |
 |---|---|---|
 | **Core (paid ads)** | BPSC TRE 4.0, BPSC CCE Prelims, MPPSC Prelims, RAS Prelims | Profit engines |
-| **Fillers** | Bihar STET, CTET (both bundled with TRE), CG TET | Fill the calendar, raise order value |
+| **Fillers** | CTET (bundled with TRE), UPTET (own packs) | Fill the calendar, raise order value |
 | **Organic only** | SSC CGL/CHSL, UPSC, RRB, UKPSC, UP B.Ed JEE, UPSSSC PET | Reels, Telegram, YouTube; no ad spend |
 | **When notified** | UP TGT/PGT, BPSC AEDO, Bihar Daroga, UP SI, BSSC Inter, UP Police | Add only once a real exam date exists |
-| **Dropped** | Bihar B.Ed CET (pool shrinking: 1.9 → 1.1 lakh), Bihar D.El.Ed (dates inconsistent) | |
+| **Dropped** | Bihar STET and CG TET (owner, removed from sale 25 December 2026; UPTET takes their place); Bihar B.Ed CET (pool shrinking: 1.9 → 1.1 lakh), Bihar D.El.Ed (dates inconsistent) | |
 
 Content structure: **one shared General Studies bank** (history, polity, geography, economy, science, current affairs) **plus a GK module per state** (Bihar, MP, Rajasthan, Chhattisgarh) and a **pedagogy bank** shared by TRE, STET, CTET and CG TET. Every new state reuses most of the bank. Each state needs its own subject reviewer.
 

@@ -8,7 +8,7 @@ refuses a file in `web/src/data/papers/` with `"free": false`.
 ```jsonc
 {
   "id": "set-01",                       // file name without .json; [a-z0-9-]
-  "exam": "bpsc-tre",                   // bpsc-tre | bpsc-cce | mppsc | ras | bihar-stet | ctet | cg-tet | uptet
+  "exam": "bpsc-tre",                   // bpsc-tre | bpsc-cce | mppsc | ras | ctet | uptet
   "title": { "en": "Practice Set 1", "hi": "अभ्यास सेट 1" },
   "kind": "free",                       // free | mock | sample | probable | pyq
   "free": true,                         // true only for papers in web/src/data/papers

@@ -95,15 +95,13 @@ impl ChatState {
 
 // ------------------------------------------------------------------ live exam information
 
-const NAMES: [(&str, &str, &str); 8] = [
+const NAMES: [(&str, &str, &str); 6] = [
     ("uptet", "UPTET", "https://www.upessc.up.gov.in"),
     ("bpsc-tre", "BPSC TRE 4.0", "https://bpsc.bihar.gov.in"),
     ("bpsc-cce", "BPSC CCE Prelims", "https://bpsc.bihar.gov.in"),
     ("mppsc", "MPPSC State Service Prelims", "https://mppsc.mp.gov.in"),
     ("ras", "RPSC RAS Prelims", "https://rpsc.rajasthan.gov.in"),
-    ("bihar-stet", "Bihar STET", "https://bsebstet.org"),
     ("ctet", "CTET", "https://ctet.nic.in"),
-    ("cg-tet", "CG TET", "https://vyapam.cgstate.gov.in"),
 ];
 
 struct Fact {
@@ -121,7 +119,7 @@ async fn facts(state: &AppState) -> Vec<Fact> {
             tracing::error!("exam facts: {e}");
             vec![]
         });
-    let mut v: Vec<Fact> = rows.into_iter().map(|(exam, en, hi, status, source, as_of)| Fact { exam, en, hi, status, source, as_of }).collect();
+    let mut v: Vec<Fact> = rows.into_iter().filter(|r| content::valid_exam(&r.0)).map(|(exam, en, hi, status, source, as_of)| Fact { exam, en, hi, status, source, as_of }).collect();
     v.sort_by_key(|f| NAMES.iter().position(|n| n.0 == f.exam));
     v
 }
@@ -470,8 +468,8 @@ fn packs(exam: Option<&str>, hindi: bool) -> &'static str {
         (_, false) => PACKS_EN,
     }
 }
-const PACKS_EN: &str = "Packs for exams other than MPPSC and UPTET (one-time payment, per exam):\n2-month fast-track ₹499: 8 full mocks, past papers, 2-month study plan.\nMost-probable set ₹699 (not for CTET and Bihar STET): the most-probable paper with solutions, past papers. Based on analysis of past papers; actual questions may differ.\n3-month fast-track ₹999: 8 mocks, 10 sample papers, all topic practice, past papers, 3-month study plan.\nComplete bundle ₹1,499: everything for one exam.\nTRE + CTET or TRE + STET ₹799: everything for both exams.\nNot sure yet? Take the free mock first and see your score.";
-const PACKS_HI: &str = "एमपीपीएससी और यूपीटीईटी के अलावा अन्य परीक्षाओं के पैक (एक बार भुगतान, प्रति परीक्षा):\n2 महीने का फ़ास्ट-ट्रैक ₹499: 8 फ़ुल मॉक, पिछले प्रश्नपत्र, 2 महीने की योजना।\nसंभावित प्रश्न सेट ₹699 (सीटीईटी और बिहार एसटीईटी के लिए नहीं): पूरा प्रश्नपत्र हल के साथ, पिछले प्रश्नपत्र। पिछले वर्षों के प्रश्नपत्रों के विश्लेषण पर आधारित; असली पेपर के सवाल अलग हो सकते हैं।\n3 महीने का फ़ास्ट-ट्रैक ₹999: 8 मॉक, 10 सैंपल पेपर, सारा विषयवार अभ्यास, पिछले प्रश्नपत्र, 3 महीने की योजना।\nकम्प्लीट बंडल ₹1,499: एक परीक्षा की हर चीज़।\nTRE + CTET या TRE + STET ₹799: दोनों परीक्षाओं की हर चीज़।\nतय नहीं है? पहले मुफ़्त मॉक देकर अपना स्कोर देखें।";
+const PACKS_EN: &str = "Packs for exams other than MPPSC and UPTET (one-time payment, per exam):\n2-month fast-track ₹499: 8 full mocks, past papers, 2-month study plan.\nMost-probable set ₹699 (not for CTET): the most-probable paper with solutions, past papers. Based on analysis of past papers; actual questions may differ.\n3-month fast-track ₹999: 8 mocks, 10 sample papers, all topic practice, past papers, 3-month study plan.\nComplete bundle ₹1,499: everything for one exam.\nTRE + CTET ₹799: everything for both exams.\nNot sure yet? Take the free mock first and see your score.";
+const PACKS_HI: &str = "एमपीपीएससी और यूपीटीईटी के अलावा अन्य परीक्षाओं के पैक (एक बार भुगतान, प्रति परीक्षा):\n2 महीने का फ़ास्ट-ट्रैक ₹499: 8 फ़ुल मॉक, पिछले प्रश्नपत्र, 2 महीने की योजना।\nसंभावित प्रश्न सेट ₹699 (सीटीईटी के लिए नहीं): पूरा प्रश्नपत्र हल के साथ, पिछले प्रश्नपत्र। पिछले वर्षों के प्रश्नपत्रों के विश्लेषण पर आधारित; असली पेपर के सवाल अलग हो सकते हैं।\n3 महीने का फ़ास्ट-ट्रैक ₹999: 8 मॉक, 10 सैंपल पेपर, सारा विषयवार अभ्यास, पिछले प्रश्नपत्र, 3 महीने की योजना।\nकम्प्लीट बंडल ₹1,499: एक परीक्षा की हर चीज़।\nTRE + CTET ₹799: दोनों परीक्षाओं की हर चीज़।\nतय नहीं है? पहले मुफ़्त मॉक देकर अपना स्कोर देखें।";
 const MOCK_EN: &str = "The mock works like the computer-based exam: a timer, sections, a question palette and mark for review. It submits itself when time runs out. You then see your score, section and topic results, the time you spent on each question, and full solutions. Paper + OMR mode lets you practise filling bubbles. The free mock needs no sign-up.";
 const MOCK_HI: &str = "मॉक कंप्यूटर आधारित परीक्षा जैसा है: टाइमर, खण्ड, प्रश्न पैलेट और समीक्षा हेतु चिह्नित। समय पूरा होते ही अपने आप जमा हो जाता है। फिर आप स्कोर, खण्ड और विषयवार परिणाम, हर प्रश्न पर लगा समय और पूरे हल देखते हैं। प्रश्नपत्र + ओएमआर मोड में गोले भरने का अभ्यास करें। मुफ़्त मॉक के लिए साइन-अप नहीं चाहिए।";
 

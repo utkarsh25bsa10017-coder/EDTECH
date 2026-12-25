@@ -6,7 +6,7 @@ import { config, type TierId } from './config.ts';
 import { initPrefs } from './prefs.ts';
 import { BASE, bi, durationBi, errorPanel, esc, examName, groupNote, GROUPS, groupName, groupOf, myAttempts, paperTitle, pricingHref, scoreLine, signInHref, tr, type Bi, type ListedPaper, type MyAttempt } from './study.ts';
 
-const PLAN_TIERS = ['crash', 'fast2', 'pass', 'complete', 'tre-ctet', 'tre-stet', 'prelims-mains', 'uptet-mock', 'uptet-full'];
+const PLAN_TIERS = ['crash', 'fast2', 'pass', 'complete', 'tre-ctet', 'prelims-mains', 'uptet-mock', 'uptet-full'];
 const TAB: Record<DashTab, Bi> = {
   papers: tr('Papers', 'प्रश्नपत्र'),
   mocks: tr('Mock tests', 'मॉक टेस्ट'),

@@ -3,7 +3,7 @@ interface Bi {
   en: string;
   hi: string;
 }
-export type TierId = 'fast2' | 'pass' | 'probable' | 'complete' | 'tre-ctet' | 'tre-stet' | 'crash' | 'mains' | 'prelims-mains' | 'uptet-mock' | 'uptet-full';
+export type TierId = 'fast2' | 'pass' | 'probable' | 'complete' | 'tre-ctet' | 'crash' | 'mains' | 'prelims-mains' | 'uptet-mock' | 'uptet-full';
 
 export interface ClientConfig {
   base: string;

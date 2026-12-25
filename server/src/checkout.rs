@@ -22,14 +22,13 @@ use crate::{
 
 /// Packs per exam, price in rupees. Keep in step with web/src/lib/pricing.ts
 /// (create_order refuses a price the page didn't show).
-const PACKS: [(&str, i64); 11] = [
+const PACKS: [(&str, i64); 10] = [
     ("crash", 499),
     ("fast2", 499),
     ("pass", 999),
     ("probable", 699),
     ("complete", 1499),
     ("tre-ctet", 799),
-    ("tre-stet", 799),
     ("mains", 999),
     ("prelims-mains", 1299),
     ("uptet-mock", 799),
@@ -45,7 +44,6 @@ pub fn monthly(tier: &str) -> bool {
 fn exams_of<'a>(tier: &str, exam: &'a str) -> Option<Vec<&'a str>> {
     match tier {
         "tre-ctet" => matches!(exam, "bpsc-tre" | "ctet").then(|| vec!["bpsc-tre", "ctet"]),
-        "tre-stet" => matches!(exam, "bpsc-tre" | "bihar-stet").then(|| vec!["bpsc-tre", "bihar-stet"]),
         // Written papers exist for MPPSC only.
         "crash" | "mains" | "prelims-mains" => (exam == "mppsc").then(|| vec![exam]),
         // MPPSC sells one Prelims pack; the older packs stay valid for people who own them.
@@ -66,7 +64,7 @@ pub fn plan_weeks(tier: &str) -> usize {
         "crash" => CRASH_WEEKS,
         "fast2" => 8,
         "uptet-mock" | "uptet-full" => 9,
-        "pass" | "complete" | "tre-ctet" | "tre-stet" | "prelims-mains" => 12,
+        "pass" | "complete" | "tre-ctet" | "prelims-mains" => 12,
         _ => 0,
     }
 }
@@ -82,7 +80,7 @@ pub fn unlocks(tier: &str, what: &str) -> bool {
         "mains" => what == "mains",
         // Prelims packs never open the Mains papers.
         _ if what == "mains" => false,
-        "crash" | "complete" | "tre-ctet" | "tre-stet" | "uptet-full" => true,
+        "crash" | "complete" | "tre-ctet" | "uptet-full" => true,
         "uptet-mock" => matches!(what, "mock" | "topic" | "pyq"),
         "pass" => matches!(what, "mock" | "topic" | "sample" | "pyq" | "practice" | "trend"),
         "fast2" => matches!(what, "mock" | "topic" | "pyq"),
@@ -95,7 +93,7 @@ pub fn unlocks(tier: &str, what: &str) -> bool {
 pub(crate) fn covers(owned: &str, wanted: &str) -> bool {
     owned == wanted
         || owned == "prelims-mains"
-        || (matches!(owned, "crash" | "complete" | "tre-ctet" | "tre-stet") && !matches!(wanted, "mains" | "prelims-mains"))
+        || (matches!(owned, "crash" | "complete" | "tre-ctet") && !matches!(wanted, "mains" | "prelims-mains"))
         || (owned == "pass" && wanted == "fast2")
         || (owned == "uptet-full" && wanted == "uptet-mock")
 }
@@ -150,8 +148,8 @@ pub async fn create_order(State(state): State<AppState>, headers: HeaderMap, Jso
     if state.cfg.razorpay_key_id.is_empty() || state.cfg.razorpay_key_secret.is_empty() || state.cfg.razorpay_secret.is_empty() {
         return Err(ApiError(StatusCode::SERVICE_UNAVAILABLE, "payments not configured yet".into()));
     }
-    // CTET and Bihar STET have no most-probable set.
-    if req.tier == "probable" && matches!(req.exam.as_str(), "ctet" | "bihar-stet") {
+    // CTET has no most-probable set.
+    if req.tier == "probable" && req.exam == "ctet" {
         return Err(ApiError::bad("this pack is not sold for this exam"));
     }
     let exams = exams_of(&req.tier, &req.exam).ok_or_else(|| ApiError::bad("this pack does not cover that exam"))?;
@@ -387,7 +385,7 @@ mod tests {
 
     #[test]
     fn mains_is_its_own_product() {
-        for t in ["crash", "fast2", "pass", "probable", "complete", "tre-ctet", "tre-stet"] {
+        for t in ["crash", "fast2", "pass", "probable", "complete", "tre-ctet"] {
             assert!(!unlocks(t, "mains"), "{t} must not open Mains");
         }
         for w in ["mock", "sample", "pyq", "practice", "probable"] {
@@ -463,7 +461,7 @@ mod tests {
 
     #[test]
     fn trend_report_is_in_the_999_and_1499_packs() {
-        for t in ["pass", "complete", "tre-ctet", "tre-stet", "prelims-mains"] {
+        for t in ["pass", "complete", "tre-ctet", "prelims-mains"] {
             assert!(unlocks(t, "trend"), "{t} must open the trend report");
         }
         for t in ["fast2", "probable", "mains"] {

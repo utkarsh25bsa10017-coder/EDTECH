@@ -6,13 +6,13 @@ import { href } from './url.ts';
 
 /**
  * The four packs for one exam (not MPPSC, which has its own below), highest price first
- * (owner's call 7 Dec 2026), plus two two-exam
- * bundles. Prices and what each pack opens are enforced by
+ * (owner's call 7 Dec 2026), plus one two-exam
+ * bundle. Prices and what each pack opens are enforced by
  * server/src/checkout.rs (PACKS, unlocks, plan_weeks): change both together.
  */
 export const TIERS = ['complete', 'pass', 'probable', 'fast2'] as const;
 export type Tier = (typeof TIERS)[number];
-export const BUNDLES = ['tre-ctet', 'tre-stet'] as const;
+export const BUNDLES = ['tre-ctet'] as const;
 export type Bundle = (typeof BUNDLES)[number];
 export type Pack = Tier | Bundle | MppscPack | UptetPack;
 /** The packs sold for MPPSC, and only for MPPSC (server/src/checkout.rs). The four packs above are for the other exams. */
@@ -31,7 +31,7 @@ export const SAMPLES = 10;
 export const mocksFor = (exam: Exam) => (exam === 'mppsc' ? MPPSC.gsMocks : exam === 'uptet' ? UPTET.mocks * 2 : MOCKS);
 export const samplesFor = (exam: Exam) => (exam === 'mppsc' ? MPPSC.revision : exam === 'uptet' ? UPTET.revision : SAMPLES);
 /** No most-probable set is sold for these (server/src/checkout.rs refuses it too). */
-export const NO_PROBABLE: readonly Exam[] = ['ctet', 'bihar-stet'];
+export const NO_PROBABLE: readonly Exam[] = ['ctet'];
 export const tiersFor = (exam: Exam): Tier[] => (exam in OWN_PACKS ? [] : TIERS).filter((t) => t !== 'probable' || !NO_PROBABLE.includes(exam));
 /** What to lead with on an exam's buy buttons. */
 export const leadTier = (exam: Exam): Pack => OWN_PACKS[exam]?.[0] ?? (NO_PROBABLE.includes(exam) ? 'pass' : 'complete');
@@ -210,14 +210,6 @@ export const BUNDLE_INFO: Record<Bundle, BundleInfo> = {
     summary: b('Full Pass for BPSC TRE 4.0 and CTET. The class 6–8 subjects are in both.', 'बीपीएससी टीआरई 4.0 और सीटीईटी का पूरा पास। कक्षा 6–8 के विषय दोनों में।'),
     includes: BOTH,
   },
-  'tre-stet': {
-    id: 'tre-stet',
-    price: 799,
-    exams: ['bpsc-tre', 'bihar-stet'],
-    name: b('TRE + STET bundle', 'टीआरई + एसटीईटी बंडल'),
-    summary: b('Full Pass for BPSC TRE 4.0 and Bihar STET. The class 9–12 subject papers are in both.', 'बीपीएससी टीआरई 4.0 और बिहार एसटीईटी का पूरा पास। कक्षा 9–12 के विषय पत्र दोनों में।'),
-    includes: BOTH,
-  },
 };
 
 /** Pack contents as sold for one exam. */
@@ -249,7 +241,7 @@ export const features = (exam: Exam): Feature[] => [
 /** Real saving against buying the two packs inside the bundle separately. */
 export const BUNDLE_SAVING = TIER_INFO.pass.price + TIER_INFO.probable.price - TIER_INFO.complete.price;
 
-/** Bundles shown with an exam's packs. Owner, 29 Nov 2026: none under BPSC TRE; they stay on the CTET and STET sides. */
+/** Bundles shown with an exam's packs. Owner, 29 Nov 2026: none under BPSC TRE; it stays on the CTET side. Bihar STET and CG TET are not sold (owner, 25 Dec 2026). */
 export const bundlesFor = (exam: Exam): Bundle[] => (exam === 'bpsc-tre' ? [] : BUNDLES.filter((x) => BUNDLE_INFO[x].exams.includes(exam)));
 
 /**

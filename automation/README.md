@@ -55,7 +55,7 @@ $C up -d n8n
 
 ## Live exam feed for the chatbot
 
-`automation/updates/exam_updates.py` reads official notice pages (CTET, RPSC, BSEB STET) and news headlines and posts new ones to `POST /api/automation/exam-updates`. Cron, every 3 hours (install when the new API is deployed):
+`automation/updates/exam_updates.py` reads official notice pages (CTET, RPSC) and news headlines and posts new ones to `POST /api/automation/exam-updates`. Cron, every 3 hours (install when the new API is deployed):
 
     17 */3 * * * cd /home/omkar/EDTECH && .venv/bin/python automation/updates/exam_updates.py >> ~/.cache/prashnottar-exam-updates.log 2>&1
 

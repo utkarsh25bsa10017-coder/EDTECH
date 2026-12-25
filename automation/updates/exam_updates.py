@@ -23,16 +23,13 @@ EXAMS = [
     ("bpsc-cce", r"\bBPSC\b.*\b(CCE|7\dth|7\drd|7\dnd|prelim)|\b7\d(nd|rd|th) (BPSC|CCE)"),
     ("mppsc", r"\bMPPSC\b.*(state service|prelim|SSE|calendar|forest)"),
     ("ras", r"\bRAS\b|Raj\.? ?State and Sub|Rajasthan State and Sub|RPSC.*(calendar|prelim)"),
-    ("bihar-stet", r"\b(Bihar|BSEB)\b.*\bSTET\b|\bSTET\b.*\b(Bihar|BSEB)\b"),
     ("ctet", r"\bCTET\b"),
-    ("cg-tet", r"\bCG ?TET\b|(CG ?Vyapam|CGSSB).*(calendar|TET)"),
     ("uptet", r"\bUP ?TET\b|\bUPESSC\b.*(TET|calendar)"),
 ]
 # (url, kind, exam if the whole page is about one exam, title must match)
 SOURCES = [
     ("https://ctet.nic.in/", "official", "ctet", r"notice|CTET .*20\d\d|examination city|admit card|result|key challenge"),
     ("https://rpsc.rajasthan.gov.in/news", "official", None, r"\d\d/\d\d/20\d\d"),
-    ("https://bsebstet.org/", "official", "bihar-stet", r"STET"),
     ("https://news.careers360.com/", "news", None, r"."),
     ("https://www.freejobalert.com/", "news", None, r"."),
 ]

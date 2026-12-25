@@ -6,7 +6,7 @@ export interface Bi {
 }
 
 /** Slugs from docs/ARCHITECTURE.md. Order = order on the site. */
-export const EXAMS = ['bpsc-tre', 'bpsc-cce', 'mppsc', 'uptet', 'ras', 'bihar-stet', 'ctet', 'cg-tet'] as const;
+export const EXAMS = ['bpsc-tre', 'bpsc-cce', 'mppsc', 'uptet', 'ras', 'ctet'] as const;
 export type Exam = (typeof EXAMS)[number];
 
 export function isExam(s: string | null | undefined): s is Exam {
@@ -126,24 +126,6 @@ export const EXAM_INFO: Record<Exam, ExamInfo> = {
     timing: b('Prelims: 6 December 2026', 'प्रारंभिक: 6 दिसंबर 2026'),
     track: 'core',
   },
-  'bihar-stet': {
-    slug: 'bihar-stet',
-    short: b('Bihar STET', 'बिहार एसटीईटी'),
-    name: b('Bihar Secondary Teacher Eligibility Test (STET)', 'बिहार माध्यमिक शिक्षक पात्रता परीक्षा (एसटीईटी)'),
-    body: b('Bihar School Examination Board (BSEB)', 'बिहार विद्यालय परीक्षा समिति (बीएसईबी)'),
-    state: b('Bihar', 'बिहार'),
-    blurb: b(
-      'Eligibility test for secondary and senior secondary teachers in Bihar: 100 questions on your subject and 50 on the art of teaching and other skills. Posts are then filled through BPSC TRE.',
-      'बिहार में माध्यमिक और उच्च माध्यमिक शिक्षकों की पात्रता परीक्षा: आपके विषय के 100 प्रश्न और शिक्षण कला एवं अन्य दक्षता के 50 प्रश्न। पद बाद में बीपीएससी टीआरई से भरे जाते हैं।',
-    ),
-    subjects: [
-      b('Chosen subject', 'चुना गया विषय'),
-      b('Art of Teaching', 'शिक्षण कला'),
-      b('Other Skills: reasoning, numeracy, GK', 'अन्य दक्षता: तर्कशक्ति, संख्यात्मक योग्यता, सामान्य ज्ञान'),
-    ],
-    timing: b('Next date not announced', 'अगली तारीख़ घोषित नहीं'),
-    track: 'filler',
-  },
   uptet: {
     slug: 'uptet',
     short: b('UPTET', 'यूपीटीईटी'),
@@ -184,26 +166,6 @@ export const EXAM_INFO: Record<Exam, ExamInfo> = {
       b('Language I & II', 'भाषा I एवं II'),
     ],
     timing: b('12 and 13 December 2026', '12 और 13 दिसंबर 2026'),
-    track: 'filler',
-  },
-  'cg-tet': {
-    slug: 'cg-tet',
-    short: b('CG TET', 'सीजी टीईटी'),
-    name: b('Chhattisgarh Teacher Eligibility Test (CG TET)', 'छत्तीसगढ़ शिक्षक पात्रता परीक्षा (सीजी टीईटी)'),
-    body: b('CG Vyapam / Chhattisgarh Staff Selection Board', 'छत्तीसगढ़ व्यापम / छत्तीसगढ़ कर्मचारी चयन मंडल'),
-    state: b('Chhattisgarh', 'छत्तीसगढ़'),
-    blurb: b(
-      'Chhattisgarh’s teacher eligibility test, on the CTET model: Paper 1 for classes 1–5, Paper 2 for classes 6–8. Chhattisgarh questions come in the Paper 2 social studies part.',
-      'छत्तीसगढ़ की शिक्षक पात्रता परीक्षा, सीटीईटी की तरह: कक्षा 1–5 के लिए प्रश्नपत्र 1, कक्षा 6–8 के लिए प्रश्नपत्र 2। छत्तीसगढ़ के प्रश्न प्रश्नपत्र 2 के सामाजिक अध्ययन में आते हैं।',
-    ),
-    subjects: [
-      b('Child Development & Pedagogy', 'बाल विकास एवं शिक्षाशास्त्र'),
-      b('Hindi', 'हिन्दी'),
-      b('English', 'अंग्रेज़ी'),
-      b('Mathematics', 'गणित'),
-      b('EVS / Science / Social Studies', 'पर्यावरण / विज्ञान / सामाजिक अध्ययन'),
-    ],
-    timing: b('About 26 September 2027', 'लगभग 26 सितंबर 2027'),
     track: 'filler',
   },
 };

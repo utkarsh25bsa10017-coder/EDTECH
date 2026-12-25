@@ -179,7 +179,7 @@ export function dashHref(exam?: string, tab?: DashTab, more: Record<string, stri
 }
 
 /** Packs that open everything for an exam. */
-const FULL = ['crash', 'complete', 'tre-ctet', 'tre-stet', 'uptet-full'];
+const FULL = ['crash', 'complete', 'tre-ctet', 'uptet-full'];
 
 /* Same rules as server/src/checkout.rs, for labels only: the server enforces them. */
 export function unlocks(m: Me | null, exam: string, kind: string): boolean {

@@ -4,6 +4,8 @@ Last updated: 27 November 2026. Owner of this file: whoever runs Meta ads. Produ
 
 > **Updated 29 Nov 2026.** Dates: RAS Prelims 6 Dec 2026 and CTET 12-13 Dec 2026 (official notices); BPSC 72nd CCE Prelims 17 Jan 2027 and MPPSC 24 Jan 2027 (tentative); TRE 4.0 and the next STET not announced. Every exam has 5 full mocks and 10 sample papers. The most-probable set is not sold for CTET and Bihar STET: never mention it in their ads. Stop the RAS and CTET "before the exam" ads on the exam day.
 
+> **Updated 25 Dec 2026.** Bihar STET, CG TET and the TRE + STET bundle are no longer sold. Do not run the ads in 3.1, 3.3 and 3.5.
+
 **How to use this file:** read the compliance checklist, then the guide (hooks, naming, test plan). Each exam section has a reference table (dates, price, WhatsApp keyword, disclaimers) followed by the ads. Every ad ships in two copies, one per destination (`_lp` and `_wa`). Anything in `[square brackets]` is a placeholder: fill it with real data or don't run the ad.
 
 ---
