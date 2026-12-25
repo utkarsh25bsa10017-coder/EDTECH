@@ -95,7 +95,8 @@ impl ChatState {
 
 // ------------------------------------------------------------------ live exam information
 
-const NAMES: [(&str, &str, &str); 7] = [
+const NAMES: [(&str, &str, &str); 8] = [
+    ("uptet", "UPTET", "https://www.upessc.up.gov.in"),
     ("bpsc-tre", "BPSC TRE 4.0", "https://bpsc.bihar.gov.in"),
     ("bpsc-cce", "BPSC CCE Prelims", "https://bpsc.bihar.gov.in"),
     ("mppsc", "MPPSC State Service Prelims", "https://mppsc.mp.gov.in"),
@@ -456,17 +457,21 @@ fn status_reply(f: &[Fact], exam: Option<&str>, hindi: bool) -> String {
 
 const MPPSC_EN: &str = "MPPSC packs are monthly, by autopay, until you cancel (cancel any time on your Account page):\n7 February Crash Pack ₹499 per month: 10 GS and 10 CSAT tests, 10 unit tests, all topic practice, a most-probable set (based on analysis of past papers; actual questions may differ), past papers and a daily plan up to the exam.\nMains ₹999 per month: 6 written papers with model answers.\nPrelims + Mains ₹1,299 per month: both.\nNot sure yet? Take the free test first and see your score.";
 const MPPSC_HI: &str = "एमपीपीएससी के पैक मासिक हैं, ऑटोपे से, जब तक आप बंद न करें (खाता पेज से कभी भी बंद करें):\n7 फ़रवरी क्रैश पैक ₹499 प्रति माह: 10 सामान्य अध्ययन और 10 सीसैट टेस्ट, 10 इकाई टेस्ट, सारा विषयवार अभ्यास, संभावित प्रश्न सेट (पिछले प्रश्नपत्रों के विश्लेषण पर आधारित; असली प्रश्न अलग हो सकते हैं), पिछले प्रश्नपत्र और परीक्षा तक की रोज़ की योजना।\nमुख्य परीक्षा ₹999 प्रति माह: आदर्श उत्तर सहित 6 लिखित प्रश्नपत्र।\nप्रारंभिक + मुख्य ₹1,299 प्रति माह: दोनों।\nतय नहीं है? पहले मुफ़्त टेस्ट देकर अपना स्कोर देखें।";
+const UPTET_EN: &str = "UPTET packs cover Paper I and Paper II (one-time payment, no subscription):\nUPTET Mock Pack ₹799: 15 full mocks for Paper I and 15 for Paper II, subject tests of 30 questions and a daily plan up to 26 February.\nUPTET Complete ₹1,399: all of that, plus 5 most-probable sets for each paper with solutions (based on analysis of the July 2026 papers; actual questions may differ), all topic practice and revision papers.\nNot sure yet? Take the free test first and see your score.";
+const UPTET_HI: &str = "यूपीटीईटी के पैक में प्रश्नपत्र I और II दोनों हैं (एक बार भुगतान, कोई सब्सक्रिप्शन नहीं):\nयूपीटीईटी मॉक पैक ₹799: प्रश्नपत्र I के 15 और प्रश्नपत्र II के 15 फ़ुल मॉक, 30 प्रश्नों के विषय टेस्ट और 26 फ़रवरी तक की रोज़ की योजना।\nयूपीटीईटी कम्प्लीट ₹1,399: यह सब, साथ में हर प्रश्नपत्र के 5 संभावित सेट हल सहित (जुलाई 2026 के प्रश्नपत्रों के विश्लेषण पर आधारित; असली प्रश्न अलग हो सकते हैं), सारा विषयवार अभ्यास और रिवीज़न पेपर।\nतय नहीं है? पहले मुफ़्त टेस्ट देकर अपना स्कोर देखें।";
 /// The pack list for the exam being asked about.
 fn packs(exam: Option<&str>, hindi: bool) -> &'static str {
-    match (exam == Some("mppsc"), hindi) {
-        (true, true) => MPPSC_HI,
-        (true, false) => MPPSC_EN,
-        (false, true) => PACKS_HI,
-        (false, false) => PACKS_EN,
+    match (exam, hindi) {
+        (Some("mppsc"), true) => MPPSC_HI,
+        (Some("mppsc"), false) => MPPSC_EN,
+        (Some("uptet"), true) => UPTET_HI,
+        (Some("uptet"), false) => UPTET_EN,
+        (_, true) => PACKS_HI,
+        (_, false) => PACKS_EN,
     }
 }
-const PACKS_EN: &str = "Packs for exams other than MPPSC (one-time payment, per exam):\n2-month fast-track ₹499: 8 full mocks, past papers, 2-month study plan.\nMost-probable set ₹699 (not for CTET and Bihar STET): the most-probable paper with solutions, past papers. Based on analysis of past papers; actual questions may differ.\n3-month fast-track ₹999: 8 mocks, 10 sample papers, all topic practice, past papers, 3-month study plan.\nComplete bundle ₹1,499: everything for one exam.\nTRE + CTET or TRE + STET ₹799: everything for both exams.\nNot sure yet? Take the free mock first and see your score.";
-const PACKS_HI: &str = "एमपीपीएससी के अलावा अन्य परीक्षाओं के पैक (एक बार भुगतान, प्रति परीक्षा):\n2 महीने का फ़ास्ट-ट्रैक ₹499: 8 फ़ुल मॉक, पिछले प्रश्नपत्र, 2 महीने की योजना।\nसंभावित प्रश्न सेट ₹699 (सीटीईटी और बिहार एसटीईटी के लिए नहीं): पूरा प्रश्नपत्र हल के साथ, पिछले प्रश्नपत्र। पिछले वर्षों के प्रश्नपत्रों के विश्लेषण पर आधारित; असली पेपर के सवाल अलग हो सकते हैं।\n3 महीने का फ़ास्ट-ट्रैक ₹999: 8 मॉक, 10 सैंपल पेपर, सारा विषयवार अभ्यास, पिछले प्रश्नपत्र, 3 महीने की योजना।\nकम्प्लीट बंडल ₹1,499: एक परीक्षा की हर चीज़।\nTRE + CTET या TRE + STET ₹799: दोनों परीक्षाओं की हर चीज़।\nतय नहीं है? पहले मुफ़्त मॉक देकर अपना स्कोर देखें।";
+const PACKS_EN: &str = "Packs for exams other than MPPSC and UPTET (one-time payment, per exam):\n2-month fast-track ₹499: 8 full mocks, past papers, 2-month study plan.\nMost-probable set ₹699 (not for CTET and Bihar STET): the most-probable paper with solutions, past papers. Based on analysis of past papers; actual questions may differ.\n3-month fast-track ₹999: 8 mocks, 10 sample papers, all topic practice, past papers, 3-month study plan.\nComplete bundle ₹1,499: everything for one exam.\nTRE + CTET or TRE + STET ₹799: everything for both exams.\nNot sure yet? Take the free mock first and see your score.";
+const PACKS_HI: &str = "एमपीपीएससी और यूपीटीईटी के अलावा अन्य परीक्षाओं के पैक (एक बार भुगतान, प्रति परीक्षा):\n2 महीने का फ़ास्ट-ट्रैक ₹499: 8 फ़ुल मॉक, पिछले प्रश्नपत्र, 2 महीने की योजना।\nसंभावित प्रश्न सेट ₹699 (सीटीईटी और बिहार एसटीईटी के लिए नहीं): पूरा प्रश्नपत्र हल के साथ, पिछले प्रश्नपत्र। पिछले वर्षों के प्रश्नपत्रों के विश्लेषण पर आधारित; असली पेपर के सवाल अलग हो सकते हैं।\n3 महीने का फ़ास्ट-ट्रैक ₹999: 8 मॉक, 10 सैंपल पेपर, सारा विषयवार अभ्यास, पिछले प्रश्नपत्र, 3 महीने की योजना।\nकम्प्लीट बंडल ₹1,499: एक परीक्षा की हर चीज़।\nTRE + CTET या TRE + STET ₹799: दोनों परीक्षाओं की हर चीज़।\nतय नहीं है? पहले मुफ़्त मॉक देकर अपना स्कोर देखें।";
 const MOCK_EN: &str = "The mock works like the computer-based exam: a timer, sections, a question palette and mark for review. It submits itself when time runs out. You then see your score, section and topic results, the time you spent on each question, and full solutions. Paper + OMR mode lets you practise filling bubbles. The free mock needs no sign-up.";
 const MOCK_HI: &str = "मॉक कंप्यूटर आधारित परीक्षा जैसा है: टाइमर, खण्ड, प्रश्न पैलेट और समीक्षा हेतु चिह्नित। समय पूरा होते ही अपने आप जमा हो जाता है। फिर आप स्कोर, खण्ड और विषयवार परिणाम, हर प्रश्न पर लगा समय और पूरे हल देखते हैं। प्रश्नपत्र + ओएमआर मोड में गोले भरने का अभ्यास करें। मुफ़्त मॉक के लिए साइन-अप नहीं चाहिए।";
 
@@ -480,7 +485,7 @@ fn canned(text: &str, exam: Option<&str>, hindi: bool, f: &[Fact]) -> Option<Str
     }
 }
 
-const PRICES: [u32; 7] = [499, 699, 799, 999, 1299, 1499, 199];
+const PRICES: [u32; 8] = [499, 699, 799, 999, 1299, 1399, 1499, 199];
 
 /// Returns the reply to show, and why it was replaced (if it was).
 fn guard_output(raw: &str, live: &str, site: &str, f: &[Fact], exam: Option<&str>, hindi: bool) -> (String, Option<&'static str>) {

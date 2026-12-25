@@ -55,6 +55,8 @@ export interface ListedPaper {
 /** Headings for a list of papers, in the order they are shown. */
 export const GROUPS: Record<string, Bi> = {
   mock: tr('Full mocks', 'फ़ुल मॉक'),
+  p1: tr('Paper I mocks', 'प्रश्नपत्र I मॉक'),
+  p2: tr('Paper II mocks', 'प्रश्नपत्र II मॉक'),
   csat: tr('CSAT', 'सीसैट'),
   topic: tr('Unit tests', 'इकाई टेस्ट'),
   special: tr('MP Special and current affairs', 'म.प्र. विशेष और समसामयिकी'),
@@ -67,7 +69,16 @@ export const GROUPS: Record<string, Bi> = {
 };
 export const groupOf = (p: ListedPaper): string => (p.free ? 'free' : p.group && p.group in GROUPS ? p.group : p.kind in GROUPS ? p.kind : 'mock');
 /** MPPSC Prelims has two papers, so its full mocks are named after Paper I. */
-export const groupName = (exam: string, g: string): Bi => (exam === 'mppsc' && g === 'mock' ? tr('GS tests', 'सामान्य अध्ययन') : GROUPS[g]);
+export const groupName = (exam: string, g: string): Bi => (exam === 'mppsc' && g === 'mock' ? tr('GS tests', 'सामान्य अध्ययन') : exam === 'uptet' && g === 'topic' ? tr('Subject tests', 'विषय टेस्ट') : GROUPS[g]);
+/** The notes under a heading are about MPPSC's papers, except the one on revision papers. */
+export const groupNote = (exam: string, g: string): Bi | undefined => (exam === 'uptet' ? UPTET_NOTE[g] : GROUP_NOTE[g]);
+const PICK = tr('You choose English, Sanskrit or Urdu as Language II when you open a paper.', 'प्रश्नपत्र खोलते समय भाषा II चुनें: अंग्रेज़ी, संस्कृत या उर्दू।');
+const UPTET_NOTE: Record<string, Bi> = {
+  p1: PICK,
+  p2: tr('You choose Language II, and Maths and Science or Social Studies, when you open a paper. The Language II part of each mock is the same as in the Paper I mock with that number.', 'प्रश्नपत्र खोलते समय भाषा II और गणित एवं विज्ञान या सामाजिक अध्ययन चुनें। हर मॉक का भाषा II भाग उसी नंबर के प्रश्नपत्र I मॉक जैसा है।'),
+  probable: tr('Based on analysis of past papers. Actual exam questions may differ.', 'पिछले वर्षों के प्रश्नपत्रों के विश्लेषण पर आधारित। असली पेपर के सवाल अलग हो सकते हैं।'),
+  sample: tr('For revision: these repeat questions from the mocks, mostly the harder ones.', 'रिवीज़न के लिए: इनमें मॉक के ही प्रश्न दोहराए गए हैं, ज़्यादातर कठिन वाले।'),
+};
 export const GROUP_NOTE: Record<string, Bi> = {
   topic: tr('One test per syllabus unit. Many questions also appear in the extra practice tests.', 'पाठ्यक्रम की हर इकाई का एक टेस्ट। कई प्रश्न अतिरिक्त अभ्यास टेस्ट में भी हैं।'),
   special: tr('Many MP Special questions also appear in the extra practice tests.', 'म.प्र. विशेष के कई प्रश्न अतिरिक्त अभ्यास टेस्ट में भी हैं।'),

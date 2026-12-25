@@ -2,7 +2,7 @@
 // Shown once per exam per visit, never to someone who already owns a pack or
 // has a saved run to return to.
 import { cachedUser, getToken, me } from './api.ts';
-import { config, payNote, priceBi } from './config.ts';
+import { config, entryOf, leadOf, payNote, priceBi, type TierId } from './config.ts';
 import { bi, esc, load, tr, type PaperData } from './paper.ts';
 import { wireBuyButtons } from './track.ts';
 
@@ -29,13 +29,14 @@ export async function needsChoice(paper: PaperData): Promise<boolean> {
 export function showChoice(root: HTMLElement, paper: PaperData, link: (m: 'practice' | 'test') => string, mode: string): Promise<void> {
   const c = config();
   const n = paper.sections.reduce((s, x) => s + x.questions.length, 0);
-  const buy = (t: 'crash' | 'pass' | 'complete', cls: string) => {
+  const buy = (t: TierId, cls: string) => {
     const i = c.tiers[t];
     return `<a class="btn btn-block btn-lg ${cls}" href="${BASE}/buy/?exam=${esc(paper.exam)}&tier=${t}&go=1" data-buy="${t}" data-exam="${esc(paper.exam)}" data-price="${i.price}">${bi(tr(`Buy now · ${priceBi(i).en}`, `अभी खरीदें · ${priceBi(i).hi}`))}</a>`;
   };
   const go = (m: 'practice' | 'test', cls: string, en: string, hi: string) =>
     `<a class="btn btn-block ${cls}" href="${esc(link(m))}" data-free="${m}">${bi(tr(en, hi))}</a>`;
-  const top = paper.exam === 'mppsc' ? ('crash' as const) : c.noProbable.includes(paper.exam) ? ('pass' as const) : ('complete' as const);
+  const top = leadOf(paper.exam);
+  const low = c.tiers[entryOf(paper.exam)].price;
   const { mocks, samples } = c.countsFor[paper.exam] ?? c.counts;
   root.innerHTML = `<div class="container page-pad pretest">
     <p class="eyebrow">${bi(c.exams[paper.exam] ?? tr(paper.exam, paper.exam))}</p>
@@ -44,7 +45,7 @@ export function showChoice(root: HTMLElement, paper: PaperData, link: (m: 'pract
       <section class="panel buy-hero">
         <h2>${bi(tr('Prepare with everything', 'पूरी तैयारी, एक जगह'))}</h2>
         <p>${bi(tr(`${mocks} full mocks, ${samples} revision papers, every practice question and a day-by-day plan. Know what to study each day, and see your score move.`, `${mocks} फ़ुल मॉक, ${samples} रिवीज़न पेपर, सभी अभ्यास प्रश्न और रोज़ की योजना। हर दिन क्या पढ़ना है पता हो, और स्कोर बढ़ता दिखे।`))}</p>
-        <div class="stack">${buy(top, 'btn-primary buy-btn buy-cta')}<a class="btn btn-block" href="${BASE}/pricing/?exam=${esc(paper.exam)}">${bi(tr(`All packs, from ${inr(c.tiers[top === 'crash' ? 'crash' : 'fast2'].price)}`, `सभी पैक, ${inr(c.tiers[top === 'crash' ? 'crash' : 'fast2'].price)} से`))}</a></div>
+        <div class="stack">${buy(top, 'btn-primary buy-btn buy-cta')}<a class="btn btn-block" href="${BASE}/pricing/?exam=${esc(paper.exam)}">${bi(tr(`All packs, from ${inr(low)}`, `सभी पैक, ${inr(low)} से`))}</a></div>
         <p class="buy-assure small">${bi(payNote(c.tiers[top]))}</p>
       </section>
       <section class="panel try-tile">

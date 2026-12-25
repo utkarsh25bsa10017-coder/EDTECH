@@ -8,7 +8,7 @@ import Pixel from '../components/Pixel.astro';
 import { DESCRIPTION, SITE_NAME, WHATSAPP_NUMBER } from '../config.ts';
 import { href } from '../lib/url.ts';
 import { EXAMS, EXAM_INFO, type Exam } from '../lib/exams.ts';
-import { BUNDLES, BUNDLE_INFO, MPPSC_INFO, MPPSC_PACKS, MOCKS, NO_PROBABLE, PAY_NOTE, PROBABLE_BASIS, SAMPLES, TIERS, TIER_INFO, mocksFor, samplesFor } from '../lib/pricing.ts';
+import { BUNDLES, BUNDLE_INFO, MPPSC_INFO, MPPSC_PACKS, MOCKS, NO_PROBABLE, OWN_PACKS, PAY_NOTE, PROBABLE_BASIS, SAMPLES, TIERS, TIER_INFO, UPTET_INFO, UPTET_PACKS, mocksFor, samplesFor } from '../lib/pricing.ts';
 
 interface Props {
   /** Page title; the site name is appended unless it is already present. */
@@ -51,6 +51,7 @@ location.replace(${JSON.stringify(href('/dashboard/'))}+(t?'?'+t:''));
 const tiers = Object.fromEntries([
   ...TIERS.map((t) => [t, { price: TIER_INFO[t].price, name: TIER_INFO[t].name, includes: TIER_INFO[t].includes }] as const),
   ...MPPSC_PACKS.map((m) => [m, { price: MPPSC_INFO[m].price, name: MPPSC_INFO[m].name, includes: MPPSC_INFO[m].includes, exams: ['mppsc'], monthly: MPPSC_INFO[m].monthly }] as const),
+  ...UPTET_PACKS.map((u) => [u, { price: UPTET_INFO[u].price, name: UPTET_INFO[u].name, includes: UPTET_INFO[u].includes, exams: ['uptet'] }] as const),
   ...BUNDLES.map((b) => [b, { price: BUNDLE_INFO[b].price, name: BUNDLE_INFO[b].name, includes: BUNDLE_INFO[b].includes, exams: BUNDLE_INFO[b].exams }] as const),
 ]);
 const exams = Object.fromEntries(EXAMS.map((e) => [e, EXAM_INFO[e].short]));
@@ -61,8 +62,9 @@ const clientConfig = JSON.stringify({
   basis: PROBABLE_BASIS,
   payNote: PAY_NOTE,
   noProbable: NO_PROBABLE,
+  own: OWN_PACKS,
   counts: { mocks: MOCKS, samples: SAMPLES },
-  countsFor: { mppsc: { mocks: mocksFor('mppsc'), samples: samplesFor('mppsc') } },
+  countsFor: { mppsc: { mocks: mocksFor('mppsc'), samples: samplesFor('mppsc') }, uptet: { mocks: mocksFor('uptet'), samples: samplesFor('uptet') } },
   exams,
 }).replace(/</g, '\\u003c');
 ---

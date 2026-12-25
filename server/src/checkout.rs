@@ -22,7 +22,7 @@ use crate::{
 
 /// Packs per exam, price in rupees. Keep in step with web/src/lib/pricing.ts
 /// (create_order refuses a price the page didn't show).
-const PACKS: [(&str, i64); 9] = [
+const PACKS: [(&str, i64); 11] = [
     ("crash", 499),
     ("fast2", 499),
     ("pass", 999),
@@ -32,6 +32,8 @@ const PACKS: [(&str, i64); 9] = [
     ("tre-stet", 799),
     ("mains", 999),
     ("prelims-mains", 1299),
+    ("uptet-mock", 799),
+    ("uptet-full", 1399),
 ];
 
 /// Sold as a monthly mandate (subs.rs). Every other pack is one payment.
@@ -48,6 +50,9 @@ fn exams_of<'a>(tier: &str, exam: &'a str) -> Option<Vec<&'a str>> {
         "crash" | "mains" | "prelims-mains" => (exam == "mppsc").then(|| vec![exam]),
         // MPPSC sells one Prelims pack; the older packs stay valid for people who own them.
         "fast2" | "pass" | "probable" | "complete" if exam == "mppsc" => None,
+        // UPTET has its own two packs, and nothing else.
+        "uptet-mock" | "uptet-full" => (exam == "uptet").then(|| vec![exam]),
+        _ if exam == "uptet" => None,
         _ => Some(vec![exam]),
     }
 }
@@ -60,6 +65,7 @@ pub fn plan_weeks(tier: &str) -> usize {
     match tier {
         "crash" => CRASH_WEEKS,
         "fast2" => 8,
+        "uptet-mock" | "uptet-full" => 9,
         "pass" | "complete" | "tre-ctet" | "tre-stet" | "prelims-mains" => 12,
         _ => 0,
     }
@@ -76,7 +82,8 @@ pub fn unlocks(tier: &str, what: &str) -> bool {
         "mains" => what == "mains",
         // Prelims packs never open the Mains papers.
         _ if what == "mains" => false,
-        "crash" | "complete" | "tre-ctet" | "tre-stet" => true,
+        "crash" | "complete" | "tre-ctet" | "tre-stet" | "uptet-full" => true,
+        "uptet-mock" => matches!(what, "mock" | "topic" | "pyq"),
         "pass" => matches!(what, "mock" | "topic" | "sample" | "pyq" | "practice" | "trend"),
         "fast2" => matches!(what, "mock" | "topic" | "pyq"),
         "probable" => matches!(what, "probable" | "pyq"),
@@ -90,6 +97,7 @@ pub(crate) fn covers(owned: &str, wanted: &str) -> bool {
         || owned == "prelims-mains"
         || (matches!(owned, "crash" | "complete" | "tre-ctet" | "tre-stet") && !matches!(wanted, "mains" | "prelims-mains"))
         || (owned == "pass" && wanted == "fast2")
+        || (owned == "uptet-full" && wanted == "uptet-mock")
 }
 
 fn hmac_ok(secret: &str, data: &[u8], signature_hex: &str) -> bool {
@@ -423,6 +431,24 @@ mod tests {
         for (t, _) in PACKS {
             assert_eq!(monthly(t), exams_of(t, "mppsc").is_some(), "{t}");
         }
+    }
+
+    #[test]
+    fn uptet_sells_its_two_packs_only() {
+        for (t, _) in PACKS {
+            assert_eq!(exams_of(t, "uptet").is_some(), t.starts_with("uptet-"), "{t}");
+            if t.starts_with("uptet-") {
+                assert!(exams_of(t, "ctet").is_none() && !monthly(t) && plan_weeks(t) > 0);
+            }
+        }
+        assert_eq!((price_of("uptet-mock"), price_of("uptet-full")), (Some(799), Some(1399)));
+        for w in ["mock", "topic", "pyq"] {
+            assert!(unlocks("uptet-mock", w) && unlocks("uptet-full", w), "{w}");
+        }
+        for w in ["probable", "practice", "sample", "trend"] {
+            assert!(!unlocks("uptet-mock", w) && unlocks("uptet-full", w), "{w}");
+        }
+        assert!(covers("uptet-full", "uptet-mock") && !covers("uptet-mock", "uptet-full"));
     }
 
     #[test]

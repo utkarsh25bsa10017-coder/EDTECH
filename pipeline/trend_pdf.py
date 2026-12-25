@@ -34,6 +34,7 @@ EXAMS = {
     "bihar-stet": ("Bihar Secondary Teacher Eligibility Test (STET)", "बिहार माध्यमिक शिक्षक पात्रता परीक्षा (एसटीईटी)"),
     "ctet": ("Central Teacher Eligibility Test (CTET)", "केंद्रीय शिक्षक पात्रता परीक्षा (सीटीईटी)"),
     "cg-tet": ("Chhattisgarh Teacher Eligibility Test (CG TET)", "छत्तीसगढ़ शिक्षक पात्रता परीक्षा (सीजी टीईटी)"),
+    "uptet": ("Uttar Pradesh Teacher Eligibility Test (UPTET)", "उत्तर प्रदेश शिक्षक पात्रता परीक्षा (यूपीटीईटी)"),
 }
 TREND = {
     "rising": ("▲", "rising", "बढ़ रहा", "#0a7a3d"),
@@ -162,7 +163,8 @@ def track_html(t: dict) -> str:
         sub_name[k] = c.get("subject") or {}
     order = [s.get("subject", {}).get("en", "") for s in subs] + [k for k in by_sub if k not in {s.get("subject", {}).get("en", "") for s in subs}]
     out.append(f'<h3 class="pb">{bil("Chapter by chapter", "अध्यायवार गिनती")}</h3>')
-    legend = " · ".join(f'<span style="color:{c}">{sym}</span> {bil(en, hi)}' for sym, en, hi, c in TREND.values())
+    trends = any(c.get("trend") for c in t.get("chapters") or [])  # one exam session has weights, no trend
+    legend = "" if not trends else " · ".join(f'<span style="color:{c}">{sym}</span> {bil(en, hi)}' for sym, en, hi, c in TREND.values())
     out.append(f'<p class="legend">{legend}</p>')
     if note:
         out.append(f'<p class="muted small">{e(note)}</p>')
@@ -171,14 +173,15 @@ def track_html(t: dict) -> str:
         if k not in by_sub:
             continue
         rows = sorted(by_sub[k], key=lambda c: -(c.get("total") or 0))
-        out.append(f'<table class="ch"><thead><tr><th class="sub">{bi(sub_name[k])}</th>{head}<th class="num">{bil("Total", "कुल")}</th><th class="num">{bil("Share", "हिस्सा")}</th><th>{bil("Trend", "रुझान")}</th></tr></thead><tbody>')
+        out.append(f'<table class="ch"><thead><tr><th class="sub">{bi(sub_name[k])}</th>{head}<th class="num">{bil("Total", "कुल")}</th><th class="num">{bil("Share", "हिस्सा")}</th>{"<th>" + bil("Trend", "रुझान") + "</th>" if trends else ""}</tr></thead><tbody>')
         for c in rows:
             counts = c.get("counts") or {}
             cells = "".join(f'<td class="num">{sum(counts.get(i, 0) for i in ids) or "·"}</td>' for _, ids in cols)
             sym, en, hi, color = TREND.get(c.get("trend") or "", ("", "", "", "#555"))
             topics = ", ".join(e(x) for x in (c.get("top_topics") or [])[:4])
+            last = f'<td class="tr" style="color:{color}">{sym} {bil(en, hi)}</td>' if en else ""
             tt = f'<div class="tt">{topics}</div>' if topics else ""
-            out.append(f'<tr><td class="nm">{bi(c.get("chapter"))}{tt}</td>{cells}<td class="num b">{e(c.get("total"))}</td><td class="num">{pct(c.get("share"))}</td><td class="tr" style="color:{color}">{sym} {bil(en, hi) if en else ""}</td></tr>')
+            out.append(f'<tr><td class="nm">{bi(c.get("chapter"))}{tt}</td>{cells}<td class="num b">{e(c.get("total"))}</td><td class="num">{pct(c.get("share"))}</td>{last}</tr>')
         out.append("</tbody></table>")
 
     # Question types
@@ -262,7 +265,7 @@ def build_html(exam: str, data: dict, facts: dict | None) -> str:
         "<section class='cover'>",
         "<div class='brand'>प्रश्नोत्तर · Prashnottar</div>",
         f"<h1>{bil(en, hi)}</h1>",
-        f"<div class='sub'>{bil('Chapter-wise trends in past papers', 'पिछले वर्षों के प्रश्नपत्रों का अध्यायवार ट्रेंड')}</div>",
+        f"<div class='sub'>{bil('Topic weights in the July 2026 papers', 'जुलाई 2026 के प्रश्नपत्रों में टॉपिक-भार') if data.get('single_session') else bil('Chapter-wise trends in past papers', 'पिछले वर्षों के प्रश्नपत्रों का अध्यायवार ट्रेंड')}</div>",
         "<ul class='facts'>",
         f"<li>{bil(f'{len(allp)} past papers, {span}', f'{len(allp)} पिछले प्रश्नपत्र, {span}')}</li>",
         f"<li>{bil(f'{nq} questions, each one read and placed in one chapter', f'{nq} प्रश्न, हर प्रश्न पढ़कर एक अध्याय में रखा गया')}</li>",
@@ -274,7 +277,13 @@ def build_html(exam: str, data: dict, facts: dict | None) -> str:
     # How to read
     parts.append(f"<h2>{bil('How to use this report', 'इस रिपोर्ट का उपयोग कैसे करें')}</h2>")
     parts.append("<ol class='ins'>")
+    single = data.get("single_session")
     for a, b in [
+        ("Start with the high-yield chapters of your paper. They brought the most questions in the papers we counted.",
+         "अपने प्रश्नपत्र के सबसे ज़्यादा अंक वाले अध्यायों से शुरू करें। गिने गए प्रश्नपत्रों में इनसे सबसे ज़्यादा प्रश्न आए।"),
+        ("Do not skip a chapter with a small count: the official syllabus still has it.",
+         "कम गिनती वाले अध्याय को छोड़ें नहीं: वह आधिकारिक पाठ्यक्रम में है।"),
+    ] if single else [
         ("Start with the high-yield chapters of your paper. They have brought the most questions year after year.",
          "अपने प्रश्नपत्र के सबसे ज़्यादा अंक वाले अध्यायों से शुरू करें। इनसे साल-दर-साल सबसे ज़्यादा प्रश्न आए हैं।"),
         ("A rising chapter has brought more questions in recent papers than in earlier ones. Give it extra time.",

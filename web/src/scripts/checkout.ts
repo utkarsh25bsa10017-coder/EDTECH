@@ -1,7 +1,7 @@
 // /buy/?exam=&tier=: sign in first (account page, then back here), one Pay
 // button, Razorpay Checkout. The server sets the amount and grants the pack.
 import { api, ApiError, dashHref, me, needsRegister, owns, type Me } from './api.ts';
-import { config, priceBi, type TierId } from './config.ts';
+import { config, leadOf, priceBi, type TierId } from './config.ts';
 import { bi, tr, type Bi } from './paper.ts';
 import { adsOk, savedUtm, track } from './track.ts';
 import { normalisePhone } from './lead.ts';
@@ -62,11 +62,10 @@ export async function initCheckout() {
   if (tier === 'probable' && c.noProbable.includes(exam)) return location.replace(`${BASE}/pricing/?exam=${exam}`);
   // MPPSC has its own packs: old links and the exam picker lead to the Prelims one.
   const go = qs.get('go') === '1'; // from a Buy now button: open the payment window at once
-  const swap = () => exam === 'mppsc' && !c.tiers[tier].exams?.includes('mppsc');
-  if (swap()) return location.replace(`${BASE}/buy/?exam=mppsc&tier=crash${go ? '&go=1' : ''}`);
+  const swap = () => !!c.own[exam] && !c.tiers[tier].exams?.includes(exam);
+  if (swap()) return location.replace(`${BASE}/buy/?exam=${exam}&tier=${leadOf(exam)}${go ? '&go=1' : ''}`);
   // Someone with a full Prelims pack only needs the Mains pack.
   const bundle = c.tiers[tier].exams;
-  const mains = tier === 'mains' || tier === 'prelims-mains';
   if (bundle && !bundle.includes(exam)) exam = bundle[0];
 
   const here = () => `${BASE}/buy/?exam=${exam}&tier=${tier}`;
@@ -103,7 +102,7 @@ export async function initCheckout() {
     $('[data-mandate]').innerHTML = t.monthly ? bi(tr(`${inr(t.price)} today, then ${inr(t.price)} every month by autopay, until you stop it (at most 12 months).`, `आज ${inr(t.price)}, फिर हर महीने ${inr(t.price)} ऑटोपे से, जब तक आप बंद न करें (ज़्यादा से ज़्यादा 12 महीने)।`)) : '';
     $('[data-total]').textContent = inr(t.price);
     $('[data-includes]').innerHTML = t.includes.filter((i) => bundle || !(c.noProbable.includes(exam) && i.en.startsWith('Most-probable'))).map((i) => `<li>${bi(i)}</li>`).join('');
-    const basis = tier === 'prelims-mains' || tier === 'probable' || (tier === 'complete' && !c.noProbable.includes(exam)) || (!!bundle && !mains);
+    const basis = tier === 'crash' || tier === 'uptet-full' || tier === 'prelims-mains' || tier === 'probable' || (tier === 'complete' && !c.noProbable.includes(exam)) || tier.startsWith('tre-');
     $('[data-basis]').hidden = !basis;
     $('[data-upsell-box]').hidden = baseTier === 'complete' || !!bundle || c.noProbable.includes(exam);
     $('[data-exam-field]').hidden = !!bundle;
@@ -127,7 +126,7 @@ export async function initCheckout() {
   picker.value = exam;
   picker.addEventListener('change', () => {
     exam = picker.value;
-    if (swap()) return location.assign(`${BASE}/buy/?exam=mppsc&tier=crash`);
+    if (swap()) return location.assign(`${BASE}/buy/?exam=${exam}&tier=${leadOf(exam)}`);
     if (c.noProbable.includes(exam)) {
       upsell.checked = false;
       tier = baseTier;

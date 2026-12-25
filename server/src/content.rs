@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 
 use crate::{now, AppState};
 
-pub const EXAMS: [&str; 7] = ["bpsc-tre", "bpsc-cce", "mppsc", "ras", "bihar-stet", "ctet", "cg-tet"];
+pub const EXAMS: [&str; 8] = ["bpsc-tre", "bpsc-cce", "mppsc", "uptet", "ras", "bihar-stet", "ctet", "cg-tet"];
 
 pub fn valid_exam(exam: &str) -> bool {
     EXAMS.contains(&exam)
@@ -176,13 +176,18 @@ pub fn list_papers(state: &AppState, exam: &str) -> Vec<Value> {
                 .as_array()
                 .map(|s| s.iter().map(|sec| sec["questions"].as_array().map(|q| q.len()).unwrap_or(0)).sum())
                 .unwrap_or(0);
+            // With "answer one of these parts" the student answers fewer than are printed: the paper says how many marks that is.
+            let answered = match (p["choices"].as_array().is_some_and(|c| !c.is_empty()), p["marks"].as_f64(), p["marks_per_question"].as_f64()) {
+                (true, Some(m), Some(each)) if each > 0.0 => (m / each).round() as usize,
+                _ => questions,
+            };
             out.push(serde_json::json!({
                 "id": p["id"],
                 "kind": p["kind"],
                 "title": p["title"],
                 "free": from_free_dir && p["free"].as_bool().unwrap_or(true),
                 "status": p["status"],
-                "questions": questions,
+                "questions": answered,
                 "duration_minutes": p["duration_minutes"],
                 "marks": p["marks"].as_f64().unwrap_or(questions as f64 * p["marks_per_question"].as_f64().unwrap_or(1.0)),
                 "negative_marking": p["negative_marking"],

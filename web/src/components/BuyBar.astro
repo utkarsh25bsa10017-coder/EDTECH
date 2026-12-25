@@ -2,7 +2,7 @@
 // Buy bar that stays on screen on exam pages.
 import L from './L.astro';
 import { EXAM_INFO, type Exam } from '../lib/exams.ts';
-import { MOCKS, SAMPLES, buyUrl, leadTier, packInfo, rupees } from '../lib/pricing.ts';
+import { buyUrl, mocksFor, samplesFor, leadTier, packInfo, rupees } from '../lib/pricing.ts';
 
 interface Props {
   exam: Exam;
@@ -12,7 +12,7 @@ const t = packInfo(leadTier(exam));
 ---
 <aside class="buybar no-buyer" data-buybar aria-label="Buy">
   <div class="buybar-in">
-    <p class="buybar-t"><strong><L t={EXAM_INFO[exam].short} /> · <L t={t.name} /></strong><span class="muted small"><L en={`${MOCKS} mocks, ${SAMPLES} revision papers, all topics. One payment.`} hi={`${MOCKS} मॉक, ${SAMPLES} रिवीज़न पेपर, सभी टॉपिक। एक भुगतान।`} /></span></p>
+    <p class="buybar-t"><strong><L t={EXAM_INFO[exam].short} /> · <L t={t.name} /></strong><span class="muted small"><L en={`${mocksFor(exam)} mocks, ${samplesFor(exam)} revision papers, all topics. One payment.`} hi={`${mocksFor(exam)} मॉक, ${samplesFor(exam)} रिवीज़न पेपर, सभी टॉपिक। एक भुगतान।`} /></span></p>
     <a class="btn btn-primary buy-cta" href={buyUrl(exam, t.id)} data-buy={t.id} data-exam={exam} data-price={t.price}><L en={`Buy now · ${rupees(t.price)}`} hi={`अभी खरीदें · ${rupees(t.price)}`} /></a>
   </div>
 </aside>

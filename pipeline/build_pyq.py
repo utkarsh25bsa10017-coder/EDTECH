@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT))
 from scraper.pyq import parse  # noqa: E402
 
 PDFS, TEXT, OUT = ROOT / "scraper/pdfs", ROOT / "scraper/text", ROOT / "content/pyq_papers"
-EXAMS = ["bpsc-tre", "bpsc-cce", "mppsc", "ras", "bihar-stet", "ctet", "cg-tet"]
+EXAMS = ["bpsc-tre", "bpsc-cce", "mppsc", "ras", "bihar-stet", "ctet", "cg-tet", "uptet"]
 
 
 def one(exam, pat):
@@ -140,6 +140,10 @@ def main():
     for e, l in index.items():
         l.sort(key=lambda x: (not x["solved"], -x["year"], x["id"]))
         counts[e] = {"solved": sum(x["solved"] for x in l), "unsolved": sum(not x["solved"] for x in l)}
+    old = OUT / "index.json"  # UPTET's typed papers are listed by pipeline/uptet.py
+    if old.is_file():
+        index["uptet"] = json.loads(old.read_text(encoding="utf-8")).get("uptet", [])
+        counts["uptet"] = {"solved": len(index["uptet"]), "unsolved": 0}
     (OUT / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     (ROOT / "web/src/data/pyq-counts.json").write_text(json.dumps(counts, indent=2) + "\n")
     print(counts)

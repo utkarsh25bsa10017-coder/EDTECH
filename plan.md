@@ -122,6 +122,15 @@ Planning assumptions, not measured data. The first test replaces them.
 | Cheap rivals (Testbook, Adda247, PW) | Win on exam-specific, Hindi-first, PYQ-built content and the fast-track timing |
 | Exam dates slip | Spread across exam bodies (BPSC, MPPSC, RPSC, CBSE, CG Vyapam) |
 
+## 8a. UPTET (added 25 December 2026)
+
+Exam 26 and 27 February 2027 (UPESSC advertisement 10/2026). Two one-time packs: **UPTET Mock Pack ₹799** and **UPTET Complete ₹1,399**.
+15 mocks and 5 most-probable sets for each of Paper I and Paper II, 27 subject tests, 6 revision papers, 5,950 practice questions,
+the July 2026 papers with the provisional key, a topic-weight report and a day-by-day plan. Rebuild: `python3 pipeline/uptet.py`, then
+`python3 pipeline/uptet.py --check`; pattern and sources in `output/exam-focus/uptet/PATTERN.md` (server and Mac only, not in git).
+Refund rule for every pack since 25 December: full refund within 3 hours of paying, none after. MPPSC autopay keeps running after the exam until the student stops it.
+Still open: a teacher should check the questions; add the shift timings when UPESSC announces them.
+
 ## 9. Launch checklist (January 2027)
 
 **Owner:**
@@ -129,7 +138,7 @@ Planning assumptions, not measured data. The first test replaces them.
 2. Udyam registration; Razorpay account; business name, address and support email for the policy pages.
 3. API keys: **Meta WhatsApp Cloud API**, Anthropic, Razorpay, **ElevenLabs**, **Higgsfield**, Meta Pixel and Conversions API.
 4. A subject reviewer per state (Bihar first, then MP).
-5. Confirm prices, the 7-day refund policy and the pass validity.
+5. Confirm prices, the 3-hour refund policy and the pass validity.
 
 **Build:**
 1. Question bank v1 (about 400 per exam), the filter agent, papers and PDFs.

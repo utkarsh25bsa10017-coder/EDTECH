@@ -11,7 +11,9 @@ import Pattern from '../../components/Pattern.astro';
 import { upcoming } from '../../lib/focus.ts';
 import { EXAMS, EXAM_INFO, papersFor, questionCount, type Exam } from '../../lib/exams.ts';
 import { href, modeUrl } from '../../lib/url.ts';
-import { NO_PROBABLE, PYQ_COUNTS, mocksFor, samplesFor } from '../../lib/pricing.ts';
+import BuyNow from '../../components/BuyNow.astro';
+import { UPTET } from '../../lib/uptet.ts';
+import { NO_PROBABLE, OWN_PACKS, PYQ_COUNTS, mocksFor, samplesFor } from '../../lib/pricing.ts';
 
 export function getStaticPaths() {
   // MPPSC has its own pages (pages/mppsc).
@@ -24,7 +26,18 @@ const first = papersFor(exam)[0];
 const next = upcoming(exam)[0];
 const n = PYQ_COUNTS[exam];
 const b = (en: string, hi: string) => ({ en, hi });
-const rows = [
+const own = exam in OWN_PACKS;
+// UPTET has more papers than the other exams, and two papers of its own.
+const uptet = [
+  { t: b('Paper I mocks (classes 1–5)', 'प्रश्नपत्र I मॉक (कक्षा 1–5)'), d: b(`${UPTET.mocks} tests · 150 questions · 2 hours 30 minutes`, `${UPTET.mocks} टेस्ट · 150 प्रश्न · 2 घंटे 30 मिनट`), u: href('/uptet/mocks/?show=p1') },
+  { t: b('Paper II mocks (classes 6–8)', 'प्रश्नपत्र II मॉक (कक्षा 6–8)'), d: b(`${UPTET.mocks} tests · Maths and Science or Social Studies`, `${UPTET.mocks} टेस्ट · गणित एवं विज्ञान या सामाजिक अध्ययन`), u: href('/uptet/mocks/?show=p2') },
+  { t: b('Most-probable sets', 'संभावित प्रश्न सेट'), d: b(`${UPTET.probable} sets, each with Paper I and Paper II`, `${UPTET.probable} सेट, हर सेट में प्रश्नपत्र I और II`), u: href('/uptet/mocks/?show=probable') },
+  { t: b('Subject tests', 'विषय टेस्ट'), d: b(`${UPTET.sectional} tests of 30 questions`, `30 प्रश्नों के ${UPTET.sectional} टेस्ट`), u: href('/uptet/mocks/?show=topic') },
+  { t: b('Topic practice', 'विषयवार अभ्यास'), d: b(`${UPTET.practice.toLocaleString('en-IN')} questions, answers explained`, `${UPTET.practice.toLocaleString('en-IN')} प्रश्न, व्याख्या सहित`), u: href('/uptet/practice/') },
+  { t: b('Study plan', 'अध्ययन योजना'), d: b('Day by day up to 26 February, for the paper you take', '26 फ़रवरी तक रोज़ की योजना, आपके प्रश्नपत्र के अनुसार'), u: href('/uptet/plan/') },
+  ...(n.solved + n.unsolved ? [{ t: b('Past papers', 'पिछले प्रश्नपत्र'), d: b('July 2026 papers with the commission’s provisional key', 'जुलाई 2026 के प्रश्नपत्र, आयोग की प्रावधिक कुंजी के साथ'), u: href('/uptet/pyq/') }] : []),
+];
+const rows = exam === 'uptet' ? uptet : [
   { t: b('Full mock tests', 'फ़ुल मॉक टेस्ट'), d: b(`${mocksFor(exam)} timed tests with the exam's marking`, `परीक्षा की अंकन योजना के साथ ${mocksFor(exam)} समयबद्ध टेस्ट`), u: href(`/${exam}/mocks/?show=mock`) },
   { t: b('Revision papers', 'रिवीज़न पेपर'), d: b(`${samplesFor(exam)} papers made from the mock questions`, `${samplesFor(exam)} प्रश्नपत्र, मॉक के प्रश्नों से बने`), u: href(`/${exam}/mocks/?show=sample`) },
   ...(NO_PROBABLE.includes(exam) ? [] : [{ t: b('Most-probable set', 'संभावित प्रश्न सेट'), d: b('One full paper built from past-paper trends', 'पिछले प्रश्नपत्रों के रुझान से बना एक पूरा प्रश्नपत्र'), u: href(`/${exam}/mocks/?show=probable`) }]),
@@ -46,7 +59,8 @@ const rows = [
     <h1><L t={info.short} /></h1>
     <p class="sub"><L t={info.blurb} /></p>
     {next && <p class="muted" data-live-status={exam}><L t={next.name} />: <strong><L t={next.date} /></strong></p>}
-    {first && <a class="btn btn-primary btn-lg btn-block" href={modeUrl(exam, first.id, 'test')}><L en="Take a free test" hi="मुफ़्त टेस्ट दें" /></a>}
+    {own && <BuyNow exam={exam} />}
+    {first && <a class:list={['btn', 'btn-lg', 'btn-block', { 'btn-primary': !own }]} href={modeUrl(exam, first.id, 'test')}><L en="Take a free test" hi="मुफ़्त टेस्ट दें" /></a>}
     {first && <p class="muted center"><L en={`${questionCount(first)} questions. No sign-up.`} hi={`${questionCount(first)} प्रश्न। साइन-अप नहीं।`} /></p>}
   </section>
 
@@ -58,7 +72,7 @@ const rows = [
 
   <section class="container narrow block" id="pricing"><h2><L en="Packs" hi="पैक" /></h2>
     <PackList exam={exam} />
-    <Checklist exam={exam} />
+    {!own && <Checklist exam={exam} />}
   </section>
 
   <section class="container narrow block"><details class="panel syl"><summary><h2><L en="Syllabus and pattern" hi="पाठ्यक्रम और पैटर्न" /></h2></summary><Pattern exam={exam} /><Syllabus exam={exam} /><p class="muted"><L en="Summary only. The official notification is final." hi="केवल सार। आधिकारिक अधिसूचना ही अंतिम है।" />{info.website && <> <a href={info.website} target="_blank" rel="noopener">{info.website.replace(/^https?:\/\//, '')}</a></>}</p></details></section>

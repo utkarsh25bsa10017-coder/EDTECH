@@ -26,6 +26,7 @@ EXAMS = [
     ("bihar-stet", r"\b(Bihar|BSEB)\b.*\bSTET\b|\bSTET\b.*\b(Bihar|BSEB)\b"),
     ("ctet", r"\bCTET\b"),
     ("cg-tet", r"\bCG ?TET\b|(CG ?Vyapam|CGSSB).*(calendar|TET)"),
+    ("uptet", r"\bUP ?TET\b|\bUPESSC\b.*(TET|calendar)"),
 ]
 # (url, kind, exam if the whole page is about one exam, title must match)
 SOURCES = [

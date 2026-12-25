@@ -2631,3 +2631,9 @@ textarea {
 .sub-item .btn { flex: none; }
 .home-hero .buy-terms { margin: 0.6rem 0 1rem; }
 [data-me-subs] { margin-top: 1.25rem; }
+
+/* Choosing the parts of a paper before it opens (scripts/pickparts.ts) */
+.pick-set { border: 0; padding: 0; margin: 1rem 0; }
+.pick-set legend { font-weight: 600; padding: 0; margin-bottom: 0.25rem; }
+.pick-set .check { padding: 0.5rem 0; }
+.pick-set .check input { border-radius: 50%; }

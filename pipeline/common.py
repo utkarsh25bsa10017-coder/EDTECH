@@ -19,7 +19,7 @@ OUTPUT = ROOT / "output"
 REPORTS = OUTPUT / "reports"
 REVIEWS = OUTPUT / "reviews"
 
-EXAMS = ("bpsc-tre", "bpsc-cce", "mppsc", "ras", "bihar-stet", "ctet", "cg-tet")
+EXAMS = ("bpsc-tre", "bpsc-cce", "mppsc", "ras", "bihar-stet", "ctet", "cg-tet", "uptet")
 DIFFICULTIES = ("easy", "medium", "hard")
 TYPES = ("single", "statement", "match", "assertion", "sequence", "numeric")
 SOURCES = ("generated", "pyq")

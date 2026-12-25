@@ -1,6 +1,7 @@
 import counts from '../data/pyq-counts.json';
 import type { Bi, Exam } from './exams.ts';
 import { MPPSC } from './mppsc.ts';
+import { UPTET } from './uptet.ts';
 import { href } from './url.ts';
 
 /**
@@ -13,22 +14,27 @@ export const TIERS = ['complete', 'pass', 'probable', 'fast2'] as const;
 export type Tier = (typeof TIERS)[number];
 export const BUNDLES = ['tre-ctet', 'tre-stet'] as const;
 export type Bundle = (typeof BUNDLES)[number];
-export type Pack = Tier | Bundle | MppscPack;
+export type Pack = Tier | Bundle | MppscPack | UptetPack;
 /** The packs sold for MPPSC, and only for MPPSC (server/src/checkout.rs). The four packs above are for the other exams. */
 export const MPPSC_PACKS = ['crash', 'mains', 'prelims-mains'] as const;
 export type MppscPack = (typeof MPPSC_PACKS)[number];
+/** The packs sold for UPTET, and only for UPTET (owner, 25 Dec 2026: ₹799 and ₹1,399, one payment each). */
+export const UPTET_PACKS = ['uptet-full', 'uptet-mock'] as const;
+export type UptetPack = (typeof UPTET_PACKS)[number];
+/** Exams that sell their own packs instead of the four above: [the pack to lead with, the cheapest with mock tests]. */
+export const OWN_PACKS: Partial<Record<Exam, [Pack, Pack]>> = { mppsc: ['crash', 'crash'], uptet: ['uptet-full', 'uptet-mock'] };
 
 /** Full mocks and sample papers in every exam (pipeline/assemble.py). */
 export const MOCKS = 8;
 export const SAMPLES = 10;
 /** MPPSC has more papers than the other exams. */
-export const mocksFor = (exam: Exam) => (exam === 'mppsc' ? MPPSC.gsMocks : MOCKS);
-export const samplesFor = (exam: Exam) => (exam === 'mppsc' ? MPPSC.revision : SAMPLES);
+export const mocksFor = (exam: Exam) => (exam === 'mppsc' ? MPPSC.gsMocks : exam === 'uptet' ? UPTET.mocks * 2 : MOCKS);
+export const samplesFor = (exam: Exam) => (exam === 'mppsc' ? MPPSC.revision : exam === 'uptet' ? UPTET.revision : SAMPLES);
 /** No most-probable set is sold for these (server/src/checkout.rs refuses it too). */
 export const NO_PROBABLE: readonly Exam[] = ['ctet', 'bihar-stet'];
-export const tiersFor = (exam: Exam): Tier[] => (exam === 'mppsc' ? [] : TIERS).filter((t) => t !== 'probable' || !NO_PROBABLE.includes(exam));
+export const tiersFor = (exam: Exam): Tier[] => (exam in OWN_PACKS ? [] : TIERS).filter((t) => t !== 'probable' || !NO_PROBABLE.includes(exam));
 /** What to lead with on an exam's buy buttons. */
-export const leadTier = (exam: Exam): Pack => (exam === 'mppsc' ? 'crash' : NO_PROBABLE.includes(exam) ? 'pass' : 'complete');
+export const leadTier = (exam: Exam): Pack => OWN_PACKS[exam]?.[0] ?? (NO_PROBABLE.includes(exam) ? 'pass' : 'complete');
 
 export interface PackInfo {
   id: Pack;
@@ -162,6 +168,39 @@ export const MPPSC_INFO: Record<MppscPack, PackInfo> = {
   },
 };
 
+const UPTET_PRACTICE = UPTET.practice.toLocaleString('en-IN');
+export const UPTET_INFO: Record<UptetPack, PackInfo> = {
+  'uptet-full': {
+    id: 'uptet-full',
+    price: 1399,
+    name: b('UPTET Complete', 'यूपीटीईटी कम्प्लीट'),
+    summary: b(`Everything for both papers, with ${UPTET.probable} most-probable sets.`, `दोनों प्रश्नपत्रों की हर चीज़, ${UPTET.probable} संभावित सेट के साथ।`),
+    includes: [
+      b('Everything in the Mock Pack', 'मॉक पैक की हर चीज़'),
+      b(`${UPTET.probable} most-probable sets with solutions, each with Paper I and Paper II`, `${UPTET.probable} संभावित प्रश्न सेट, हल के साथ; हर सेट में प्रश्नपत्र I और II`),
+      b(`All ${UPTET_PRACTICE} topic-wise practice questions, marked easy, medium or hard`, `सभी ${UPTET_PRACTICE} विषयवार अभ्यास प्रश्न, आसान, मध्यम या कठिन के निशान सहित`),
+      b(`${UPTET.revision} revision papers made from the mock questions`, `${UPTET.revision} रिवीज़न पेपर, मॉक के प्रश्नों से बने`),
+      b('Topic-weight report (PDF) from the July 2026 papers', 'जुलाई 2026 के प्रश्नपत्रों से टॉपिक-भार रिपोर्ट (पीडीएफ)'),
+    ],
+  },
+  'uptet-mock': {
+    id: 'uptet-mock',
+    price: 799,
+    name: b('UPTET Mock Pack', 'यूपीटीईटी मॉक पैक'),
+    summary: b('Full mocks for both papers and a daily plan up to the exam.', 'दोनों प्रश्नपत्रों के फ़ुल मॉक और परीक्षा तक की रोज़ की योजना।'),
+    includes: [
+      b(`${UPTET.mocks} Paper I mocks and ${UPTET.mocks} Paper II mocks: 150 questions, 2 hours 30 minutes`, `प्रश्नपत्र I के ${UPTET.mocks} और प्रश्नपत्र II के ${UPTET.mocks} मॉक: 150 प्रश्न, 2 घंटे 30 मिनट`),
+      b('English, Sanskrit or Urdu as Language II', 'भाषा II में अंग्रेज़ी, संस्कृत या उर्दू'),
+      b('Paper II with Maths and Science or Social Studies', 'प्रश्नपत्र II गणित एवं विज्ञान या सामाजिक अध्ययन के साथ'),
+      b(`${UPTET.sectional} subject tests of 30 questions`, `30 प्रश्नों के ${UPTET.sectional} विषय टेस्ट`),
+      b('Day-by-day plan up to 26 February for the paper you take', '26 फ़रवरी तक रोज़ की योजना, आपके प्रश्नपत्र के अनुसार'),
+      b('July 2026 UPTET papers with the commission’s provisional key', 'जुलाई 2026 के यूपीटीईटी प्रश्नपत्र, आयोग की प्रावधिक कुंजी के साथ'),
+      REPORT,
+      PRINT,
+    ],
+  },
+};
+
 export const BUNDLE_INFO: Record<Bundle, BundleInfo> = {
   'tre-ctet': {
     id: 'tre-ctet',
@@ -184,7 +223,7 @@ export const BUNDLE_INFO: Record<Bundle, BundleInfo> = {
 /** Pack contents as sold for one exam. */
 export const includesFor = (exam: Exam, t: Tier): Bi[] => TIER_INFO[t].includes.filter((i) => !(t === 'complete' && NO_PROBABLE.includes(exam) && i.en.startsWith('Most-probable')));
 
-export const packInfo = (p: Pack): PackInfo => (p in TIER_INFO ? TIER_INFO[p as Tier] : p in MPPSC_INFO ? MPPSC_INFO[p as MppscPack] : BUNDLE_INFO[p as Bundle]);
+export const packInfo = (p: Pack): PackInfo => (p in TIER_INFO ? TIER_INFO[p as Tier] : p in MPPSC_INFO ? MPPSC_INFO[p as MppscPack] : p in UPTET_INFO ? UPTET_INFO[p as UptetPack] : BUNDLE_INFO[p as Bundle]);
 
 /** Checklist under the packs: true = included, false = not, text = included with a limit. */
 export interface Feature {
@@ -218,7 +257,7 @@ export const bundlesFor = (exam: Exam): Bundle[] => (exam === 'bpsc-tre' ? [] : 
  * MPPSC `stage`: 'prelims' or 'mains' leaves out the other stage's single pack.
  */
 export function packsFor(exam: Exam, stage?: 'prelims' | 'mains'): Pack[] {
-  const list: Pack[] = exam === 'mppsc' ? MPPSC_PACKS.filter((p) => (stage === 'prelims' ? p !== 'mains' : stage === 'mains' ? p !== 'crash' : true)) : [...tiersFor(exam), ...bundlesFor(exam)];
+  const list: Pack[] = exam === 'mppsc' ? MPPSC_PACKS.filter((p) => (stage === 'prelims' ? p !== 'mains' : stage === 'mains' ? p !== 'crash' : true)) : exam === 'uptet' ? [...UPTET_PACKS] : [...tiersFor(exam), ...bundlesFor(exam)];
   return list.map((p, i) => ({ p, i })).sort((a, b) => packInfo(b.p).price - packInfo(a.p).price || a.i - b.i).map((x) => x.p);
 }
 
@@ -231,6 +270,6 @@ export const rupees = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 export const priceLabel = (p: PackInfo): Bi => (p.monthly ? b(`${rupees(p.price)}/month`, `${rupees(p.price)}/माह`) : b(rupees(p.price), rupees(p.price)));
 /** Shown next to every buy button. Autopay must never be a surprise. */
 export const PAY_NOTE = {
-  once: b('One payment, no subscription. 7-day refund policy.', 'एक बार भुगतान, कोई सब्सक्रिप्शन नहीं। 7 दिन की रिफ़ंड नीति।'),
-  monthly: b('Charged every month by autopay until you stop it. Stop any time in your account. 7-day refund policy.', 'जब तक आप बंद न करें, हर महीने ऑटोपे से भुगतान। खाते से कभी भी बंद करें। 7 दिन की रिफ़ंड नीति।'),
+  once: b('One payment, no subscription. Full refund if you ask within 3 hours of paying, none after that.', 'एक बार भुगतान, कोई सब्सक्रिप्शन नहीं। भुगतान के 3 घंटे के भीतर मांगने पर पूरा रिफ़ंड, उसके बाद नहीं।'),
+  monthly: b('Charged every month by autopay until you stop it. Stop any time in your account. Full refund if you ask within 3 hours of paying, none after that.', 'जब तक आप बंद न करें, हर महीने ऑटोपे से भुगतान। खाते से कभी भी बंद करें। भुगतान के 3 घंटे के भीतर मांगने पर पूरा रिफ़ंड, उसके बाद नहीं।'),
 };

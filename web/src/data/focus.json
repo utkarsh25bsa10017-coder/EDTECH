@@ -1365,5 +1365,88 @@
    "hi": "वर्ष में अधिकतम एक बार, व्यवहार में हर 1.5-2 वर्ष में (2016, 2017, 2019, सितंबर 2022, जून 2024, फरवरी 2026; अगली सितंबर 2027 संभावित)। दोनों प्रश्नपत्र एक ही दिन दो पालियों में होते हैं।"
   },
   "posts": null
+ },
+ "uptet": {
+  "checked": "2026-12-25",
+  "dates": [
+   {
+    "name": {
+     "en": "UPTET notification",
+     "hi": "यूपीटीईटी अधिसूचना"
+    },
+    "date": {
+     "en": "24 November 2026",
+     "hi": "24 नवंबर 2026"
+    },
+    "iso": "2026-11-24",
+    "stage": "notification",
+    "status": "official"
+   },
+   {
+    "name": {
+     "en": "Last date to correct the form",
+     "hi": "आवेदन में सुधार की अंतिम तिथि"
+    },
+    "date": {
+     "en": "27 December 2026",
+     "hi": "27 दिसंबर 2026"
+    },
+    "iso": "2026-12-27",
+    "stage": "application",
+    "status": "official"
+   },
+   {
+    "name": {
+     "en": "UPTET exam",
+     "hi": "यूपीटीईटी परीक्षा"
+    },
+    "date": {
+     "en": "26 and 27 February 2027",
+     "hi": "26 और 27 फ़रवरी 2027"
+    },
+    "iso": "2027-02-26",
+    "stage": "exam",
+    "status": "official"
+   }
+  ],
+  "datesNote": {
+   "en": "From UPESSC advertisement 10/2026 of 24 November 2026. Shift timings are not announced yet. News sites report a later last date for forms: check upessc.up.gov.in.",
+   "hi": "यूपीईएसएससी विज्ञापन 10/2026 (24 नवंबर 2026) से। पाली का समय अभी घोषित नहीं। समाचार साइटें आवेदन की अंतिम तिथि बढ़ने की बात कहती हैं: upessc.up.gov.in देखें।"
+  },
+  "papers": [
+   {
+    "id": "paper-1",
+    "name": {
+     "en": "Paper I (classes 1–5)",
+     "hi": "प्रश्नपत्र I (कक्षा 1–5)"
+    },
+    "questions": 150,
+    "marks": 150,
+    "minutes": 150,
+    "negative": {
+     "en": "no marks cut",
+     "hi": "अंक नहीं कटते"
+    },
+    "qualifying": false
+   },
+   {
+    "id": "paper-2",
+    "name": {
+     "en": "Paper II (classes 6–8)",
+     "hi": "प्रश्नपत्र II (कक्षा 6–8)"
+    },
+    "questions": 150,
+    "marks": 150,
+    "minutes": 150,
+    "negative": {
+     "en": "no marks cut",
+     "hi": "अंक नहीं कटते"
+    },
+    "qualifying": false
+   }
+  ],
+  "mains": [],
+  "cycles": null,
+  "posts": null
  }
 }

@@ -601,14 +601,15 @@ pub async fn my_attempts(
 
 pub(crate) const PRODUCT_FACTS: &str = r#"PRODUCT FACTS (the only facts you may state about Prashnottar):
 - Prashnottar is an independent exam-practice app and website. It is NOT affiliated with any commission or government body.
-- Exams covered: BPSC TRE 4.0 (Bihar school teacher recruitment), BPSC CCE Prelims, MPPSC State Service Prelims, RPSC RAS Prelims, Bihar STET, CTET, CG TET. Dates: only from LIVE EXAM STATUS.
+- Exams covered: BPSC TRE 4.0 (Bihar school teacher recruitment), BPSC CCE Prelims, MPPSC State Service Prelims, RPSC RAS Prelims, Bihar STET, CTET, CG TET, UPTET (Paper I and Paper II). Dates: only from LIVE EXAM STATUS.
 - Pages on this site: Pricing, Account, Progress (score trend, time on each question, weak topics), Contact, Refund policy; and for each exam: topic practice, mock tests, previous-year papers, study plan.
 - What students get: a free 20-question set per exam (no sign-up); practice mode with instant explanations; full mock tests that work like the real exam (timer, sections, question palette, mark for review, negative marking only in exams that have it, section- and topic-wise results); an OMR practice mode; a printable sample paper; a most-probable question paper chosen by topic weight from past-paper analysis.
 - Packs for every exam except MPPSC are one-time payments and open for a year. Every pack includes previous-year papers with official answer keys where we have them (none yet for CG TET).
+- UPTET packs (one-time payment, both papers included): UPTET Mock Pack ₹799 (15 full mocks for Paper I and 15 for Paper II with English, Sanskrit or Urdu as Language II and either Paper II stream, subject tests of 30 questions, a day-by-day plan up to 26 February); UPTET Complete ₹1,399 (all of the Mock Pack plus 5 most-probable sets for each paper with solutions, all topic-wise practice and revision papers; based on analysis of the July 2026 papers, actual questions may differ). No other pack is sold for UPTET.
 - MPPSC packs are monthly, paid by autopay (the payment window shows the available methods): the same amount is charged every month until the student cancels (at most 12 months). Always say "per month" with these prices. To cancel: Account page, "Stop autopay"; the pack stays open until the end of the month already paid.
 - MPPSC packs: 7 February Crash Pack ₹499 per month (10 GS mocks, 10 CSAT mocks, 10 unit tests, 2 MP Special sets, a 37-question current affairs update for October to December 2026, older mocks and revision papers as extra practice, all topic-wise practice, a most-probable paper, past papers and a day-by-day plan that ends on exam day); Mains ₹999 per month (6 written papers with model answers); Prelims + Mains ₹1,299 per month (both).
-- All other exams have 8 full mocks and 10 sample papers. Per exam: 2-month fast-track ₹499 (8 full mocks, 2-month study plan); 3-month fast-track ₹999 (8 mocks, 10 sample papers, all topic-wise practice, 3-month study plan); Most-probable set ₹699 (NOT sold for CTET and Bihar STET; the most-probable paper with solutions; based on past-paper analysis, actual questions may differ); Complete bundle ₹1,499 (everything for that exam; for CTET and Bihar STET there is no most-probable set, so it holds the same as the ₹999 pack: tell the student to take ₹999). Two-exam bundles: TRE + CTET ₹799, TRE + STET ₹799 (everything for both exams).
-- Refund: 7-day refund policy (details on the refund page).
+- All other exams (not MPPSC, not UPTET) have 8 full mocks and 10 sample papers. Per exam: 2-month fast-track ₹499 (8 full mocks, 2-month study plan); 3-month fast-track ₹999 (8 mocks, 10 sample papers, all topic-wise practice, 3-month study plan); Most-probable set ₹699 (NOT sold for CTET and Bihar STET; the most-probable paper with solutions; based on past-paper analysis, actual questions may differ); Complete bundle ₹1,499 (everything for that exam; for CTET and Bihar STET there is no most-probable set, so it holds the same as the ₹999 pack: tell the student to take ₹999). Two-exam bundles: TRE + CTET ₹799, TRE + STET ₹799 (everything for both exams).
+- Refund: full refund only if the student contacts us within 3 hours of paying; no refund after that (details on the refund page). A double charge is always refunded.
 - Questions are written in the pattern of official past papers and checked before going live. Hindi and English.
 "#;
 
@@ -792,6 +793,9 @@ fn followup_message(site: &str, exam: &str, name: Option<&str>, step: i64) -> Op
         )),
         3 if exam == "mppsc" => Some(format!(
             "7 फ़रवरी की परीक्षा तक की पूरी तैयारी: क्रैश पैक ₹499 प्रति माह, कभी भी बंद करें। पैक यहाँ देखें: {price}\nकोई सवाल हो तो जवाब दें।"
+        )),
+        3 if exam == "uptet" => Some(format!(
+            "यूपीटीईटी के दोनों प्रश्नपत्रों की तैयारी: मॉक पैक ₹799, संभावित सेट सहित कम्प्लीट पैक ₹1,399, एक बार भुगतान। पैक यहाँ देखें: {price}\nकोई सवाल हो तो जवाब दें।"
         )),
         3 => Some(format!(
             "पिछले वर्षों के प्रश्नपत्रों के विश्लेषण से बना Most-probable सेट ₹699 में उपलब्ध है। पूरा पैक और बंडल यहाँ देखें: {price}\nकोई सवाल हो तो जवाब दें।"

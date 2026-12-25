@@ -26,5 +26,9 @@
   "cg-tet": {
     "solved": 0,
     "unsolved": 4
+  },
+  "uptet": {
+    "solved": 2,
+    "unsolved": 0
   }
 }

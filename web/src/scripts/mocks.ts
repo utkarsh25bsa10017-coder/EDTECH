@@ -12,7 +12,7 @@ import {
   bi,
   durationBi,
   esc,
-  GROUP_NOTE,
+  groupNote,
   GROUPS,
   groupName,
   groupOf,
@@ -115,7 +115,7 @@ export async function initMocks() {
 
   box.innerHTML = list.length
     ? `<div class="mtabs" role="tablist">${groups.map(([kind, ps], i) => `<button type="button" role="tab" class="mtab" id="mtab-${kind}" aria-controls="mt-${kind}" aria-selected="${i === 0}">${bi(groupName(exam, kind))} <span class="mtab-n">${ps.length}</span></button>`).join('')}</div>${note}${groups
-        .map(([kind, ps], i) => `<section role="tabpanel" id="mt-${kind}" aria-labelledby="mtab-${kind}" ${i ? 'hidden' : ''}>${GROUP_NOTE[kind] ? `<p class="muted">${bi(GROUP_NOTE[kind])}</p>` : ''}<ul class="paper-list">${ps.map(item).join('')}</ul></section>`)
+        .map(([kind, ps], i) => `<section role="tabpanel" id="mt-${kind}" aria-labelledby="mtab-${kind}" ${i ? 'hidden' : ''}>${groupNote(exam, kind) ? `<p class="muted">${bi(groupNote(exam, kind)!)}</p>` : ''}<ul class="paper-list">${ps.map(item).join('')}</ul></section>`)
         .join('')}`
     : `<div class="panel"><p>${bi(tr('Mock tests for this exam are being prepared.', 'इस परीक्षा के मॉक टेस्ट तैयार हो रहे हैं।'))}</p></div>`;
   initPrefs(box);

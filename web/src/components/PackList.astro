@@ -13,7 +13,7 @@ const items = packs.map((id) => {
   return {
     ...info,
     inc: id in TIER_INFO ? includesFor(exam, id as Tier) : info.includes,
-    basis: (id === 'probable' || id === 'complete' || id === 'crash' || id === 'prelims-mains') && !NO_PROBABLE.includes(exam),
+    basis: (id === 'probable' || id === 'complete' || id === 'crash' || id === 'prelims-mains' || id === 'uptet-full') && !NO_PROBABLE.includes(exam),
     save: id === 'complete' && !NO_PROBABLE.includes(exam),
     buy: bundle ? `bundle-${id}` : id,
     buyExam: bundle ? BUNDLE_INFO[id as keyof typeof BUNDLE_INFO].exams.join('+') : exam,

@@ -7,7 +7,8 @@ import PackList from '../components/PackList.astro';
 import { papersFor } from '../lib/exams.ts';
 import { href, modeUrl } from '../lib/url.ts';
 import { MPPSC } from '../lib/mppsc.ts';
-import { MPPSC_INFO, priceLabel } from '../lib/pricing.ts';
+import { MPPSC_INFO, UPTET_INFO, priceLabel, rupees } from '../lib/pricing.ts';
+import { UPTET } from '../lib/uptet.ts';
 import { DESCRIPTION, SITE_NAME } from '../config.ts';
 
 const first = papersFor('mppsc')[0];
@@ -18,7 +19,7 @@ const faq = [
   { q: { en: 'Who writes the questions?', hi: 'प्रश्न कौन बनाता है?' }, a: { en: 'They are original, written with AI help after studying past papers, and checked by software and a second AI pass. They can still contain mistakes: report one and we fix it within 24 hours.', hi: 'प्रश्न मौलिक हैं। पिछले प्रश्नपत्र देखकर एआई की मदद से लिखे गए और सॉफ़्टवेयर व दोबारा एआई से जांचे गए हैं। फिर भी गलती हो सकती है: बताइए, हम 24 घंटे में सुधारेंगे।' } },
   { q: { en: 'Are Mains answers checked by a teacher?', hi: 'क्या मुख्य परीक्षा के उत्तर शिक्षक जांचते हैं?' }, a: { en: 'No. You get a model answer and a checklist, and you mark your own answer.', hi: 'नहीं। आपको आदर्श उत्तर और जांच सूची मिलती है, और आप खुद अंक देते हैं।' } },
   { q: { en: 'How does the monthly payment work?', hi: 'मासिक भुगतान कैसे होता है?' }, a: { en: 'You approve autopay once. The same amount is charged every month until you stop it, for at most 12 months. Stop it any time in your account: the pack stays open for the month you paid for.', hi: 'आप ऑटोपे एक बार मंज़ूर करते हैं। जब तक आप बंद न करें, हर महीने वही राशि कटती है, ज़्यादा से ज़्यादा 12 महीने। खाते से कभी भी बंद करें: जिस महीने का भुगतान हो चुका है, उतने दिन पैक खुला रहेगा।' } },
-  { q: { en: 'What if I want my money back?', hi: 'पैसे वापस चाहिए तो?' }, a: { en: 'Ask within 7 days of buying. The refund policy has the details.', hi: 'खरीद के 7 दिन के भीतर बताएं। विवरण रिफ़ंड नीति में है।' } },
+  { q: { en: 'What if I want my money back?', hi: 'पैसे वापस चाहिए तो?' }, a: { en: 'Message us within 3 hours of paying for a full refund. There is no refund after that.', hi: 'पूरे रिफ़ंड के लिए भुगतान के 3 घंटे के भीतर संदेश भेजें। उसके बाद रिफ़ंड नहीं मिलेगा।' } },
 ];
 ---
 <Base title={`${SITE_NAME}: MPPSC Prelims and Mains practice in Hindi and English`} description={DESCRIPTION} buyerTab="home" page="home">
@@ -42,6 +43,17 @@ const faq = [
         <h3><L en="Prelims" hi="प्रारंभिक परीक्षा" /></h3>
         <p><L en={`${MPPSC.gsMocks} GS tests, ${MPPSC.csatMocks} CSAT tests, ${MPPSC.unitTests} unit tests, topic practice`} hi={`${MPPSC.gsMocks} सामान्य अध्ययन टेस्ट, ${MPPSC.csatMocks} सीसैट टेस्ट, ${MPPSC.unitTests} इकाई टेस्ट, विषयवार अभ्यास`} /></p>
         <span class="stage-go"><L t={priceLabel(MPPSC_INFO.crash)} /></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="container narrow block">
+    <h2><L en="Teaching in Uttar Pradesh?" hi="उत्तर प्रदेश में शिक्षक बनना है?" /></h2>
+    <div class="stages">
+      <a class="panel stage" href={href('/uptet/')}>
+        <h3><L en="UPTET, 26 and 27 February 2027" hi="यूपीटीईटी, 26 और 27 फ़रवरी 2027" /></h3>
+        <p><L en={`${UPTET.mocks} mocks for Paper I, ${UPTET.mocks} for Paper II and ${UPTET.probable} most-probable sets`} hi={`प्रश्नपत्र I के ${UPTET.mocks}, प्रश्नपत्र II के ${UPTET.mocks} मॉक और ${UPTET.probable} संभावित सेट`} /></p>
+        <span class="stage-go"><L en={`From ${rupees(UPTET_INFO['uptet-mock'].price)}, one payment`} hi={`${rupees(UPTET_INFO['uptet-mock'].price)} से, एक भुगतान`} /></span>
       </a>
     </div>
   </section>

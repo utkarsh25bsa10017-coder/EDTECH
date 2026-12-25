@@ -179,7 +179,7 @@ export function dashHref(exam?: string, tab?: DashTab, more: Record<string, stri
 }
 
 /** Packs that open everything for an exam. */
-const FULL = ['crash', 'complete', 'tre-ctet', 'tre-stet'];
+const FULL = ['crash', 'complete', 'tre-ctet', 'tre-stet', 'uptet-full'];
 
 /* Same rules as server/src/checkout.rs, for labels only: the server enforces them. */
 export function unlocks(m: Me | null, exam: string, kind: string): boolean {
@@ -194,7 +194,7 @@ export function unlocks(m: Me | null, exam: string, kind: string): boolean {
         p.tier === 'mains' ||
         kind === 'pyq' ||
         (p.tier === 'pass' && kind !== 'probable') ||
-        (p.tier === 'fast2' && (kind === 'mock' || kind === 'topic')) ||
+        ((p.tier === 'fast2' || p.tier === 'uptet-mock') && (kind === 'mock' || kind === 'topic')) ||
         (p.tier === 'probable' && kind === 'probable'))),
   );
 }
@@ -205,7 +205,7 @@ export function owns(m: Me, exams: string[], tier: string): boolean {
 }
 
 /** Cheapest pack that opens a paper of this kind. */
-export const tierFor = (kind: string, exam = '') => (kind === 'mains' ? 'mains' : exam === 'mppsc' ? 'crash' : kind === 'probable' ? 'probable' : kind === 'mock' ? 'fast2' : 'pass');
+export const tierFor = (kind: string, exam = '') => (kind === 'mains' ? 'mains' : exam === 'mppsc' ? 'crash' : exam === 'uptet' ? (['mock', 'topic', 'pyq'].includes(kind) ? 'uptet-mock' : 'uptet-full') : kind === 'probable' ? 'probable' : kind === 'mock' ? 'fast2' : 'pass');
 
 /** True if nobody has signed in on this device, so "Create account" should come first. */
 export function needsRegister(): boolean {

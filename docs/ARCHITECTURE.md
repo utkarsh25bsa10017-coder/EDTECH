@@ -28,6 +28,7 @@ Every part of the build follows this file. Change it here first, then in code.
 | `bihar-stet` | Bihar STET | Filler (bundle with TRE) |
 | `ctet` | CTET Paper 1 and 2 | Filler (bundle with TRE) |
 | `cg-tet` | Chhattisgarh TET | Filler |
+| `uptet` | Uttar Pradesh TET | Own packs: Mock Pack ₹799, Complete ₹1,399, one payment each. Built by `pipeline/uptet.py` |
 
 Parked (removed from the site): `bihar-daroga`, `up-si`.
 

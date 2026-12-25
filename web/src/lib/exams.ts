@@ -6,7 +6,7 @@ export interface Bi {
 }
 
 /** Slugs from docs/ARCHITECTURE.md. Order = order on the site. */
-export const EXAMS = ['bpsc-tre', 'bpsc-cce', 'mppsc', 'ras', 'bihar-stet', 'ctet', 'cg-tet'] as const;
+export const EXAMS = ['bpsc-tre', 'bpsc-cce', 'mppsc', 'uptet', 'ras', 'bihar-stet', 'ctet', 'cg-tet'] as const;
 export type Exam = (typeof EXAMS)[number];
 
 export function isExam(s: string | null | undefined): s is Exam {
@@ -143,6 +143,27 @@ export const EXAM_INFO: Record<Exam, ExamInfo> = {
     ],
     timing: b('Next date not announced', 'अगली तारीख़ घोषित नहीं'),
     track: 'filler',
+  },
+  uptet: {
+    slug: 'uptet',
+    short: b('UPTET', 'यूपीटीईटी'),
+    name: b('Uttar Pradesh Teacher Eligibility Test (UPTET)', 'उत्तर प्रदेश शिक्षक पात्रता परीक्षा (यूपीटीईटी)'),
+    body: b('UP Education Service Selection Commission (UPESSC)', 'उत्तर प्रदेश शिक्षा सेवा चयन आयोग (यूपीईएसएससी)'),
+    website: 'https://www.upessc.up.gov.in',
+    state: b('Uttar Pradesh', 'उत्तर प्रदेश'),
+    blurb: b(
+      'Paper I for classes 1–5, Paper II for classes 6–8. 150 questions, 150 marks, 2 hours 30 minutes, no negative marking.',
+      'कक्षा 1–5 के लिए प्रश्नपत्र I, कक्षा 6–8 के लिए प्रश्नपत्र II। 150 प्रश्न, 150 अंक, 2 घंटे 30 मिनट, ऋणात्मक अंकन नहीं।',
+    ),
+    subjects: [
+      b('Child Development & Teaching Methods', 'बाल विकास एवं शिक्षण विधि'),
+      b('Hindi', 'हिन्दी'),
+      b('English, Sanskrit or Urdu', 'अंग्रेज़ी, संस्कृत या उर्दू'),
+      b('Maths', 'गणित'),
+      b('EVS / Science / Social Studies', 'पर्यावरण / विज्ञान / सामाजिक अध्ययन'),
+    ],
+    timing: b('26 and 27 February 2027', '26 और 27 फ़रवरी 2027'),
+    track: 'core',
   },
   ctet: {
     slug: 'ctet',

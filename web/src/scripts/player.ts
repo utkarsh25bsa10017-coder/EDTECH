@@ -2,8 +2,9 @@
 // JSON. Paid papers: /play/?exam=&paper=&mode= fetches from the API.
 import { api, ApiError, dashHref, ownsExam } from './api.ts';
 import { config } from './config.ts';
-import { BASE, loadErrorHtml, loadPaper, PaperLoadError, tr } from './paper.ts';
+import { BASE, loadErrorHtml, loadPaper, PaperLoadError, tr, type PaperData } from './paper.ts';
 import { initPrefs } from './prefs.ts';
+import { canPick, pickParts } from './pickparts.ts';
 import { needsChoice, showChoice } from './pretest.ts';
 
 type Mode = 'practice' | 'test' | 'omr' | 'booklet' | 'sheet';
@@ -37,7 +38,7 @@ export async function startPlayer() {
 
   if (qs.get('mode') === 'mains') return startMains(root, qs.get('exam') ?? '', qs.get('paper') ?? '');
 
-  let paper;
+  let paper: PaperData;
   try {
     paper = await loadPaper();
   } catch (e) {
@@ -61,6 +62,11 @@ export async function startPlayer() {
     const chosen = showChoice(root, paper, link, mode === 'omr' ? 'test' : mode);
     initPrefs(root);
     await chosen;
+  }
+  if (canPick(paper)) {
+    const cut = pickParts(root, paper);
+    initPrefs(root);
+    paper = await cut;
   }
   root.innerHTML = '';
 

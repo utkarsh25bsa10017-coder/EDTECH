@@ -28,7 +28,7 @@ import {
   type TopicsResponse,
 } from './study.ts';
 
-const EXAM_ORDER = ['bpsc-tre', 'bpsc-cce', 'mppsc', 'ras', 'bihar-stet', 'ctet', 'cg-tet'];
+const EXAM_ORDER = ['bpsc-tre', 'bpsc-cce', 'mppsc', 'uptet', 'ras', 'bihar-stet', 'ctet', 'cg-tet'];
 const WEAK_BELOW = 60;
 const WEAK_MIN_QUESTIONS = 3;
 

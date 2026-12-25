@@ -4,7 +4,7 @@
 //! of ten questions, mocks, sample papers, past papers and the most-probable set.
 
 use axum::{
-    extract::{Path, State},
+    extract::{Path, Query, State},
     http::{header, HeaderMap, StatusCode},
     response::{IntoResponse, Response},
     Json,
@@ -27,10 +27,65 @@ fn weeks_for(tiers: &[String], admin: bool) -> Option<usize> {
     tiers.iter().map(|t| checkout::plan_weeks(t)).max().filter(|w| *w > 0)
 }
 
-/// MPPSC State Service Prelims 2027 (advertisement 15/2026 of 24 December 2026).
-const MPPSC_PRELIMS: &str = "2027-02-07";
-/// Longest MPPSC plan, also used once the exam is over.
-const CRASH_DAYS: i64 = 42;
+/// Exams with a plan that ends on the exam day: the day, the longest plan in days, the length once the exam is over.
+/// MPPSC: advertisement 15/2026 of 24 December 2026. UPTET: advertisement 10/2026 of 24 November 2026 (26 and 27 February).
+fn dated(exam: &str) -> Option<(&'static str, i64, i64)> {
+    match exam {
+        "mppsc" => Some(("2027-02-07", 49, 42)),
+        "uptet" => Some(("2027-02-26", 66, 63)),
+        _ => None,
+    }
+}
+
+/// UPTET only: the paper, stream and second language the student takes, so the plan leaves out the rest.
+#[derive(Deserialize, Default)]
+pub struct Take {
+    /// "1", "2m" (Paper II, maths and science), "2s" (Paper II, social studies); anything else = both papers.
+    paper: Option<String>,
+    /// "sa", "ur", or English.
+    lang: Option<String>,
+}
+
+impl Take {
+    fn subject(&self, en: &str) -> bool {
+        let paper = self.paper.as_deref().unwrap_or("");
+        let lang = match self.lang.as_deref() {
+            Some("sa") => "Sanskrit",
+            Some("ur") => "Urdu",
+            _ => "English",
+        };
+        if let Some(l) = en.strip_prefix("Language II: ") {
+            return l == lang;
+        }
+        match paper {
+            "1" => !en.starts_with("Paper II:"),
+            "2m" => !en.starts_with("Paper I:") && en != "Paper II: Social Studies",
+            "2s" => !en.starts_with("Paper I:") && !matches!(en, "Paper II: Mathematics" | "Paper II: Science"),
+            _ => true,
+        }
+    }
+
+    /// Paper ids start with p1- or p2-; sectional tests carry the subject after that.
+    fn takes(&self, id: &str) -> bool {
+        let paper = self.paper.as_deref().unwrap_or("");
+        if ["-sanskrit-", "-urdu-", "-english-"].iter().any(|l| id.contains(l)) {
+            let want = match self.lang.as_deref() {
+                Some("sa") => "-sanskrit-",
+                Some("ur") => "-urdu-",
+                _ => "-english-",
+            };
+            if !id.contains(want) {
+                return false;
+            }
+        }
+        match paper {
+            "1" => !id.starts_with("p2-"),
+            "2m" => !id.starts_with("p1-") && !id.contains("-sst-"),
+            "2s" => !id.starts_with("p1-") && !id.contains("-maths-") && !id.contains("-sci-"),
+            _ => true,
+        }
+    }
+}
 
 /// Days since 1970-01-01 for "YYYY-MM-DD" (proleptic Gregorian).
 fn day_number(s: &str) -> Option<i64> {
@@ -59,6 +114,11 @@ fn crash_slot(p: &Value) -> Option<(u8, f64)> {
     }
     match (p["group"].as_str().unwrap_or(""), p["kind"].as_str().unwrap_or("")) {
         ("topic", _) => Some((1, 0.01 + i * 0.5)),
+        // UPTET has July 2026 as papers of its own, and five most-probable sets per paper.
+        (_, "pyq") => Some((1, 0.3)),
+        ("sets", _) => Some((0, 0.6 + i * 0.95)),
+        // UPTET: full mocks in both papers from the first week, the most-probable sets last.
+        ("p1" | "p2", _) => Some((0, 0.08 + (p["order"].as_f64().unwrap_or(1.0) - 1.0).clamp(0.0, 19.0) / 20.0 * 0.95)),
         ("mock", _) => Some((0, 0.1 + i * 0.9)),
         ("csat", _) => Some((if i < 0.35 { 1 } else { 3 }, 0.14 + i * 0.85)),
         ("special", _) => Some((2, 0.55 + i * 0.2)),
@@ -210,7 +270,7 @@ fn build(weeks: usize, topics: &[(Value, Value, i64)], full_practice: bool, pape
 }
 
 /// GET: the plan plus the student's start date and ticks.
-pub async fn get(State(state): State<AppState>, headers: HeaderMap, Path(exam): Path<String>) -> ApiResult<Response> {
+pub async fn get(State(state): State<AppState>, headers: HeaderMap, Path(exam): Path<String>, Query(take): Query<Take>) -> ApiResult<Response> {
     if !content::valid_exam(&exam) {
         return Err(ApiError::not_found());
     }
@@ -228,15 +288,19 @@ pub async fn get(State(state): State<AppState>, headers: HeaderMap, Path(exam): 
         .map_err(ApiError::internal)?;
     let (start, done) = saved.unwrap_or((None, json!([])));
 
-    let topics: Vec<(Value, Value, i64)> = topic_rows(&state, &exam).await?;
+    let mut topics: Vec<(Value, Value, i64)> = topic_rows(&state, &exam).await?;
+    let uptet = exam == "uptet";
+    if uptet {
+        topics.retain(|t| take.subject(t.0["en"].as_str().unwrap_or("")));
+    }
     let mut tests: Vec<Value> = Vec::new();
     let mut past: Vec<Value> = Vec::new();
     let mut last: Vec<Value> = Vec::new();
-    let mut slots: Vec<Slot> = Vec::new(); // MPPSC only
+    let mut slots: Vec<Slot> = Vec::new(); // exams with a dated plan only
     for p in content::list_papers(&state, &exam) {
         let kind = p["kind"].as_str().unwrap_or("");
         let free = p["free"] == true;
-        if !free && !opens(kind) {
+        if (!free && !opens(kind)) || (uptet && !take.takes(p["id"].as_str().unwrap_or(""))) {
             continue;
         }
         let t = task("paper", format!("p:{}", p["id"].as_str().unwrap_or("")), json!({ "id": p["id"], "title": p["title"], "free": free, "questions": p["questions"], "minutes": p["duration_minutes"] }));
@@ -252,7 +316,7 @@ pub async fn get(State(state): State<AppState>, headers: HeaderMap, Path(exam): 
         }
     }
     if opens("pyq") {
-        for (i, p) in pyq::list(&state, &exam).into_iter().enumerate() {
+        for (i, p) in pyq::list(&state, &exam).into_iter().filter(|p| p.get("play").is_none()).enumerate() {
             past.push(task("pyq", format!("y:{}", p["id"].as_str().unwrap_or("")), json!({ "id": p["id"], "title": p["title"], "solved": p["solved"] })));
             slots.push(Slot { priority: 4, at: (0.3 + i as f64 * 0.06).min(0.9), task: past[i].clone() });
         }
@@ -268,12 +332,12 @@ pub async fn get(State(state): State<AppState>, headers: HeaderMap, Path(exam): 
     }
     papers.extend(last);
 
-    let (plan, exam_day) = if exam == "mppsc" {
+    let (plan, exam_day) = if let Some((exam_day, longest, after)) = dated(&exam) {
         let from = start.as_deref().and_then(day_number).unwrap_or((now() + 19_800) / 86_400); // today in India
-        let left = day_number(MPPSC_PRELIMS).unwrap_or(0) - from;
+        let left = day_number(exam_day).unwrap_or(0) - from;
         let ahead = left > 0;
-        let days = if ahead { left.min(CRASH_DAYS + 7) } else { CRASH_DAYS };
-        (crash(days as usize, subject_rounds(&topics, opens("practice")), slots), ahead.then_some(MPPSC_PRELIMS))
+        let days = if ahead { left.min(longest) } else { after };
+        (crash(days as usize, subject_rounds(&topics, opens("practice")), slots), ahead.then_some(exam_day))
     } else {
         (build(weeks, &topics, opens("practice"), &papers), None)
     };
@@ -345,6 +409,20 @@ mod tests {
         assert_eq!(day_number("2027-02-07").unwrap() - day_number("2026-12-29").unwrap(), 40);
         assert_eq!(day_number("2027-13-01"), None);
         assert_eq!(day_number("abc"), None);
+    }
+
+    #[test]
+    fn uptet_plan_leaves_out_what_the_student_does_not_take() {
+        let t = |p: &str, l: &str| Take { paper: Some(p.into()), lang: Some(l.into()) };
+        let one = t("1", "sa");
+        assert!(one.takes("p1-mock-01") && !one.takes("p2-mock-01") && one.takes("free-01"));
+        assert!(one.subject("Language II: Sanskrit") && !one.subject("Language II: English") && one.subject("Hindi"));
+        assert!(one.subject("Paper I: Environmental Studies") && !one.subject("Paper II: Science"));
+        let sst = t("2s", "");
+        assert!(sst.takes("p2-sst-01") && !sst.takes("p2-sci-01") && !sst.takes("p2-urdu-01") && sst.takes("p2-english-01"));
+        assert!(sst.subject("Paper II: Social Studies") && !sst.subject("Paper II: Science") && sst.subject("Language II: English"));
+        let all = Take::default();
+        assert!(all.takes("p1-mock-01") && all.takes("p2-sst-01") && all.subject("Paper II: Mathematics"));
     }
 
     fn inputs() -> (Vec<Vec<Value>>, Vec<Slot>) {

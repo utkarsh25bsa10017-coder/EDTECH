@@ -4,9 +4,9 @@
 import { api, ApiError, dashHref, fetchMe, unlocks, type DashTab, type Me } from './api.ts';
 import { config, type TierId } from './config.ts';
 import { initPrefs } from './prefs.ts';
-import { BASE, bi, durationBi, errorPanel, esc, examName, GROUP_NOTE, GROUPS, groupName, groupOf, myAttempts, paperTitle, pricingHref, scoreLine, signInHref, tr, type Bi, type ListedPaper, type MyAttempt } from './study.ts';
+import { BASE, bi, durationBi, errorPanel, esc, examName, groupNote, GROUPS, groupName, groupOf, myAttempts, paperTitle, pricingHref, scoreLine, signInHref, tr, type Bi, type ListedPaper, type MyAttempt } from './study.ts';
 
-const PLAN_TIERS = ['crash', 'fast2', 'pass', 'complete', 'tre-ctet', 'tre-stet', 'prelims-mains'];
+const PLAN_TIERS = ['crash', 'fast2', 'pass', 'complete', 'tre-ctet', 'tre-stet', 'prelims-mains', 'uptet-mock', 'uptet-full'];
 const TAB: Record<DashTab, Bi> = {
   papers: tr('Papers', 'प्रश्नपत्र'),
   mocks: tr('Mock tests', 'मॉक टेस्ट'),
@@ -110,7 +110,7 @@ export async function initDashboard() {
       ? Object.keys(GROUPS)
           .map((g) => [g, mine.filter((p) => groupOf(p) === g)] as const)
           .filter(([, ps]) => ps.length)
-          .map(([g, ps], _, all) => `${all.length > 1 ? `<h2 class="h-sm dash-group">${bi(groupName(exam, g))}</h2>${GROUP_NOTE[g] ? `<p class="muted small">${bi(GROUP_NOTE[g])}</p>` : ''}` : ''}<ul class="dash-list">${ps.map((p) => card(p, at ?? [])).join('')}</ul>`)
+          .map(([g, ps], _, all) => `${all.length > 1 ? `<h2 class="h-sm dash-group">${bi(groupName(exam, g))}</h2>${groupNote(exam, g) ? `<p class="muted small">${bi(groupNote(exam, g)!)}</p>` : ''}` : ''}<ul class="dash-list">${ps.map((p) => card(p, at ?? [])).join('')}</ul>`)
           .join('')
       : `<p class="muted">${bi(tr('Nothing here yet.', 'अभी यहां कुछ नहीं है।'))}</p>`;
   }

@@ -1,0 +1,792 @@
+{
+ "id": "free-01",
+ "exam": "uptet",
+ "title": {
+  "en": "Free Practice Set",
+  "hi": "मुफ़्त अभ्यास सेट"
+ },
+ "kind": "free",
+ "free": true,
+ "status": "draft",
+ "duration_minutes": 20,
+ "marks_per_question": 1,
+ "negative_marking": 0,
+ "sections": [
+  {
+   "id": "A",
+   "name": {
+    "en": "Child Development and Teaching Methods",
+    "hi": "बाल विकास एवं शिक्षण विधि"
+   },
+   "questions": [
+    {
+     "id": "A1",
+     "qid": "uptet-cdp-385734550",
+     "topic": {
+      "en": "Piaget, Vygotsky, Bruner and Kohlberg",
+      "hi": "पियाजे, वाइगोत्स्की, ब्रूनर एवं कोहलबर्ग"
+     },
+     "difficulty": "medium",
+     "type": "single",
+     "text": {
+      "en": "According to Erikson, the main conflict of adolescence is",
+      "hi": "एरिक्सन के अनुसार किशोरावस्था का मुख्य द्वंद्व है"
+     },
+     "options": [
+      {
+       "en": "industry versus inferiority",
+       "hi": "उद्यमिता बनाम हीनता"
+      },
+      {
+       "en": "trust versus mistrust",
+       "hi": "विश्वास बनाम अविश्वास"
+      },
+      {
+       "en": "initiative versus guilt",
+       "hi": "पहल बनाम अपराध-बोध"
+      },
+      {
+       "en": "identity versus role confusion",
+       "hi": "पहचान बनाम भूमिका-भ्रम"
+      }
+     ],
+     "answer": 3,
+     "explanation": {
+      "en": "Adolescents search for who they are; failure leads to role confusion.",
+      "hi": "किशोर यह खोजते हैं कि वे कौन हैं; असफलता भूमिका-भ्रम की ओर ले जाती है।"
+     }
+    },
+    {
+     "id": "A2",
+     "qid": "uptet-cdp-648937191",
+     "topic": {
+      "en": "Inclusive education",
+      "hi": "समावेशी शिक्षा"
+     },
+     "difficulty": "easy",
+     "type": "single",
+     "text": {
+      "en": "A good way to teach number concepts to a child with dyscalculia is to use",
+      "hi": "डिसकैल्कुलिया वाले बच्चे को संख्या-संप्रत्यय सिखाने का अच्छा तरीका है"
+     },
+     "options": [
+      {
+       "en": "only long written sums on paper",
+       "hi": "केवल कागज़ पर लंबे लिखित योग"
+      },
+      {
+       "en": "speed tests",
+       "hi": "गति-परीक्षण"
+      },
+      {
+       "en": "concrete objects and manipulatives",
+       "hi": "मूर्त वस्तुएँ और गिनती के साधन"
+      },
+      {
+       "en": "memorising formulas",
+       "hi": "सूत्र रटाना"
+      }
+     ],
+     "answer": 2,
+     "explanation": {
+      "en": "Handling real objects makes abstract numbers meaningful.",
+      "hi": "वास्तविक वस्तुओं को छूने से अमूर्त संख्याएँ अर्थपूर्ण बनती हैं।"
+     }
+    },
+    {
+     "id": "A3",
+     "qid": "uptet-cdp-742939388",
+     "topic": {
+      "en": "Teaching methods, maxims and micro-teaching",
+      "hi": "शिक्षण विधियां, सूत्र एवं सूक्ष्म शिक्षण"
+     },
+     "difficulty": "easy",
+     "type": "single",
+     "text": {
+      "en": "In cooperative learning, pupils",
+      "hi": "सहकारी अधिगम में विद्यार्थी"
+     },
+     "options": [
+      {
+       "en": "study alone in silence",
+       "hi": "अकेले चुपचाप पढ़ते हैं"
+      },
+      {
+       "en": "compete against each other only for marks",
+       "hi": "केवल अंकों के लिए एक-दूसरे से प्रतिस्पर्धा करते हैं"
+      },
+      {
+       "en": "copy from the teacher",
+       "hi": "शिक्षक से नकल करते हैं"
+      },
+      {
+       "en": "work in small groups towards a common goal",
+       "hi": "साझा लक्ष्य के लिए छोटे समूहों में कार्य करते हैं"
+      }
+     ],
+     "answer": 3,
+     "explanation": {
+      "en": "Group members help one another to reach a shared goal.",
+      "hi": "समूह के सदस्य साझा लक्ष्य तक पहुँचने में एक-दूसरे की सहायता करते हैं।"
+     }
+    },
+    {
+     "id": "A4",
+     "qid": "uptet-cdp-224213914",
+     "topic": {
+      "en": "Thorndike and laws of learning",
+      "hi": "थॉर्नडाइक एवं अधिगम के नियम"
+     },
+     "difficulty": "easy",
+     "type": "single",
+     "text": {
+      "en": "Who proposed the trial and error theory of learning?",
+      "hi": "प्रयास एवं त्रुटि सिद्धांत किसने प्रतिपादित किया?"
+     },
+     "options": [
+      {
+       "en": "Kohler",
+       "hi": "कोहलर"
+      },
+      {
+       "en": "Thorndike",
+       "hi": "थॉर्नडाइक"
+      },
+      {
+       "en": "Pavlov",
+       "hi": "पावलोव"
+      },
+      {
+       "en": "B. F. Skinner",
+       "hi": "बी. एफ. स्किनर"
+      }
+     ],
+     "answer": 1,
+     "explanation": {
+      "en": "Edward Thorndike explained learning as trial and error through his experiments on animals.",
+      "hi": "एडवर्ड थॉर्नडाइक ने पशुओं पर प्रयोग करके अधिगम को प्रयास एवं त्रुटि द्वारा समझाया।"
+     }
+    },
+    {
+     "id": "A5",
+     "qid": "uptet-cdp-004477888",
+     "topic": {
+      "en": "Guidance and counselling",
+      "hi": "निर्देशन एवं परामर्श"
+     },
+     "difficulty": "medium",
+     "type": "single",
+     "text": {
+      "en": "Good vocational guidance depends on information about",
+      "hi": "अच्छा व्यावसायिक निर्देशन किस जानकारी पर निर्भर करता है?"
+     },
+     "options": [
+      {
+       "en": "jobs available and the pupil's abilities and interests",
+       "hi": "उपलब्ध व्यवसायों तथा विद्यार्थी की योग्यता व रुचि"
+      },
+      {
+       "en": "festival dates",
+       "hi": "त्योहारों की तिथियाँ"
+      },
+      {
+       "en": "the school building",
+       "hi": "विद्यालय भवन"
+      },
+      {
+       "en": "the weather forecast of the coming school session",
+       "hi": "आगामी सत्र का मौसम पूर्वानुमान"
+      }
+     ],
+     "answer": 0,
+     "explanation": {
+      "en": "Matching occupational information with the pupil's abilities and interests is the core of vocational guidance.",
+      "hi": "व्यावसायिक जानकारी को विद्यार्थी की योग्यता व रुचि से मिलाना व्यावसायिक निर्देशन का सार है।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "B",
+   "name": {
+    "en": "Hindi",
+    "hi": "हिन्दी"
+   },
+   "questions": [
+    {
+     "id": "B1",
+     "qid": "uptet-hindi-230019045",
+     "topic": {
+      "en": "Idioms and proverbs",
+      "hi": "मुहावरे एवं लोकोक्तियां"
+     },
+     "difficulty": "easy",
+     "type": "single",
+     "text": {
+      "en": "'आँख का तारा होना' मुहावरे का अर्थ है—",
+      "hi": "'आँख का तारा होना' मुहावरे का अर्थ है—"
+     },
+     "options": [
+      {
+       "en": "आँख में चोट लगना",
+       "hi": "आँख में चोट लगना"
+      },
+      {
+       "en": "रात भर जागना",
+       "hi": "रात भर जागना"
+      },
+      {
+       "en": "बहुत चालाक होना",
+       "hi": "बहुत चालाक होना"
+      },
+      {
+       "en": "बहुत प्यारा होना",
+       "hi": "बहुत प्यारा होना"
+      }
+     ],
+     "answer": 3,
+     "explanation": {
+      "en": "'आँख का तारा होना' का अर्थ है अत्यंत प्रिय होना, जैसे— इकलौता बेटा माँ की आँख का तारा है।",
+      "hi": "'आँख का तारा होना' का अर्थ है अत्यंत प्रिय होना, जैसे— इकलौता बेटा माँ की आँख का तारा है।"
+     }
+    },
+    {
+     "id": "B2",
+     "qid": "uptet-hindi-181798595",
+     "topic": {
+      "en": "Sandhi",
+      "hi": "संधि"
+     },
+     "difficulty": "easy",
+     "type": "single",
+     "text": {
+      "en": "'विद्यालय' का सही संधि-विच्छेद है—",
+      "hi": "'विद्यालय' का सही संधि-विच्छेद है—"
+     },
+     "options": [
+      {
+       "en": "विद + आलय",
+       "hi": "विद + आलय"
+      },
+      {
+       "en": "विद्या + लय",
+       "hi": "विद्या + लय"
+      },
+      {
+       "en": "विद्य + आलय",
+       "hi": "विद्य + आलय"
+      },
+      {
+       "en": "विद्या + आलय",
+       "hi": "विद्या + आलय"
+      }
+     ],
+     "answer": 3,
+     "explanation": {
+      "en": "विद्या + आलय में आ + आ = आ होकर 'विद्यालय' बनता है; यह दीर्घ संधि है।",
+      "hi": "विद्या + आलय में आ + आ = आ होकर 'विद्यालय' बनता है; यह दीर्घ संधि है।"
+     }
+    },
+    {
+     "id": "B3",
+     "qid": "uptet-hindi-161364481",
+     "topic": {
+      "en": "Sentences, voice and punctuation",
+      "hi": "वाक्य, वाच्य एवं विराम चिह्न"
+     },
+     "difficulty": "medium",
+     "type": "single",
+     "text": {
+      "en": "‘हे ईश्वर’ जैसे संबोधन के बाद सामान्यतः कौन-सा चिह्न लगाया जाता है?",
+      "hi": "‘हे ईश्वर’ जैसे संबोधन के बाद सामान्यतः कौन-सा चिह्न लगाया जाता है?"
+     },
+     "options": [
+      {
+       "en": "विस्मयादिबोधक चिह्न",
+       "hi": "विस्मयादिबोधक चिह्न"
+      },
+      {
+       "en": "कोष्ठक",
+       "hi": "कोष्ठक"
+      },
+      {
+       "en": "पूर्ण विराम",
+       "hi": "पूर्ण विराम"
+      },
+      {
+       "en": "योजक चिह्न",
+       "hi": "योजक चिह्न"
+      }
+     ],
+     "answer": 0,
+     "explanation": {
+      "en": "संबोधन के बाद भाव या पुकार दर्शाने के लिए ‘!’ लगाया जाता है।",
+      "hi": "संबोधन के बाद भाव या पुकार दर्शाने के लिए ‘!’ लगाया जाता है।"
+     }
+    },
+    {
+     "id": "B4",
+     "qid": "uptet-hindi-363691063",
+     "topic": {
+      "en": "Matras, conjuncts and forms of र",
+      "hi": "मात्राएं, संयुक्ताक्षर एवं र के रूप"
+     },
+     "difficulty": "medium",
+     "type": "single",
+     "text": {
+      "en": "‘गुरु’ शब्द में दोनों बार किस मात्रा का प्रयोग है?",
+      "hi": "‘गुरु’ शब्द में दोनों बार किस मात्रा का प्रयोग है?"
+     },
+     "options": [
+      {
+       "en": "‘औ’ (ौ)",
+       "hi": "‘औ’ (ौ)"
+      },
+      {
+       "en": "‘ओ’ (ो)",
+       "hi": "‘ओ’ (ो)"
+      },
+      {
+       "en": "ह्रस्व ‘उ’ (ु)",
+       "hi": "ह्रस्व ‘उ’ (ु)"
+      },
+      {
+       "en": "दीर्घ ‘ऊ’ (ू)",
+       "hi": "दीर्घ ‘ऊ’ (ू)"
+      }
+     ],
+     "answer": 2,
+     "explanation": {
+      "en": "‘गुरु’ में ‘ग’ और ‘र’ दोनों पर ‘उ’ की मात्रा है; ‘र’ पर यह ‘रु’ के रूप में लिखी जाती है।",
+      "hi": "‘गुरु’ में ‘ग’ और ‘र’ दोनों पर ‘उ’ की मात्रा है; ‘र’ पर यह ‘रु’ के रूप में लिखी जाती है।"
+     }
+    },
+    {
+     "id": "B5",
+     "qid": "uptet-hindi-452915615",
+     "topic": {
+      "en": "Sounds, letters and spelling",
+      "hi": "वर्ण विचार एवं वर्तनी"
+     },
+     "difficulty": "easy",
+     "type": "single",
+     "text": {
+      "en": "‘त’ वर्ग (त, थ, द, ध, न) का उच्चारण स्थान क्या है?",
+      "hi": "‘त’ वर्ग (त, थ, द, ध, न) का उच्चारण स्थान क्या है?"
+     },
+     "options": [
+      {
+       "en": "मूर्धा",
+       "hi": "मूर्धा"
+      },
+      {
+       "en": "दंत",
+       "hi": "दंत"
+      },
+      {
+       "en": "तालु",
+       "hi": "तालु"
+      },
+      {
+       "en": "ओष्ठ",
+       "hi": "ओष्ठ"
+      }
+     ],
+     "answer": 1,
+     "explanation": {
+      "en": "त वर्ग के वर्णों का उच्चारण दाँतों की सहायता से होता है, इसलिए ये दंत्य हैं।",
+      "hi": "त वर्ग के वर्णों का उच्चारण दाँतों की सहायता से होता है, इसलिए ये दंत्य हैं।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "C",
+   "name": {
+    "en": "Mathematics",
+    "hi": "गणित"
+   },
+   "questions": [
+    {
+     "id": "C1",
+     "qid": "uptet-p1maths-339050441",
+     "topic": {
+      "en": "Percentage, profit, loss and interest",
+      "hi": "प्रतिशत, लाभ-हानि एवं ब्याज"
+     },
+     "difficulty": "easy",
+     "type": "single",
+     "text": {
+      "en": "What is 20% of 450?",
+      "hi": "450 का 20% कितना है?"
+     },
+     "options": [
+      {
+       "en": "22.5",
+       "hi": "22.5"
+      },
+      {
+       "en": "90",
+       "hi": "90"
+      },
+      {
+       "en": "45",
+       "hi": "45"
+      },
+      {
+       "en": "180",
+       "hi": "180"
+      }
+     ],
+     "answer": 1,
+     "explanation": {
+      "en": "20% of 450 = (20/100) × 450 = 90.",
+      "hi": "450 का 20% = (20/100) × 450 = 90।"
+     }
+    },
+    {
+     "id": "C2",
+     "qid": "uptet-p1maths-902852521",
+     "topic": {
+      "en": "LCM and HCF",
+      "hi": "लघुत्तम एवं महत्तम समापवर्तक"
+     },
+     "difficulty": "easy",
+     "type": "single",
+     "text": {
+      "en": "The smallest prime number is",
+      "hi": "सबसे छोटी अभाज्य संख्या है—"
+     },
+     "options": [
+      {
+       "en": "0",
+       "hi": "0"
+      },
+      {
+       "en": "1",
+       "hi": "1"
+      },
+      {
+       "en": "3",
+       "hi": "3"
+      },
+      {
+       "en": "2",
+       "hi": "2"
+      }
+     ],
+     "answer": 3,
+     "explanation": {
+      "en": "2 has exactly two factors, 1 and itself; 1 has only one factor, so it is not prime.",
+      "hi": "2 के ठीक दो गुणनखंड, 1 और स्वयं, हैं; 1 का केवल एक गुणनखंड है, इसलिए वह अभाज्य नहीं है।"
+     }
+    },
+    {
+     "id": "C3",
+     "qid": "uptet-p1maths-141613294",
+     "topic": {
+      "en": "Tables and data",
+      "hi": "सारणी एवं आंकड़े"
+     },
+     "difficulty": "hard",
+     "type": "numeric",
+     "text": {
+      "en": "Students in a primary school:\nClass 1: 30\nClass 2: 60\nClass 3: 40\nClass 4: 25\nClass 5: 45\nWhat per cent of the total is the figure for Class 5?",
+      "hi": "एक प्राथमिक विद्यालय में विद्यार्थी:\nकक्षा 1: 30\nकक्षा 2: 60\nकक्षा 3: 40\nकक्षा 4: 25\nकक्षा 5: 45\nकक्षा 5 की संख्या कुल का कितने प्रतिशत है?"
+     },
+     "options": [
+      {
+       "en": "22.5%",
+       "hi": "22.5%"
+      },
+      {
+       "en": "30.5%",
+       "hi": "30.5%"
+      },
+      {
+       "en": "25.5%",
+       "hi": "25.5%"
+      },
+      {
+       "en": "18.5%",
+       "hi": "18.5%"
+      }
+     ],
+     "answer": 0,
+     "explanation": {
+      "en": "45 ÷ 200 × 100 = 22.5%.",
+      "hi": "45 ÷ 200 × 100 = 22.5%।"
+     }
+    },
+    {
+     "id": "C4",
+     "qid": "uptet-p1maths-084329669",
+     "topic": {
+      "en": "Geometry, perimeter, area and volume",
+      "hi": "ज्यामिति, परिमाप, क्षेत्रफल एवं आयतन"
+     },
+     "difficulty": "medium",
+     "type": "numeric",
+     "text": {
+      "en": "A rectangular garden is 24 m by 16 m. What does it cost to fence it at ₹25 a metre, in rupees?",
+      "hi": "एक आयताकार बगीचा 24 मीटर × 16 मीटर है। ₹25 प्रति मीटर की दर से बाड़ लगाने में कितने रुपये लगेंगे?"
+     },
+     "options": [
+      {
+       "en": "1000",
+       "hi": "1000"
+      },
+      {
+       "en": "1750",
+       "hi": "1750"
+      },
+      {
+       "en": "2000",
+       "hi": "2000"
+      },
+      {
+       "en": "2250",
+       "hi": "2250"
+      }
+     ],
+     "answer": 2,
+     "explanation": {
+      "en": "Perimeter 80 m × ₹25 = ₹2000.",
+      "hi": "परिमाप 80 मीटर × ₹25 = ₹2000।"
+     }
+    },
+    {
+     "id": "C5",
+     "qid": "uptet-p1maths-858323252",
+     "topic": {
+      "en": "Calendar, time and measurement",
+      "hi": "कैलेंडर, समय एवं मापन"
+     },
+     "difficulty": "medium",
+     "type": "numeric",
+     "text": {
+      "en": "A school starts at 7:30 AM. It has 8 periods of 40 minutes and one break of 20 minutes. When does it close?",
+      "hi": "एक विद्यालय सुबह 7:30 बजे शुरू होता है। इसमें 40 मिनट के 8 कालांश और 20 मिनट का एक अवकाश है। विद्यालय कब बंद होगा?"
+     },
+     "options": [
+      {
+       "en": "1:10 PM",
+       "hi": "दोपहर 1:10"
+      },
+      {
+       "en": "12:50 PM",
+       "hi": "दोपहर 12:50"
+      },
+      {
+       "en": "1:50 PM",
+       "hi": "दोपहर 1:50"
+      },
+      {
+       "en": "1:20 PM",
+       "hi": "दोपहर 1:20"
+      }
+     ],
+     "answer": 0,
+     "explanation": {
+      "en": "8 × 40 + 20 = 340 minutes after 7:30 AM.",
+      "hi": "8 × 40 + 20 = 340 मिनट, यानी सुबह 7:30 के इतने बाद।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "D",
+   "name": {
+    "en": "Environment and Science",
+    "hi": "पर्यावरण एवं विज्ञान"
+   },
+   "questions": [
+    {
+     "id": "D1",
+     "qid": "uptet-evs-221166847",
+     "topic": {
+      "en": "Environment and conservation",
+      "hi": "पर्यावरण एवं संरक्षण"
+     },
+     "difficulty": "easy",
+     "type": "single",
+     "text": {
+      "en": "Why is plastic a serious problem for the environment?",
+      "hi": "प्लास्टिक पर्यावरण के लिए गंभीर समस्या क्यों है?"
+     },
+     "options": [
+      {
+       "en": "It is a good fertiliser",
+       "hi": "यह अच्छा उर्वरक है"
+      },
+      {
+       "en": "It rots within a day",
+       "hi": "यह एक दिन में सड़ जाता है"
+      },
+      {
+       "en": "It increases soil nutrients",
+       "hi": "यह मृदा के पोषक तत्व बढ़ाता है"
+      },
+      {
+       "en": "It does not decompose easily",
+       "hi": "यह आसानी से विघटित नहीं होता"
+      }
+     ],
+     "answer": 3,
+     "explanation": {
+      "en": "Plastic stays in soil and water for hundreds of years and harms animals.",
+      "hi": "प्लास्टिक सैकड़ों वर्षों तक मिट्टी और जल में बना रहता है और जीवों को हानि पहुँचाता है।"
+     }
+    },
+    {
+     "id": "D2",
+     "qid": "uptet-evs-129820772",
+     "topic": {
+      "en": "Constitution, government, symbols and schemes",
+      "hi": "संविधान, शासन, प्रतीक एवं योजनाएं"
+     },
+     "difficulty": "medium",
+     "type": "single",
+     "text": {
+      "en": "National Voters' Day is observed every year on",
+      "hi": "राष्ट्रीय मतदाता दिवस प्रतिवर्ष किस तिथि को मनाया जाता है?"
+     },
+     "options": [
+      {
+       "en": "26 January",
+       "hi": "26 जनवरी"
+      },
+      {
+       "en": "25 January",
+       "hi": "25 जनवरी"
+      },
+      {
+       "en": "5 September",
+       "hi": "5 सितंबर"
+      },
+      {
+       "en": "25 March",
+       "hi": "25 मार्च"
+      }
+     ],
+     "answer": 1,
+     "explanation": {
+      "en": "It is observed on 25 January, the foundation day of the Election Commission of India (1950).",
+      "hi": "यह 25 जनवरी को मनाया जाता है, जो भारत निर्वाचन आयोग का स्थापना दिवस (1950) है।"
+     }
+    },
+    {
+     "id": "D3",
+     "qid": "uptet-evs-291854457",
+     "topic": {
+      "en": "Teaching of environmental studies",
+      "hi": "पर्यावरण अध्ययन का शिक्षण"
+     },
+     "difficulty": "medium",
+     "type": "single",
+     "text": {
+      "en": "An anecdotal record is",
+      "hi": "उपाख्यानात्मक अभिलेख (एनेक्डोटल रिकॉर्ड) क्या है?"
+     },
+     "options": [
+      {
+       "en": "a story told by the teacher to class",
+       "hi": "शिक्षक द्वारा कक्षा को सुनाई गई कहानी"
+      },
+      {
+       "en": "a list of the marks scored in a year",
+       "hi": "वर्ष भर में पाए अंकों की सूची"
+      },
+      {
+       "en": "a short factual note on a key incident",
+       "hi": "किसी मुख्य घटना का संक्षिप्त तथ्यात्मक विवरण"
+      },
+      {
+       "en": "a register of the fees of the school",
+       "hi": "विद्यालय के शुल्क का रजिस्टर"
+      }
+     ],
+     "answer": 2,
+     "explanation": {
+      "en": "It records observed behaviour objectively, without interpretation, for later use.",
+      "hi": "इसमें देखे गए व्यवहार को बिना व्याख्या के वस्तुनिष्ठ ढंग से बाद के उपयोग हेतु लिखा जाता है।"
+     }
+    },
+    {
+     "id": "D4",
+     "qid": "uptet-sci-752123967",
+     "topic": {
+      "en": "Physics: motion, light, sound, heat and electricity",
+      "hi": "भौतिकी: गति, प्रकाश, ध्वनि, ऊष्मा एवं विद्युत"
+     },
+     "difficulty": "easy",
+     "type": "single",
+     "text": {
+      "en": "Astronauts standing close to each other on the Moon cannot hear each other directly and talk through radio sets. Why?",
+      "hi": "चंद्रमा पर पास-पास खड़े अंतरिक्ष यात्री एक-दूसरे की आवाज़ सीधे नहीं सुन पाते और रेडियो सेट से बात करते हैं। क्यों?"
+     },
+     "options": [
+      {
+       "en": "Sound needs a medium, and there is no air on the Moon",
+       "hi": "ध्वनि को माध्यम चाहिए और चंद्रमा पर वायु नहीं है"
+      },
+      {
+       "en": "Sound travels too fast on the Moon to be heard",
+       "hi": "चंद्रमा पर ध्वनि इतनी तेज़ चलती है कि सुनाई नहीं देती"
+      },
+      {
+       "en": "The Moon's gravity pulls sound down to its surface",
+       "hi": "चंद्रमा का गुरुत्व ध्वनि को सतह की ओर खींच लेता है"
+      },
+      {
+       "en": "Their helmets reflect back all sound",
+       "hi": "उनके हेलमेट सारी ध्वनि वापस परावर्तित कर देते हैं"
+      }
+     ],
+     "answer": 0,
+     "explanation": {
+      "en": "Sound cannot travel through a vacuum; the Moon has no atmosphere, so sound cannot reach from one astronaut to another.",
+      "hi": "ध्वनि निर्वात में नहीं चल सकती; चंद्रमा पर वायुमंडल नहीं है, इसलिए ध्वनि एक यात्री से दूसरे तक नहीं पहुँच सकती।"
+     }
+    },
+    {
+     "id": "D5",
+     "qid": "uptet-sci-542647972",
+     "topic": {
+      "en": "Biology: cell, plants, animals and human body",
+      "hi": "जीव विज्ञान: कोशिका, पौधे, जंतु एवं मानव शरीर"
+     },
+     "difficulty": "medium",
+     "type": "single",
+     "text": {
+      "en": "Doctors advise using iodised salt in cooking. A lack of iodine in the diet can cause goitre because iodine is needed by the",
+      "hi": "डॉक्टर भोजन में आयोडीनयुक्त नमक के उपयोग की सलाह देते हैं। आहार में आयोडीन की कमी से घेंघा हो सकता है, क्योंकि आयोडीन की आवश्यकता होती है"
+     },
+     "options": [
+      {
+       "en": "pancreas to make insulin",
+       "hi": "अग्न्याशय को इंसुलिन बनाने के लिए"
+      },
+      {
+       "en": "pituitary gland to make growth hormone",
+       "hi": "पीयूष ग्रंथि को वृद्धि हॉर्मोन बनाने के लिए"
+      },
+      {
+       "en": "adrenal glands to make adrenalin",
+       "hi": "अधिवृक्क ग्रंथियों को एड्रीनलीन बनाने के लिए"
+      },
+      {
+       "en": "thyroid gland to make thyroxine",
+       "hi": "थायरॉइड ग्रंथि को थायरॉक्सिन बनाने के लिए"
+      }
+     ],
+     "answer": 3,
+     "explanation": {
+      "en": "The thyroid gland uses iodine to make thyroxine; without enough iodine the gland swells, which is goitre.",
+      "hi": "थायरॉइड ग्रंथि थायरॉक्सिन बनाने में आयोडीन का उपयोग करती है; पर्याप्त आयोडीन न मिलने पर ग्रंथि फूल जाती है, जिसे घेंघा कहते हैं।"
+     }
+    }
+   ]
+  }
+ ]
+}

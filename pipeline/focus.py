@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "output" / "exam-focus"
 OUT = ROOT / "web" / "src" / "data" / "focus.json"
-EXAMS = ["mppsc", "bpsc-tre", "bpsc-cce", "ras", "bihar-stet", "ctet", "cg-tet"]
+EXAMS = ["mppsc", "bpsc-tre", "bpsc-cce", "ras", "bihar-stet", "ctet", "cg-tet", "uptet"]
 STAGES = {"prelims", "mains", "exam", "notification", "application"}
 STATUS = {"official", "tentative", "expected"}
 

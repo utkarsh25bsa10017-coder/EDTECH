@@ -1,6 +1,6 @@
 // /<exam>/pyq/: previous-year papers. The list is public; PDFs and answers need a pack.
 import { apiBase } from './api.ts';
-import { config, priceBi } from './config.ts';
+import { config, entryOf, priceBi } from './config.ts';
 import { openExternal } from './native.ts';
 import { initPrefs } from './prefs.ts';
 import { api, BASE, bi, errorPanel, esc, signInHref, tr, type Bi } from './study.ts';
@@ -14,6 +14,8 @@ interface Pyq {
   key_pdf: boolean;
   embedded: boolean;
   source: string;
+  /** Typed out as a paper of its own: opens in the test player instead of a PDF. */
+  play?: string;
   answers?: { name: string; answers: Record<string, string> }[] | null;
 }
 
@@ -40,7 +42,7 @@ export async function initPyq(box = document.querySelector<HTMLElement>('[data-p
     box.innerHTML = errorPanel(e);
     return initPrefs(box);
   }
-  const tier = exam === 'mppsc' ? 'crash' : 'fast2';
+  const tier = entryOf(exam);
   const c = config().tiers[tier];
   const lock = data.locked
     ? `<div class="panel unlock-note"><div><p class="unlock-h">${bi(tr('Included in every pack for this exam.', 'इस परीक्षा के हर पैक में शामिल।'))}</p></div>
@@ -52,6 +54,8 @@ export async function initPyq(box = document.querySelector<HTMLElement>('[data-p
       : `<span class="tag">${bi(tr('Paper only, no official key yet', 'केवल प्रश्नपत्र, कुंजी अभी नहीं'))}</span>`;
     const actions = data.locked
       ? `<span class="tag tag-lock">${bi(tr('Locked', 'लॉक'))}</span>`
+      : p.play
+      ? [['test', tr('Timed test', 'समयबद्ध टेस्ट'), 'btn btn-primary'], ['practice', tr('Practise with answers', 'उत्तर सहित अभ्यास'), 'btn'], ['booklet', tr('Print', 'प्रिंट'), 'btn btn-quiet']].map(([m, t, c]) => `<a class="${c}" href="${BASE}/play/?exam=${exam}&paper=${encodeURIComponent(p.play!)}&mode=${m}">${bi(t as Bi)}</a>`).join('')
       : `<button class="btn btn-primary" type="button" data-pdf="paper.pdf" data-id="${esc(p.id)}">${bi(tr('Open paper', 'प्रश्नपत्र खोलें'))}</button>${
           p.key_pdf ? `<button class="btn" type="button" data-pdf="key.pdf" data-id="${esc(p.id)}">${bi(tr('Official key', 'आधिकारिक कुंजी'))}</button>` : ''
         }${p.solved && !p.key_pdf && !p.embedded ? `<button class="btn" type="button" data-ans="${esc(p.id)}" aria-expanded="false">${bi(tr('Official answers', 'आधिकारिक उत्तर'))}</button>` : ''}`;

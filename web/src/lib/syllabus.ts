@@ -435,6 +435,39 @@ export const SYLLABUS: Record<Exam, { stages: Stage[]; note?: Bi }> = {
       'सूचना के अनुसार विषय का पाठ्यक्रम स्नातक स्तर (प्रश्नपत्र I) और स्नातक प्रतिष्ठा स्तर (प्रश्नपत्र II) का है; 2023–2025 में प्रश्नपत्र I के अधिकांश विषय-प्रश्न कक्षा 9–10 स्तर के थे। 2025 से विषय वाले भाग में उस विषय के शिक्षण पर भी कुछ प्रश्न आते हैं। 50 प्रश्नों का 30 + 20 बंटवारा (लगभग 30 शिक्षण पर, 20 अन्य दक्षता पर) पिछले प्रश्नपत्रों से है, सूचना में नहीं। एसटीईटी पात्रता परीक्षा है: शिक्षक पद बीपीएससी टीआरई से भरे जाते हैं।',
     ),
   },
+  uptet: {
+    stages: [
+      {
+        name: b('Two papers (take one or both)', 'दो प्रश्नपत्र (एक या दोनों)'),
+        papers: [
+          {
+            name: b('Paper I: Classes 1–5', 'प्रश्नपत्र I: कक्षा 1–5'),
+            subjects: [
+              b('Child development and teaching methods (30)', 'बाल विकास एवं शिक्षण विधि (30)'),
+              b('Language I: Hindi (30)', 'भाषा I: हिन्दी (30)'),
+              b('Language II: English, Urdu or Sanskrit (30)', 'भाषा II: अंग्रेज़ी, उर्दू या संस्कृत (30)'),
+              b('Mathematics (30)', 'गणित (30)'),
+              b('Environmental studies (30)', 'पर्यावरणीय अध्ययन (30)'),
+            ],
+          },
+          {
+            name: b('Paper II: Classes 6–8', 'प्रश्नपत्र II: कक्षा 6–8'),
+            subjects: [
+              b('Child development and teaching methods (30)', 'बाल विकास एवं शिक्षण विधि (30)'),
+              b('Language I: Hindi (30)', 'भाषा I: हिन्दी (30)'),
+              b('Language II: English, Urdu or Sanskrit (30)', 'भाषा II: अंग्रेज़ी, उर्दू या संस्कृत (30)'),
+              b('Mathematics and Science (60)', 'गणित एवं विज्ञान (60)'),
+              b('or Social Studies (60): history, civics, geography, environment, home science, physical education, music, horticulture', 'या सामाजिक अध्ययन (60): इतिहास, नागरिक शास्त्र, भूगोल, पर्यावरण, गृह विज्ञान, शारीरिक शिक्षा, संगीत, उद्यान विज्ञान'),
+            ],
+          },
+        ],
+      },
+    ],
+    note: b(
+      'Each question carries 1 mark and wrong answers cost nothing. Maths and science teachers take Maths and Science, social studies teachers take Social Studies, others may take either. Source: UPESSC advertisement 10/2026 of 24 November 2026 and its syllabus.',
+      'हर प्रश्न 1 अंक का है, गलत उत्तर पर अंक नहीं कटता। गणित एवं विज्ञान के शिक्षक गणित एवं विज्ञान, सामाजिक अध्ययन के शिक्षक सामाजिक अध्ययन, अन्य कोई भी चुन सकते हैं। स्रोत: यूपीईएसएससी विज्ञापन 10/2026 (24 नवंबर 2026) और उसका पाठ्यक्रम।',
+    ),
+  },
   ctet: {
     stages: [
       {
