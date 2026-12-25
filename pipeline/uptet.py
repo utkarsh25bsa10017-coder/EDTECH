@@ -344,7 +344,7 @@ def build() -> None:
                 pick += [q for q in rest if q not in pick][: size - len(pick)]
                 part[sub] = pick
             r = ("I", "II")[p - 1]
-            papers.append(full(p, f"p{p}-revision-{n:02d}", (f"Paper {r} Revision {n}", f"प्रश्नपत्र {r} रिवीज़न {n}"), "sample", f"p{p}", n, part))
+            papers.append(full(p, f"p{p}-revision-{n:02d}", (f"Paper {r} Revision {n}", f"प्रश्नपत्र {r} रिवीज़न {n}"), "sample", "sample", int(p) * 10 + n, part))
     # subject tests from what is left; at least 60 questions stay for practice in every subject
     order = collections.Counter()
     for prefix, sub, most in TESTS:
