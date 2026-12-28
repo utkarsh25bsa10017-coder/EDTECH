@@ -22,7 +22,7 @@ export type MppscPack = (typeof MPPSC_PACKS)[number];
 export const UPTET_PACKS = ['uptet-full', 'uptet-mock'] as const;
 export type UptetPack = (typeof UPTET_PACKS)[number];
 /** Exams that sell their own packs instead of the four above: [the pack to lead with, the cheapest with mock tests]. */
-export const OWN_PACKS: Partial<Record<Exam, [Pack, Pack]>> = { mppsc: ['crash', 'crash'], uptet: ['uptet-full', 'uptet-mock'] };
+export const OWN_PACKS: Partial<Record<Exam, [Pack, Pack]>> = { mppsc: ['prelims-mains', 'crash'], uptet: ['uptet-full', 'uptet-mock'] };
 
 /** Full mocks and sample papers in every exam (pipeline/assemble.py). */
 export const MOCKS = 8;
