@@ -1,0 +1,150 @@
+---
+import Base from '../layouts/Base.astro';
+import L from '../components/L.astro';
+import Icon from '../components/Icon.astro';
+import { whatsappUrl } from '../config.ts';
+import { accountUrl, href, pricingUrl } from '../lib/url.ts';
+const wa = whatsappUrl('Hi Prashnottar, I have a question.');
+---
+<Base title="Settings" page="settings" noindex>
+  <section class="container narrow page-pad set" data-settings>
+    <h1><L en="Settings" hi="सेटिंग" /></h1>
+
+    <h2 class="set-h"><L en="Display" hi="दिखावट" /></h2>
+    <div class="panel set-group">
+      <div class="set-row">
+        <span><L en="Language" hi="भाषा" /></span>
+        <span class="seg" role="group" aria-label="Language">
+          <button type="button" data-set-ui="en" lang="en">English</button>
+          <button type="button" data-set-ui="hi" lang="hi">हिन्दी</button>
+        </span>
+      </div>
+      <div class="set-row">
+        <span><L en="Theme" hi="थीम" /></span>
+        <span class="seg" role="group" aria-label="Theme">
+          <button type="button" data-set-theme="system"><L en="Auto" hi="ऑटो" /></button>
+          <button type="button" data-set-theme="light"><L en="Light" hi="लाइट" /></button>
+          <button type="button" data-set-theme="dark"><L en="Dark" hi="डार्क" /></button>
+        </span>
+      </div>
+    </div>
+
+    <h2 class="set-h"><L en="Account" hi="खाता" /></h2>
+    <div class="panel set-group">
+      <a class="set-row" href={accountUrl()} data-in hidden><span><L en="Profile" hi="प्रोफ़ाइल" /></span><span class="set-val" data-name></span><Icon name="chevron-right" size={18} /></a>
+      <a class="set-row" href={href('/dashboard/')} data-in hidden><span><L en="My packs" hi="मेरे पैक" /></span><Icon name="chevron-right" size={18} /></a>
+      <a class="set-row" href={href('/progress/')} data-in hidden><span><L en="Progress" hi="प्रगति" /></span><Icon name="chevron-right" size={18} /></a>
+      <a class="set-row" href={accountUrl()} data-out><span><L en="Sign in" hi="साइन इन" /></span><Icon name="chevron-right" size={18} /></a>
+      <a class="set-row" href={pricingUrl()}><span><L en="Buy a pack" hi="पैक खरीदें" /></span><Icon name="chevron-right" size={18} /></a>
+      <button class="set-row set-out" type="button" data-signout data-in hidden><span><L en="Sign out" hi="साइन आउट" /></span></button>
+    </div>
+
+    <h2 class="set-h"><L en="Help" hi="मदद" /></h2>
+    <div class="panel set-group">
+      <button class="set-row" type="button" data-open-chat><span><L en="Ask AI" hi="एआई से पूछें" /></span><Icon name="chevron-right" size={18} /></button>
+      {wa && <a class="set-row" href={wa} target="_blank" rel="noopener"><span>WhatsApp</span><Icon name="external" size={18} /></a>}
+      <a class="set-row" href={href('/contact/')}><span><L en="Contact" hi="संपर्क" /></span><Icon name="chevron-right" size={18} /></a>
+    </div>
+
+    <h2 class="set-h"><L en="Policies" hi="नीतियां" /></h2>
+    <div class="panel set-group">
+      <a class="set-row" href={href('/refund/')}><span><L en="Refunds" hi="रिफ़ंड" /></span><Icon name="chevron-right" size={18} /></a>
+      <a class="set-row" href={href('/terms/')}><span><L en="Terms" hi="नियम" /></span><Icon name="chevron-right" size={18} /></a>
+      <a class="set-row" href={href('/privacy/')}><span><L en="Privacy" hi="गोपनीयता" /></span><Icon name="chevron-right" size={18} /></a>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { api, cachedUser, clearSession } from '../scripts/api.ts';
+  const root = document.querySelector<HTMLElement>('[data-settings]')!;
+  const user = cachedUser();
+  root.querySelectorAll<HTMLElement>('[data-in]').forEach((el) => (el.hidden = !user));
+  root.querySelectorAll<HTMLElement>('[data-out]').forEach((el) => (el.hidden = !!user));
+  if (user) root.querySelector('[data-name]')!.textContent = user.name || '';
+  root.querySelector('[data-signout]')?.addEventListener('click', async () => {
+    try {
+      await api('/api/auth/logout', { method: 'POST', body: {} });
+    } catch {
+      /* sign out on this phone anyway */
+    }
+    clearSession();
+    delete document.documentElement.dataset.buyer;
+    location.reload();
+  });
+</script>
+
+<style>
+  .set h1 {
+    margin-bottom: var(--gap);
+  }
+  .set-h {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin: var(--gap) 0 0.5rem;
+  }
+  .set-group {
+    padding: 0.25rem 1rem;
+  }
+  .set-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 52px;
+    padding: 0.25rem 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-weight: 600;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .set-row[hidden] {
+    display: none;
+  }
+  .set-row > span:first-child {
+    flex: 1;
+  }
+  .set-row :global(svg) {
+    color: var(--muted);
+    flex: none;
+  }
+  .set-val {
+    color: var(--muted);
+    font-weight: 400;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 45%;
+  }
+  .set-out {
+    color: var(--bad);
+  }
+  .seg {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--panel-2);
+  }
+  .seg button {
+    min-height: 38px;
+    padding: 0 0.85rem;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--ink-2);
+    font: inherit;
+    font-weight: 600;
+    font-size: 0.93rem;
+    cursor: pointer;
+  }
+  .seg button[aria-pressed='true'] {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+</style>

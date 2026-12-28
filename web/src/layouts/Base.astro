@@ -80,8 +80,8 @@ const clientConfig = JSON.stringify({
     <link rel="icon" href={href('/favicon.svg')} type="image/svg+xml" />
     <link rel="icon" href={href('/icon-32.png')} sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href={href('/apple-touch-icon.png')} />
-    <meta name="theme-color" content="#e9eef7" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0e1118" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1b2029" media="(prefers-color-scheme: dark)" />
     <meta property="og:site_name" content={SITE_NAME} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
@@ -98,6 +98,9 @@ const clientConfig = JSON.stringify({
           if (!u) u = (navigator.language || '').toLowerCase().indexOf('hi') === 0 ? 'hi' : 'en';
           if (u === 'hi') { d.dataset.ui = 'hi'; d.lang = 'hi'; }
         } catch (e) {}
+        // Slow phones get no motion or shadows (styles/global.css, [data-lite]).
+        var c = navigator.connection;
+        if (navigator.deviceMemory <= 2 || navigator.hardwareConcurrency <= 2 || (c && c.saveData)) d.dataset.lite = '1';
       })();
     </script>
     <script is:inline set:html={buyerScript} />

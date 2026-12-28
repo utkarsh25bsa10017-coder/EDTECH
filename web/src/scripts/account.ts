@@ -32,6 +32,28 @@ function cleanEmail(raw: string): string | null {
   return /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(e) && e.length <= 200 ? e : null;
 }
 
+/** Shakes the boxes that were wrong, with a short buzz on phones that have one. */
+function shake(els: HTMLElement[]) {
+  for (const el of els) {
+    el.classList.remove('shake');
+    void el.offsetWidth;
+    el.classList.add('shake');
+    el.addEventListener('animationend', () => el.classList.remove('shake'), { once: true });
+  }
+  try {
+    navigator.vibrate?.(60);
+  } catch {
+    /* no vibration on this device */
+  }
+}
+
+/** Changes the card's contents; where the browser can, the card grows or shrinks into its new shape. */
+function morph(change: () => void) {
+  const d = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+  if (d.startViewTransition && !document.documentElement.dataset.lite && !matchMedia('(prefers-reduced-motion: reduce)').matches) d.startViewTransition(change);
+  else change();
+}
+
 export async function initAccount() {
   const root = document.querySelector<HTMLElement>('[data-account]');
   if (!root) return;
@@ -48,7 +70,6 @@ export async function initAccount() {
   root.querySelectorAll<HTMLAnchorElement>('[data-google]').forEach((a) => {
     // The apps run in a webview, where Google doesn't allow sign-in.
     if (isApp()) {
-      a.nextElementSibling?.remove();
       a.remove();
     } else {
       a.href = `/api/auth/google/start?next=${encodeURIComponent(safeNext() ?? '/account/')}`;
@@ -90,8 +111,10 @@ export async function initAccount() {
       location.replace(dashHref());
       return;
     }
-    authEl.hidden = true;
-    meEl.hidden = false;
+    morph(() => {
+      authEl.hidden = true;
+      meEl.hidden = false;
+    });
     const exams = config().exams;
     const passes = m.packs ?? [];
     const tiers = config().tiers;
@@ -162,7 +185,7 @@ export async function initAccount() {
   const views = root.querySelectorAll<HTMLElement>('[data-view]');
   const forms = root.querySelectorAll<HTMLFormElement>('[data-auth-form]');
   const pick = (name: string) => {
-    views.forEach((v) => (v.hidden = v.dataset.view !== name));
+    morph(() => views.forEach((v) => (v.hidden = v.dataset.view !== name)));
     forms.forEach((f) => f.querySelector<HTMLElement>('.form-err')!.hidden = true);
     root.querySelector<HTMLInputElement>(`[data-view="${name}"] input`)?.focus();
     history.replaceState(null, '', location.pathname + location.search + (name === 'register' ? '#register' : ''));
@@ -235,6 +258,9 @@ export async function initAccount() {
           el.setAttribute('aria-invalid', 'true');
           el.focus();
         }
+        // A wrong ID or password shakes both boxes; a single bad box shakes alone.
+        const boxes = el ? [el] : kind === 'login' ? [...form.querySelectorAll<HTMLInputElement>('input[name=login], input[name=password]')] : [];
+        shake(boxes.length ? boxes.map((b) => b.closest<HTMLElement>('.field') ?? b) : [err]);
       }
     });
   }

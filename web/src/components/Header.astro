@@ -36,17 +36,9 @@ const menuExams: Exam[] = page === 'home' ? ['mppsc'] : page === 'pricing' ? [..
       <a class="icon-btn" href={accountUrl()} aria-current={page === 'account' ? 'page' : undefined} data-label-en="Your account" data-label-hi="आपका खाता" aria-label="Your account">
         <Icon name="user" size={20} />
       </a>
-      <button
-        class="icon-btn theme-btn"
-        type="button"
-        data-theme-toggle
-        aria-label="Switch light or dark theme"
-        data-label-en="Switch light or dark theme"
-        data-label-hi="लाइट या डार्क थीम बदलें"
-      >
-        <Icon name="moon" class="i-moon" size={20} />
-        <Icon name="sun" class="i-sun" size={20} />
-      </button>
+<a class="icon-btn" href={href('/settings/')} aria-current={page === 'settings' ? 'page' : undefined} data-label-en="Settings" data-label-hi="सेटिंग" aria-label="Settings">
+        <Icon name="settings" size={20} />
+      </a>
     </div>
   </div>
   <nav class="exam-nav no-buyer" aria-label="Main">

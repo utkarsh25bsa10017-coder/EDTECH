@@ -811,7 +811,7 @@ tr.weak td:first-child {
 }
 .buy-hero {
   border: 1.5px solid color-mix(in srgb, var(--accent) 55%, var(--glass-edge));
-  background: var(--glass-shine), linear-gradient(150deg, color-mix(in srgb, var(--accent) 15%, transparent), transparent 58%), var(--glass-strong);
+  background: var(--panel-solid);
   box-shadow: var(--shadow-lg);
 }
 .buy-hero h2 {
@@ -2300,7 +2300,7 @@ table.data .nowrap {
   background: var(--ok);
 }
 .qv-w {
-  background: repeating-linear-gradient(135deg, var(--bad) 0 4px, color-mix(in srgb, var(--bad) 45%, var(--panel-solid)) 4px 7px);
+  background: var(--bad);
 }
 .qv-s {
   background: var(--panel-solid);
@@ -2587,10 +2587,6 @@ textarea {
   .small, .eyebrow, .tag { font-size: 0.95rem; }
   section.block { padding-block: 1.5rem; }
   .row-actions .btn { flex: 1 1 100%; }
-  .wa-fab { display: none !important; }
-  .chat-fab { width: 52px; padding: 0 !important; }
-  .chat-fab .l-en, .chat-fab .l-hi { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  body:has(.pack, .checkout, .ladder) .chat:not(.is-open) .chat-fab { display: none; }
   .checklist { display: none; }
   .exam-row a { padding-inline: 0.6rem; }
   .site-footer { margin-top: 1.5rem; }
@@ -2637,3 +2633,80 @@ textarea {
 .pick-set legend { font-weight: 600; padding: 0; margin-bottom: 0.25rem; }
 .pick-set .check { padding: 0.5rem 0; }
 .pick-set .check input { border-radius: 50%; }
+
+/* ------------------------------------------------------------------ Plain layout (28 Dec 2026)
+   Owner's rules: text starts at the left, titles fit one line, the same gap between sections,
+   few divider lines, no gradients, and nothing that makes a cheap phone stutter. */
+:root {
+  --gap: 1.75rem;
+  /* System fonts only on screen: no font download. Android, Windows and Apple all carry Devanagari. */
+  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, 'Noto Sans Devanagari', 'Nirmala UI', 'Kohinoor Devanagari', sans-serif;
+}
+@media print {
+  /* Booklets are printed in a container with no Hindi fonts: keep the bundled one there. */
+  :root { --font: 'Mukta', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif; }
+}
+body { background: var(--bg); isolation: auto; }
+body::before { display: none; }
+a, button, summary, label, input, select, textarea { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+/* Left-aligned text */
+.center, .buy-assure, .buy-other, .lead-card, .score-head { text-align: left; }
+.lead-card { margin-inline: 0; }
+.result-panel .row-actions { justify-content: flex-start; }
+.home-hero .center { margin: 0.6rem 0 0; }
+.home-hero .buy-terms { margin: 0.6rem 0 0.9rem; }
+
+/* One gap between sections, everywhere */
+.home-hero { padding-block: var(--gap) 0; }
+section.block { padding-block: var(--gap) 0; }
+.page-pad { padding-block: var(--gap); }
+.dash-group, .m-sec { margin-top: var(--gap); }
+main { padding-bottom: var(--gap); }
+.site-footer.site-footer { margin-top: var(--gap); content-visibility: auto; contain-intrinsic-size: auto 420px; }
+section.block > h2, .home-hero > h1 { margin-bottom: 0.75rem; }
+.packs { margin-bottom: 0.75rem; }
+.stages, .packs { gap: 0.75rem; }
+
+/* One-line titles */
+@media (max-width: 759px) {
+  h1 { font-size: 1.5rem; }
+  h2 { font-size: 1.25rem; }
+}
+.pack-top { flex-wrap: wrap; gap: 0 1rem; }
+.pack-top h3, .stage h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.pack-top .price { font-size: 1.15rem; }
+
+/* Fewer lines: rows are told apart by space, not rules */
+.dates li, .faq details, .rows li + li, .fix-list li, .pack-menu li + li, .topic-list li + li .topic-row, .weak-row + .weak-row, .plan-day li { border: 0; }
+.exam-nav.exam-nav { border-top: 0; }
+.dates li { padding: 0.5rem 0; }
+.rows a { padding: 0.55rem 0; min-height: 52px; }
+.faq summary { padding: 0.6rem 0; }
+
+/* Wrong ID or password */
+@keyframes shake {
+  20%, 60% { transform: translateX(-7px); }
+  40%, 80% { transform: translateX(7px); }
+}
+.shake { animation: shake 0.32s linear; }
+.shake input, .shake .pw-in, .shake .phone-in { border-color: var(--bad); }
+
+/* Moving between pages: the header stays put and the page body grows out of the one before
+   (the sign-in card grows into the screen that follows it). */
+@view-transition { navigation: auto; }
+.site-header { view-transition-name: pq-head; }
+main { view-transition-name: pq-stage; }
+main:has(.auth-card:not([hidden])) { view-transition-name: none; }
+::view-transition-group(*) { animation-duration: 0.22s; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+::view-transition-old(pq-stage), ::view-transition-new(pq-stage) { height: 100%; width: 100%; object-fit: cover; object-position: top left; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.12s; }
+
+/* Slow phones (2 GB of memory or less, or data saver on): no motion and no shadows at all. */
+:root[data-lite] { --shadow: none; --shadow-lg: none; }
+:root[data-lite] *, :root[data-lite] *::before, :root[data-lite] *::after { transition: none !important; animation-duration: 0.01s !important; scroll-behavior: auto !important; }
+:root[data-lite]::view-transition-group(*), :root[data-lite]::view-transition-old(*), :root[data-lite]::view-transition-new(*) { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  .shake { animation: none; }
+}

@@ -24,8 +24,8 @@ const faq = [
 ---
 <Base title={`${SITE_NAME}: MPPSC Prelims and Mains practice in Hindi and English`} description={DESCRIPTION} buyerTab="home" page="home">
   <section class="container narrow home-hero">
-    <h1><L en="MPPSC practice, in Hindi and English" hi="एमपीपीएससी की तैयारी, हिन्दी और अंग्रेज़ी में" /></h1>
-    <p class="sub"><L en="Full tests in the current exam pattern. Every answer explained." hi="मौजूदा परीक्षा पैटर्न पर पूरे टेस्ट। हर उत्तर की व्याख्या।" /></p>
+    <h1><L en="MPPSC tests in Hindi" hi="एमपीपीएससी टेस्ट, हिन्दी में" /></h1>
+    <p class="sub"><L en="Hindi and English. Current exam pattern. Every answer explained." hi="हिन्दी और अंग्रेज़ी। मौजूदा परीक्षा पैटर्न। हर उत्तर की व्याख्या।" /></p>
     <BuyNow />
     <a class="btn btn-lg btn-block" href={first ? modeUrl('mppsc', first.id, 'test') : href('/mppsc/')}><L en="Take a free test" hi="मुफ़्त टेस्ट दें" /></a>
     <p class="muted center"><L en="20 questions. No sign-up." hi="20 प्रश्न। साइन-अप नहीं।" /></p>
@@ -51,7 +51,7 @@ const faq = [
     <h2><L en="Teaching in Uttar Pradesh?" hi="उत्तर प्रदेश में शिक्षक बनना है?" /></h2>
     <div class="stages">
       <a class="panel stage" href={href('/uptet/')}>
-        <h3><L en="UPTET, 26 and 27 February 2027" hi="यूपीटीईटी, 26 और 27 फ़रवरी 2027" /></h3>
+        <h3><L en="UPTET · 26–27 Feb 2027" hi="यूपीटीईटी · 26–27 फ़रवरी 2027" /></h3>
         <p><L en={`${UPTET.mocks} mocks for Paper I, ${UPTET.mocks} for Paper II and ${UPTET.probable} most-probable sets`} hi={`प्रश्नपत्र I के ${UPTET.mocks}, प्रश्नपत्र II के ${UPTET.mocks} मॉक और ${UPTET.probable} संभावित सेट`} /></p>
         <span class="stage-go"><L en={`From ${rupees(UPTET_INFO['uptet-mock'].price)}, one payment`} hi={`${rupees(UPTET_INFO['uptet-mock'].price)} से, एक भुगतान`} /></span>
       </a>
@@ -77,6 +77,6 @@ const faq = [
   <section class="container narrow block">
     <h2><L en="Common questions" hi="आम सवाल" /></h2>
     <div class="panel faq">{faq.map((f) => <details><summary><L t={f.q} /></summary><p><L t={f.a} /></p></details>)}</div>
-    <p class="center"><a href={href('/other-exams/')}><L en="Preparing for another exam?" hi="किसी और परीक्षा की तैयारी है?" /></a></p>
+    <p><a href={href('/other-exams/')}><L en="Other exams" hi="अन्य परीक्षाएं" /></a></p>
   </section>
 </Base>

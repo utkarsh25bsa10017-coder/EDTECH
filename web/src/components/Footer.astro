@@ -29,9 +29,10 @@ const year = new Date().getFullYear();
       <p class="foot-h"><L en="Help" hi="सहायता" /></p>
       <ul>
         <li class="no-buyer"><a href={pricingUrl()}><L en="Pricing" hi="कीमत" /></a></li>
-        <li><a href={accountUrl()}><L en="Your account" hi="आपका खाता" /></a></li>
+        <li><a href={accountUrl()}><L en="Account" hi="खाता" /></a></li>
+        <li><a href={href('/settings/')}><L en="Settings" hi="सेटिंग" /></a></li>
         <li><a href={href('/contact/')}><L en="Contact" hi="संपर्क" /></a></li>
-        {wa && <li><a href={wa} target="_blank" rel="noopener"><L en="WhatsApp us" hi="व्हाट्सऐप करें" /></a></li>}
+        {wa && <li><a href={wa} target="_blank" rel="noopener">WhatsApp</a></li>}
       </ul>
     </nav>
     <nav aria-label="Policies">

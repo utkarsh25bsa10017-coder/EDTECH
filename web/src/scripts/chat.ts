@@ -64,19 +64,32 @@ export function initChat() {
   };
   redraw();
 
+  // One plus button: it opens two choices, the AI chat and WhatsApp.
+  const fab = wrap.querySelector<HTMLButtonElement>('[data-fab]')!;
+  const menu = wrap.querySelector<HTMLElement>('[data-fab-menu]')!;
+  const setMenu = (on: boolean) => {
+    menu.hidden = !on;
+    fab.setAttribute('aria-expanded', String(on));
+  };
+  fab.addEventListener('click', () => setMenu(menu.hasAttribute('hidden')));
+  menu.addEventListener('click', (e) => (e.target as HTMLElement).closest('a') && setMenu(false));
+  document.addEventListener('click', (e) => !menu.hasAttribute('hidden') && !wrap.contains(e.target as Node) && setMenu(false));
+  document.addEventListener('keydown', (e) => e.key === 'Escape' && !menu.hasAttribute('hidden') && (setMenu(false), fab.focus()));
+
   const open = () => {
+    setMenu(false);
     panel.hidden = false;
-    openBtn.setAttribute('aria-expanded', 'true');
     wrap.classList.add('is-open');
     input.focus();
   };
   const close = () => {
     panel.hidden = true;
-    openBtn.setAttribute('aria-expanded', 'false');
     wrap.classList.remove('is-open');
-    openBtn.focus();
+    fab.focus();
   };
-  openBtn.addEventListener('click', () => (panel.hidden ? open() : close()));
+  openBtn.addEventListener('click', open);
+  // Other pages (Settings) can open the chat: <button data-open-chat>.
+  document.addEventListener('click', (e) => (e.target as HTMLElement).closest('[data-open-chat]') && open());
   closeBtn.addEventListener('click', close);
   panel.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') close();

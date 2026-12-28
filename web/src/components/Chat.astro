@@ -13,12 +13,12 @@ const chips = [
 <div class="chat" data-chat>
   <div class="chat-panel panel" data-chat-panel hidden role="dialog" aria-labelledby="chat-h">
     <header class="chat-head">
-      <h2 id="chat-h" class="h-sm"><L en="Ask Prashnottar" hi="प्रश्नोत्तर से पूछें" /></h2>
+      <h2 id="chat-h" class="h-sm"><L en="Ask AI" hi="एआई से पूछें" /></h2>
       <button class="icon-btn" type="button" data-chat-close aria-label="Close chat" data-label-en="Close chat" data-label-hi="चैट बंद करें"><Icon name="x" size={18} /></button>
     </header>
     <div class="chat-log" data-chat-log aria-live="polite">
       <div class="msg msg-assistant msg-hello">
-        <L en="Hi! Ask me about packs, exam dates, the mock test or a study plan. Dates are tentative; always check the official notice." hi="नमस्ते! पैक, परीक्षा तिथि, मॉक टेस्ट या अध्ययन योजना के बारे में पूछें। तिथियां संभावित हैं; आधिकारिक सूचना ज़रूर देखें।" />
+        <L en="Ask about packs, exam dates, tests or a study plan. Check dates in the official notice." hi="पैक, परीक्षा तिथि, टेस्ट या अध्ययन योजना के बारे में पूछें। तिथियां आधिकारिक सूचना में जांचें।" />
       </div>
     </div>
     <div class="chat-chips" data-chat-chips>
@@ -31,16 +31,14 @@ const chips = [
       <textarea id="chat-in" rows="1" maxlength="1000" placeholder="Type your question" data-ph-en="Type your question" data-ph-hi="अपना प्रश्न लिखें"></textarea>
       <button class="btn btn-primary" type="submit"><L en="Send" hi="भेजें" /></button>
     </form>
-    <p class="chat-wa muted small"><L en="AI assistant: it can make mistakes. Don't share phone numbers, passwords or payment details." hi="एआई सहायक: गलती हो सकती है। फ़ोन नंबर, पासवर्ड या भुगतान की जानकारी न लिखें।" /></p>
-    {wa && <p class="chat-wa small"><a href={wa} target="_blank" rel="noopener"><L en="Prefer a person? Talk to us on WhatsApp" hi="किसी व्यक्ति से बात करनी है? व्हाट्सऐप पर संपर्क करें" /></a></p>}
+    <p class="chat-wa muted small"><L en="AI can make mistakes. Don't share passwords or payment details." hi="एआई से गलती हो सकती है। पासवर्ड या भुगतान की जानकारी न लिखें।" /></p>
   </div>
-  {wa && (
-    <a class="wa-fab" href={wa} target="_blank" rel="noopener" aria-label="Chat on WhatsApp" data-label-en="Chat on WhatsApp" data-label-hi="व्हाट्सऐप पर बात करें" title="WhatsApp">
-      <Icon name="whatsapp" size={26} />
-    </a>
-  )}
-  <button class="chat-fab btn btn-primary" type="button" data-chat-open aria-expanded="false" aria-haspopup="dialog">
-    <Icon name="chat" size={20} /><L en="Ask" hi="पूछें" />
+  <div class="fab-menu" data-fab-menu hidden>
+    <button class="fab-item" type="button" data-chat-open><Icon name="chat" size={20} /><L en="Ask AI" hi="एआई से पूछें" /></button>
+    {wa && <a class="fab-item" href={wa} target="_blank" rel="noopener" data-fab-wa><Icon name="whatsapp" size={20} /><L en="WhatsApp" hi="व्हाट्सऐप" /></a>}
+  </div>
+  <button class="fab" type="button" data-fab aria-expanded="false" aria-label="Help" data-label-en="Help" data-label-hi="मदद">
+    <Icon name="plus" size={26} />
   </button>
 </div>
 
@@ -56,24 +54,48 @@ const chips = [
     align-items: flex-end;
     gap: 0.6rem;
   }
-  .chat-fab {
-    border-radius: 999px;
-    min-height: 48px;
-    padding-inline: 1.1rem;
-    box-shadow: var(--shadow);
-  }
-  .wa-fab {
+  .fab {
     display: grid;
     place-items: center;
-    width: 52px;
-    height: 52px;
+    width: 56px;
+    height: 56px;
+    border: 0;
     border-radius: 50%;
-    background: #128c4b;
-    color: #fff;
-    box-shadow: var(--shadow);
+    background: var(--accent);
+    color: var(--accent-ink);
+    cursor: pointer;
   }
-  .chat.is-open .wa-fab,
-  .chat.is-open .chat-fab {
+  .fab :global(svg) {
+    transition: transform 0.15s ease-out;
+  }
+  .fab[aria-expanded='true'] :global(svg) {
+    transform: rotate(45deg);
+  }
+  .fab-menu {
+    display: grid;
+    gap: 0.5rem;
+    justify-items: end;
+  }
+  .fab-menu[hidden] {
+    display: none;
+  }
+  .fab-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 48px;
+    padding: 0 1rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--panel-solid);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .chat.is-open .fab,
+  .chat.is-open .fab-menu {
     display: none;
   }
   .chat-panel {
@@ -92,7 +114,6 @@ const chips = [
     justify-content: space-between;
     align-items: center;
     padding: 0 0.25rem 0.5rem;
-    border-bottom: 1px solid var(--line);
   }
   .chat-head h2 {
     margin: 0;
@@ -123,10 +144,9 @@ const chips = [
     align-self: flex-end;
   }
   .chat-log :global(.msg-note) {
-    align-self: center;
+    align-self: flex-start;
     color: var(--muted);
     font-size: 0.9rem;
-    text-align: center;
   }
   .chat-chips {
     display: flex;
@@ -161,7 +181,6 @@ const chips = [
   }
   .chat-wa {
     margin: 0.4rem 0 0;
-    text-align: center;
   }
   @media (max-width: 520px) {
     .chat {

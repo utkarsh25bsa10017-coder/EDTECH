@@ -7,7 +7,7 @@ import { href, pricingUrl } from '../lib/url.ts';
 ---
 <Base title="Sign in" page="account" noindex>
   <section class="auth-wrap page-pad" data-account>
-    <p class="muted center" data-loading><L en="Checking your account…" hi="आपका खाता जांचा जा रहा है…" /></p>
+    <p class="muted" data-loading><L en="Checking your account…" hi="आपका खाता जांचा जा रहा है…" /></p>
 
     <div data-auth hidden>
       <!-- Sign in -->
@@ -15,13 +15,12 @@ import { href, pricingUrl } from '../lib/url.ts';
         <div class="auth-head">
           <Logo size={44} />
           <h1 class="h-md"><L en="Sign in" hi="साइन इन करें" /></h1>
-          <p class="muted"><L en="Use your mobile number or email, and your password." hi="अपना मोबाइल नंबर या ईमेल, और पासवर्ड डालें।" /></p>
+          
         </div>
         <div data-order></div>
         <GoogleButton />
-        <div class="or"><span><L en="or use your mobile number or email" hi="या मोबाइल नंबर या ईमेल से" /></span></div>
         <form class="form" data-auth-form="login" novalidate>
-          <label class="field"><span><L en="Mobile number or email" hi="मोबाइल नंबर या ईमेल" /></span>
+          <label class="field"><span><L en="Mobile or email" hi="मोबाइल या ईमेल" /></span>
             <input name="login" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="200" placeholder="10-digit number or email" required />
           </label>
           <label class="field"><span><L en="Password" hi="पासवर्ड" /></span>
@@ -30,8 +29,7 @@ import { href, pricingUrl } from '../lib/url.ts';
           <p class="form-err" role="alert" hidden></p>
           <button class="btn btn-primary btn-block btn-lg" type="submit"><L en="Sign in" hi="साइन इन करें" /></button>
         </form>
-        <div class="or"><span><L en="New to Prashnottar?" hi="Prashnottar पर नए हैं?" /></span></div>
-        <button class="btn btn-block btn-lg" type="button" data-go="register"><L en="Create account" hi="खाता बनाएं" /></button>
+        <button class="btn btn-block btn-lg new-acct" type="button" data-go="register"><L en="Create account" hi="खाता बनाएं" /></button>
         <p class="muted small center foot"><L en="Free practice sets never need an account." hi="मुफ़्त प्रैक्टिस सेट के लिए खाते की ज़रूरत नहीं।" /></p>
       </div>
 
@@ -40,11 +38,10 @@ import { href, pricingUrl } from '../lib/url.ts';
         <div class="auth-head">
           <Logo size={44} />
           <h1 class="h-md"><L en="Create account" hi="खाता बनाएं" /></h1>
-          <p class="muted"><L en="Add your mobile number, your email, or both. You can sign in with either." hi="अपना मोबाइल नंबर, ईमेल या दोनों डालें। किसी से भी साइन इन कर सकते हैं।" /></p>
+          <p class="muted"><L en="Mobile number, email, or both." hi="मोबाइल नंबर, ईमेल या दोनों।" /></p>
         </div>
         <div data-order></div>
         <GoogleButton />
-        <div class="or"><span><L en="or use your mobile number or email" hi="या मोबाइल नंबर या ईमेल से" /></span></div>
         <form class="form" data-auth-form="register" novalidate>
           <label class="field"><span><L en="Name" hi="नाम" /></span><input name="name" type="text" autocomplete="name" maxlength="60" required /></label>
           <label class="field"><span><L en="Mobile number" hi="मोबाइल नंबर" /></span>
@@ -58,9 +55,9 @@ import { href, pricingUrl } from '../lib/url.ts';
           </label>
           <p class="form-err" role="alert" hidden></p>
           <button class="btn btn-primary btn-block btn-lg" type="submit"><L en="Create account" hi="खाता बनाएं" /></button>
-          <p class="muted small center"><L en="By creating an account you accept the" hi="खाता बनाकर आप स्वीकार करते हैं:" /> <a href={href('/terms/')}><L en="terms" hi="नियम व शर्तें" /></a> · <a href={href('/privacy/')}><L en="privacy policy" hi="गोपनीयता नीति" /></a></p>
+          <p class="muted small"><L en="By creating an account you accept the" hi="खाता बनाकर आप स्वीकार करते हैं:" /> <a href={href('/terms/')}><L en="terms" hi="नियम व शर्तें" /></a> · <a href={href('/privacy/')}><L en="privacy policy" hi="गोपनीयता नीति" /></a></p>
         </form>
-        <p class="center switch"><L en="Already have an account?" hi="पहले से खाता है?" /> <button type="button" class="linkish" data-go="login"><L en="Sign in" hi="साइन इन करें" /></button></p>
+        <p class="switch"><L en="Already have an account?" hi="पहले से खाता है?" /> <button type="button" class="linkish" data-go="login"><L en="Sign in" hi="साइन इन करें" /></button></p>
       </div>
     </div>
 
@@ -100,8 +97,8 @@ import { href, pricingUrl } from '../lib/url.ts';
         <p class="form-err" role="alert" data-sub-err hidden></p>
       </div>
       <div class="row-actions">
-        <a class="btn btn-primary" href={href('/dashboard/')} data-me-dash hidden><L en="Open my dashboard" hi="मेरा डैशबोर्ड खोलें" /></a>
-        <a class="btn" href={href('/admin/')} data-me-admin hidden><L en="Open admin" hi="एडमिन खोलें" /></a>
+        <a class="btn btn-primary" href={href('/dashboard/')} data-me-dash hidden><L en="Dashboard" hi="डैशबोर्ड" /></a>
+        <a class="btn" href={href('/admin/')} data-me-admin hidden><L en="Admin" hi="एडमिन" /></a>
         <a class="btn" href={pricingUrl()}><L en="See packs" hi="पैक देखें" /></a>
         <button class="btn btn-quiet" type="button" data-logout><L en="Sign out" hi="साइन आउट" /></button>
       </div>
@@ -121,30 +118,28 @@ import { href, pricingUrl } from '../lib/url.ts';
     margin-inline: auto;
     padding-inline: 16px;
   }
-  .center {
-    text-align: center;
-  }
   .auth-card {
-    padding: 1.75rem 1.4rem;
-  }
-  @media (min-width: 760px) {
-    .auth-card {
-      padding: 2rem 2rem 1.75rem;
-      margin-top: 1.5rem;
-    }
+    padding: 1.5rem 1.25rem;
+    view-transition-name: pq-stage;
   }
   .auth-head {
     display: grid;
-    justify-items: center;
-    text-align: center;
+    justify-items: start;
     gap: 0.35rem;
-    margin-bottom: 1.4rem;
+    margin-bottom: 1.25rem;
   }
   .auth-head h1 {
     margin: 0.5rem 0 0;
   }
   .auth-head p {
     margin: 0;
+  }
+  .auth-card :global(.google-btn),
+  .new-acct {
+    margin-bottom: 1.25rem;
+  }
+  .new-acct {
+    margin-top: 1.25rem;
   }
   .pw-in {
     display: flex;
@@ -187,21 +182,6 @@ import { href, pricingUrl } from '../lib/url.ts';
   }
   .hint {
     font-weight: 400;
-  }
-  .or {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin: 1.4rem 0 0.9rem;
-    color: var(--muted);
-    font-size: 0.9rem;
-  }
-  .or::before,
-  .or::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: var(--line-strong);
   }
   .foot,
   .switch {

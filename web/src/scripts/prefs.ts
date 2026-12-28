@@ -44,6 +44,52 @@ function effectiveTheme(): 'light' | 'dark' {
   return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
+declare global {
+  interface Window {
+    /** Android app only (app/android/MainActivity.kt): colours the strips behind the status and navigation bars. */
+    PqShell?: { setBars(top: string, bottom: string, dark: boolean): void };
+  }
+}
+
+function hex(css: string): string | null {
+  const m = css.match(/rgba?\((\d+)[, ]+(\d+)[, ]+(\d+)(?:[,/ ]+([\d.]+))?/);
+  if (!m || (m[4] !== undefined && Number(m[4]) < 0.99)) return null;
+  return '#' + [m[1], m[2], m[3]].map((n) => Number(n).toString(16).padStart(2, '0')).join('');
+}
+
+/** First solid background colour at or above `el`. */
+function solidAt(el: Element | null): string | null {
+  for (let n = el; n; n = n.parentElement) {
+    const c = hex(getComputedStyle(n).backgroundColor);
+    if (c) return c;
+  }
+  return null;
+}
+
+/** The phone's status bar takes the colour of whatever is at the top of the screen, in either theme. */
+export function syncBars() {
+  const page = hex(getComputedStyle(root).getPropertyValue('--bg').trim()) ?? solidAt(document.body) ?? '#ffffff';
+  const top = solidAt(document.elementFromPoint(innerWidth / 2, 1)) ?? page;
+  const bottom = solidAt(document.elementFromPoint(innerWidth / 2, innerHeight - 2)) ?? page;
+  for (const m of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) m.content = top;
+  try {
+    window.PqShell?.setBars(top, bottom, effectiveTheme() === 'dark');
+  } catch {
+    /* older app build without the bridge */
+  }
+}
+
+function markChoices() {
+  let theme = 'system';
+  try {
+    theme = localStorage.getItem('pq-theme') || 'system';
+  } catch {
+    /* keep system */
+  }
+  for (const b of document.querySelectorAll<HTMLElement>('[data-set-theme]')) b.setAttribute('aria-pressed', String(b.dataset.setTheme === theme));
+  for (const b of document.querySelectorAll<HTMLElement>('[data-set-ui]')) b.setAttribute('aria-pressed', String(b.dataset.setUi === currentUi()));
+}
+
 /** Wires toggles inside `scope` (default: the whole page). Safe to call again for new content. */
 export function initPrefs(scope: ParentNode = document) {
   applyAttributes(currentUi());
@@ -65,6 +111,44 @@ export function initPrefs(scope: ParentNode = document) {
       const next = effectiveTheme() === 'dark' ? 'light' : 'dark';
       root.dataset.theme = next;
       save('pq-theme', next);
+      syncBars();
     });
+  }
+
+  // Settings page: pick a language or a theme by name.
+  for (const btn of scope.querySelectorAll<HTMLButtonElement>('[data-set-ui]:not([data-wired])')) {
+    btn.dataset.wired = '1';
+    btn.addEventListener('click', () => {
+      const next: Ui = btn.dataset.setUi === 'hi' ? 'hi' : 'en';
+      save('pq-ui', next);
+      setUi(next);
+      markChoices();
+    });
+  }
+  for (const btn of scope.querySelectorAll<HTMLButtonElement>('[data-set-theme]:not([data-wired])')) {
+    btn.dataset.wired = '1';
+    btn.addEventListener('click', () => {
+      const next = btn.dataset.setTheme;
+      if (next === 'light' || next === 'dark') {
+        root.dataset.theme = next;
+        save('pq-theme', next);
+      } else {
+        delete root.dataset.theme;
+        try {
+          localStorage.removeItem('pq-theme');
+        } catch {
+          /* nothing stored */
+        }
+      }
+      markChoices();
+      syncBars();
+    });
+  }
+  markChoices();
+
+  if (scope === document) {
+    syncBars();
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncBars);
+    document.addEventListener('pq:bars', syncBars);
   }
 }

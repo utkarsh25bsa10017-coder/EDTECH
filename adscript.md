@@ -6,6 +6,8 @@ Last updated: 27 November 2026. Owner of this file: whoever runs Meta ads. Produ
 
 > **Updated 25 Dec 2026.** Bihar STET, CG TET and the TRE + STET bundle are no longer sold. Do not run the ads in 3.1, 3.3 and 3.5.
 
+> **Updated 28 Dec 2026.** MPPSC Prelims is fixed for Sunday 7 February 2027 (MPPSC advertisement 15/2026 of 24 Dec 2026 and notice of 28 Dec 2026), admit card 28 January. The 24 January date in section 2.3 is dead: do not run MPPSC-01 to MPPSC-12 with it. UPTET is 26 and 27 February 2027. The current MPPSC and UPTET ads are in **section 7**.
+
 **How to use this file:** read the compliance checklist, then the guide (hooks, naming, test plan). Each exam section has a reference table (dates, price, WhatsApp keyword, disclaimers) followed by the ads. Every ad ships in two copies, one per destination (`_lp` and `_wa`). Anything in `[square brackets]` is a placeholder: fill it with real data or don't run the ad.
 
 ---
@@ -1721,3 +1723,88 @@ AI image models garble Devanagari (broken matras and conjuncts), so every piece 
 | **Total** | **90** (180 uploads with `_lp` and `_wa`) | |
 
 **Placeholders to fill before the affected ads run:** `[X]` / `[N]` counts and topics from the past-paper analysis (all `repeat`, `skip`, `proof` ads); `[official date]` and day counts; `[Y]` sourced coaching prices; fast-track and bundle `[contents]` and `[validity]`; pattern facts marked `[confirm]` (question counts, timing, negative marking, RAS 5th option, TRE 4.0 mode, CSAT rule, TET eligibility); `[domain]`; ElevenLabs `[voice_id]`; mini-mock link; bundle landing routes.
+
+
+---
+
+## 7. MPPSC and UPTET: 16 scripts (28 Dec 2026)
+
+Eight scripts per exam. Every one passes the checklist in section 0: the "bold promise" in each is a promise about the product (refund, free test, every answer explained, mistakes fixed in 24 hours), never about a result. `[N]` = days left on the day the ad is uploaded; re-cut the number every week.
+
+### 7.1 Facts these ads rest on
+
+| Fact | Value | Source and status |
+|---|---|---|
+| MPPSC Prelims | Sunday 7 Feb 2027; GS 10:30–12:30, General Aptitude 2:45–4:45; admit card 28 Jan | MPPSC advertisement 15/2026 and notice of 28 Dec 2026 (official) |
+| MPPSC Mains | 10–15 May 2027, proposed: say "संभावित" | News reports only |
+| MPPSC marking | Wrong answers lose marks; Paper II is qualifying | News reports. Two papers disagree on the marks (200 or 300 a paper): **no mark figures in ads until read in the official scheme** |
+| UPTET | 26 and 27 Feb 2027; 150 questions, 150 marks, 150 minutes, no negative marking | Date from the UPESSC notice as reported; shifts not announced |
+| UPTET qualifying mark | 90 of 150 (general), 82.5 (reserved) | July 2026 cycle, news reports: confirm in this cycle's notice |
+| UPTET July 2026 crowd | Paper II: 10,57,021 appeared; Paper I: 7,13,648 | News reports quoting UPESSC. Around 72–80% qualified, so **never say "most people fail UPTET"** |
+| Our UPTET product | 15 mocks per paper, 5 most-probable sets, 27 subject tests, 5,950 practice questions, day plan to 26 Feb, July 2026 papers; ₹799 Mock Pack, ₹1,399 Complete, one payment | Live site |
+| Our MPPSC product | 10 GS tests, 10 CSAT tests, 10 unit tests, topic practice, day plan: ₹499/month. Mains: 6 written papers with model answers and a self-marking checklist: ₹999/month. Both: ₹1,299/month. Autopay, stop any time | Live site |
+| Both | Free test: 20 questions, no sign-up. Full refund if asked within 3 hours of paying, none after. Reported mistakes fixed within 24 hours | Live site |
+
+Not allowed in these ads: the 361 posts or any vacancy number (rule 7), "selection" or "pass" as a promise, any student count or testimonial of ours (we have none yet), any question shown on screen until a teacher has checked it (rule 14).
+
+### 7.2 What makes us different (the answer to "all test series are the same")
+
+Every big app sells the same thing: lakhs of mocks, "latest pattern", All India Rank, a strike-through price, one pass for 1,000 exams. Do not compete on any of that. Say these four things, which they do not say:
+
+1. **One exam, a number you can finish.** 15 mocks, not 1.5 lakh. A pack built to be completed before the exam date.
+2. **Money back for real.** Full refund within 3 hours of paying. (The biggest pass in the market prints "no refunds".)
+3. **It tells you what to fix next.** Every test ends on a list of weak topics with a button to practise each one.
+4. **Made for this paper only.** MP-specific GK and negative-marking practice for MPPSC; Paper I and Paper II kept separate for UPTET, with the July 2026 papers.
+
+### 7.3 Triggers: which ones fit, and where
+
+| Trigger | Fit | Used in | Honest basis |
+|---|---|---|---|
+| Loss aversion | Strong | M1, M5, U2 | Negative marking in MPPSC; minutes lost per question in UPTET |
+| Contrast effect | Strong | M2, M8, U3, U7 | 15 mocks against 1.5 lakh; refund against no refund; one payment against a subscription |
+| Reciprocity | Strong | M3, U1 | The free test and the July 2026 papers, no sign-up asked |
+| Goal gradient | Strong | M4, U4 | Day plan and "mock 3 of 15" progress to a fixed date |
+| Endowment effect | Good | M6, U5 | The score and weak-topic list from the free test are already the viewer's |
+| IKEA effect | Good | M7, U6 | Mains: the student marks their own answer with the checklist. UPTET: the student picks the paper and the plan is built around it |
+| Peak-end rule | Good | every ad, and U8 | Each ad ends on the result screen, the product's best moment, never on a logo |
+| Scarcity | Only the real kind | M5, U4 | Days left to the exam against hours needed to finish the mocks. No "limited seats", no fake timers (rule 2) |
+| Social proof | **Not yet** | U8 (exam crowd only) | We have no buyers to quote. U8 uses the size of the exam crowd, which is a fact about the exam, not about us. Replace with real buyer numbers when they exist (section 1.6) |
+
+### 7.4 MPPSC Prelims and Mains (8)
+
+Every primary text ends with: Prashnottar एक स्वतंत्र प्रैक्टिस प्लेटफ़ॉर्म है, MPPSC से इसका कोई संबंध नहीं। Price line whenever a price is shown: "₹499/माह, ऑटोपे, कभी भी बंद करें".
+
+| # | Trigger · length | Hook (first 2 seconds) | Script | Screen | Close |
+|---|---|---|---|---|---|
+| **M1** `mppsc_neg_r20` | Loss aversion · 20 s | **"तुक्का अब मुफ़्त नहीं रहा।"** | 0–2 हुक। 2–8 "MPPSC प्रीलिम्स में अब ग़लत जवाब पर नंबर कटते हैं। जो आदत पहले नंबर दिलाती थी, वही अब काटती है।" 8–15 "हमारे हर टेस्ट में वही कटौती लगती है, और नतीजे में दिखता है: कितने नंबर तुक्के में गए।" 15–20 "20 सवाल का फ्री टेस्ट। साइन-अप नहीं।" | Real test screen, then the result screen with the marks lost to wrong answers circled by hand | "अभी फ्री टेस्ट दें" |
+| **M2** `mppsc_count_r20` | Contrast · 20 s | **"1.5 लाख मॉक टेस्ट। आप कितने देंगे?"** | 0–3 हुक, फ़ोन पर लंबी लिस्ट स्क्रोल होती है। 3–9 "7 फ़रवरी तक [N] दिन हैं। 1.5 लाख नहीं, 30 टेस्ट दे पाएंगे।" 9–16 "हमने उतने ही बनाए: 10 GS, 10 CSAT, 10 यूनिट टेस्ट। सिर्फ़ MPPSC के लिए। हर जवाब की व्याख्या।" 16–20 "पहला टेस्ट फ्री।" | Split screen: an endless list on the left, our list of 30 on the right with a tick on the first | "अभी फ्री टेस्ट दें" |
+| **M3** `mppsc_free_r15` | Reciprocity · 15 s | **"नंबर नहीं मांगेंगे। ईमेल नहीं मांगेंगे।"** | 0–3 हुक। 3–9 "20 सवाल, MPPSC पैटर्न, टाइमर के साथ। खोलिए और शुरू हो जाइए।" 9–15 "स्कोर तुरंत, हर जवाब की व्याख्या के साथ। अच्छा लगे तो आगे की बात।" | One take: tap the link, the test opens, no form appears | "अभी फ्री टेस्ट दें" |
+| **M4** `mppsc_plan_r25` | Goal gradient · 25 s | **"7 फ़रवरी तक, रोज़ का एक काम।"** | 0–3 हुक, कैलेंडर पर 7 फ़रवरी। 3–10 "[N] दिन बचे हैं और सिलेबस पूरा सामने है। कहां से शुरू करें, यही सबसे बड़ा सवाल है।" 10–19 "क्रैश पैक में आज से 7 फ़रवरी तक का प्लान है: आज कौन-सा टॉपिक, कौन-सा टेस्ट। हर दिन एक टिक।" 19–25 "₹499/माह, ऑटोपे, कभी भी बंद करें। पहले फ्री टेस्ट देकर देखिए।" | The plan page, days ticking off one by one up to 7 Feb | "अभी फ्री टेस्ट दें" |
+| **M5** `mppsc_hours_r20` | Scarcity (real) + loss · 20 s | **"[N] दिन। 20 पूरे टेस्ट। 40 घंटे।"** | 0–3 हुक। 3–10 "10 GS और 10 CSAT टेस्ट, हर एक दो घंटे का। यानी 40 घंटे सिर्फ़ टेस्ट देने में।" 10–16 "आज शुरू करें तो हर दूसरे दिन एक। अगले हफ़्ते शुरू करें तो रोज़ एक।" 16–20 "पहला आज, फ्री में।" | Plain numbers on a paper-white card, then the test list | "अभी फ्री टेस्ट दें" |
+| **M6** `mppsc_score_r20` | Endowment · 20 s | **"यह आपकी लिस्ट है। किसी और की नहीं।"** | 0–3 हुक, नतीजे की स्क्रीन। 3–10 "फ्री टेस्ट के बाद आपको स्कोर के साथ एक लिस्ट मिलती है: आपके कमज़ोर टॉपिक, आपके जवाबों से बनी।" 10–16 "हर टॉपिक के आगे एक बटन: अभी इसी का अभ्यास करें।" 16–20 "अपनी लिस्ट बनाइए। 20 सवाल, फ्री।" | Result screen "what to fix next", a thumb tapping one topic | "अभी फ्री टेस्ट दें" |
+| **M7** `mppsc_mains_r25` | IKEA effect · 25 s | **"मेन्स का उत्तर आप लिखेंगे। जांचेंगे भी आप।"** | 0–3 हुक। 3–11 "आदर्श उत्तर पढ़ लेने से लिखना नहीं आता। हमारे 6 मेन्स प्रश्नपत्रों में आप लिखते हैं, फिर आदर्श उत्तर और जांच सूची से खुद नंबर देते हैं।" 11–19 "कौन-सा बिंदु छूटा, कौन-सा आया: अगली बार वही याद रहता है। साफ़ बात: कोई शिक्षक आपका उत्तर नहीं जांचता।" 19–25 "मेन्स पैक ₹999/माह, ऑटोपे, कभी भी बंद करें।" | Hand writing on paper, then the checklist on the phone being ticked | "पैक देखें" (Learn more) |
+| **M8** `mppsc_refund_r15` | Contrast (risk reversal) · 15 s | **"पसंद नहीं आया? 3 घंटे में पूरा पैसा वापस।"** | 0–3 हुक। 3–9 "ख़रीदिए, चलाकर देखिए। ठीक न लगे तो भुगतान के तीन घंटे के भीतर WhatsApp कीजिए, पूरा पैसा वापस। तीन घंटे बाद रिफ़ंड नहीं।" 9–15 "MPPSC क्रैश पैक, ₹499/माह, ऑटोपे, कभी भी बंद करें।" | The refund page on the phone, the 3-hour line underlined | "पैक देखें" (Learn more) |
+
+### 7.5 UPTET (8)
+
+Every primary text ends with: Prashnottar एक स्वतंत्र प्रैक्टिस प्लेटफ़ॉर्म है, UPESSC या किसी सरकारी संस्था से इसका कोई संबंध नहीं। Add `{D-PROB}` on screen and in the text whenever the most-probable sets are mentioned (U3, U7).
+
+| # | Trigger · length | Hook (first 2 seconds) | Script | Screen | Close |
+|---|---|---|---|---|---|
+| **U1** `uptet_july_r20` | Reciprocity · 20 s | **"जुलाई 2026 का UPTET पेपर, पूरा, फ्री।"** | 0–3 हुक। 3–10 "पेपर I और पेपर II, आयोग की प्रावधिक उत्तर कुंजी के साथ। टाइमर लगाकर दीजिए, जैसे असली परीक्षा।" 10–16 "कौन-से विषय से कितने सवाल आए, यह भी साथ में।" 16–20 "नंबर नहीं, ईमेल नहीं। खोलिए और शुरू।" *(**Cannot run today:** the July papers are inside the packs, not free. Either open one July paper to everyone first, or run this with "20 सवाल का फ्री टेस्ट" in place of the July paper.)* | The past-papers page, then the timer starting | "अभी फ्री टेस्ट दें" |
+| **U2** `uptet_minute_r20` | Loss aversion · 20 s | **"150 सवाल। 150 मिनट। एक सवाल, एक मिनट।"** | 0–3 हुक, टाइमर चलता है। 3–10 "UPTET में निगेटिव मार्किंग नहीं है, इसलिए नंबर ग़लत जवाब से नहीं, छूटे हुए सवालों से जाते हैं।" 10–16 "हमारे मॉक में हर सवाल पर आपका समय दिखता है: कहां दो मिनट गए, कहां बीस सेकंड।" 16–20 "20 सवाल का फ्री टेस्ट दीजिए, अपना समय देखिए।" | Test screen with the per-question timer, then the time column in the result | "अभी फ्री टेस्ट दें" |
+| **U3** `uptet_count_r20` | Contrast · 20 s | **"एक पास, 1000 परीक्षाएं। आपकी परीक्षा एक है।"** | 0–3 हुक। 3–10 "UPTET 26 और 27 फ़रवरी को है। आपको 1000 परीक्षाओं का ऐप नहीं, इस एक पेपर की तैयारी चाहिए।" 10–17 "पेपर I के 15 मॉक, पेपर II के 15 मॉक, 5 संभावित सेट, 27 विषय टेस्ट। एक भुगतान, कोई सब्सक्रिप्शन नहीं।" 17–20 "₹799 से। पहला टेस्ट फ्री।" | A crowded app home screen (generic, no brand) against our one-exam page | "अभी फ्री टेस्ट दें" |
+| **U4** `uptet_plan_r25` | Goal gradient + real scarcity · 25 s | **"26 फ़रवरी तक [N] दिन। 15 मॉक। हर चौथे दिन एक।"** | 0–3 हुक। 3–10 "हर मॉक ढाई घंटे का है। 15 मॉक यानी साढ़े सैंतीस घंटे। आज से शुरू करें तो आराम से, फ़रवरी में शुरू करें तो रोज़ एक।" 10–19 "पैक में 26 फ़रवरी तक का रोज़ का प्लान है, आपके पेपर के हिसाब से। मॉक 1, मॉक 2, मॉक 3: हर एक के बाद एक टिक।" 19–25 "UPTET मॉक पैक ₹799, एक भुगतान।" *("हर चौथे दिन" holds while [N] is 56 or more; change the line as the days fall.)* | Plan page with a progress line "मॉक 3 / 15" filling | "पैक देखें" (Learn more) |
+| **U5** `uptet_90_r20` | Endowment · 20 s | **"पास होने के लिए 150 में 90 चाहिए। आज आपका स्कोर कितना है?"** | 0–3 हुक। 3–9 "अंदाज़ा नहीं, असली नंबर। 20 सवाल, स्कोर तुरंत।" 9–16 "साथ में आपकी अपनी लिस्ट: बाल विकास, हिन्दी, गणित, पर्यावरण: कहां नंबर आ रहे हैं, कहां छूट रहे हैं।" 16–20 "फ्री है। साइन-अप नहीं।" *(90 is the general-category mark; show "आरक्षित वर्ग: 82.5" as small text. Confirm both in this cycle's notice first.)* | Score screen, then the subject-wise bars | "अभी फ्री टेस्ट दें" |
+| **U6** `uptet_paper_r20` | IKEA effect · 20 s | **"पेपर I या पेपर II? चुनिए। प्लान आपके चुनाव से बनता है।"** | 0–3 हुक। 3–10 "अपना पेपर चुनिए, भाषा चुनिए, पेपर II में गणित-विज्ञान या सामाजिक अध्ययन चुनिए।" 10–16 "उसी से आपका 26 फ़रवरी तक का प्लान बनता है। किसी और का टाइम-टेबल नहीं, आपका।" 16–20 "UPTET कम्प्लीट ₹1,399, एक भुगतान।" | The choose-your-parts screen being tapped, then the plan appearing | "पैक देखें" (Learn more) |
+| **U7** `uptet_price_r15` | Contrast (price and refund) · 15 s | **"₹1,399। 30 मॉक, 5 संभावित सेट, 27 विषय टेस्ट।"** | 0–3 हुक। 3–9 "एक भुगतान। हर महीने कुछ नहीं कटता। पसंद न आए तो तीन घंटे के भीतर बताइए, पूरा पैसा वापस; उसके बाद रिफ़ंड नहीं।" 9–15 "सिर्फ़ मॉक चाहिए तो ₹799। पहले फ्री टेस्ट दे लीजिए।" | Pack card on the real site, price large, refund line under it | "अभी फ्री टेस्ट दें" |
+| **U8** `uptet_crowd_r20` | Exam-crowd fact + peak-end · 20 s | **"जुलाई में पेपर II में 10 लाख से ज़्यादा लोग बैठे थे।"** | 0–3 हुक। 3–9 "इतनी भीड़ में फ़र्क़ इससे पड़ता है कि कितने पूरे पेपर आपने घड़ी लगाकर दिए।" 9–16 "हर मॉक के आख़िर में एक स्क्रीन आती है: आपका स्कोर, और अगला कदम: कौन-सा टॉपिक अभी सुधारना है।" 16–20 "पहला टेस्ट फ्री। देखिए, आपकी स्क्रीन पर क्या आता है।" *(Keep the source of the figure with the ad and show "स्रोत: UPESSC, जुलाई 2026" on screen. It is a fact about the exam, not about our users.)* | Exam-hall B-roll (AI, no faces passed off as real students), ending and holding 3 seconds on the result screen | "अभी फ्री टेस्ट दें" |
+
+### 7.6 Which to run first
+
+Start with four per exam, budget split evenly, 4 days, then keep the two with the lowest cost per free test started.
+
+- **MPPSC:** M1 (negative marking is new and specific to this exam), M3 (free, no sign-up), M5 (real countdown), M8 (refund). Stop all MPPSC Prelims ads on 4 February.
+- **UPTET:** U5 (free value first), U2 (time), U3 (one exam), U7 (price and refund). Stop on 23 February.
+
+Before any of these runs: a teacher checks the free tests (rule 14), Razorpay is on live keys, and the figures in 7.1 marked "confirm" are read in the official notices.
