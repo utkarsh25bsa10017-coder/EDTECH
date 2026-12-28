@@ -148,6 +148,8 @@ export function initPrefs(scope: ParentNode = document) {
 
   if (scope === document) {
     syncBars();
+    // Again once the page-change animation is over: until then the top of the screen is a snapshot.
+    setTimeout(syncBars, 500);
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncBars);
     document.addEventListener('pq:bars', syncBars);
   }

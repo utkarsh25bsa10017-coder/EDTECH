@@ -2674,7 +2674,7 @@ section.block > h2, .home-hero > h1 { margin-bottom: 0.75rem; }
   h2 { font-size: 1.25rem; }
 }
 .pack-top { flex-wrap: wrap; gap: 0 1rem; }
-.pack-top h3, .stage h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.pack-top h3, .stages .stage h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .pack-top .price { font-size: 1.15rem; }
 
 /* Fewer lines: rows are told apart by space, not rules */
