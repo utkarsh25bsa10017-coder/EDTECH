@@ -15,7 +15,8 @@ interface Props {
 const { exam, page } = Astro.props;
 // Home and packs pages only: "Packs" in the menu opens every pack, highest price first (owner, 8 Dec 2026).
 // Other exams' pages get their own menu; MPPSC and site pages keep the MPPSC one.
-const other = exam && exam !== 'mppsc';
+// The exam switcher: CTET and MPPSC first (owner, 28 Dec 2026), then the rest.
+const navExams: Exam[] = ['ctet', 'mppsc', 'uptet', ...EXAMS.filter((e) => e !== 'ctet' && e !== 'mppsc' && e !== 'uptet')];
 const menuExams: Exam[] = page === 'home' ? ['mppsc'] : page === 'pricing' ? [...EXAMS] : [];
 ---
 <header class="site-header glass-bar">
@@ -43,19 +44,12 @@ const menuExams: Exam[] = page === 'home' ? ['mppsc'] : page === 'pricing' ? [..
   </div>
   <nav class="exam-nav no-buyer" aria-label="Main">
     <div class="container exam-row">
-      {other ? (
-        <>
-          <a href={href(`/${exam}/`)} aria-current={page === 'exam' ? 'page' : undefined}><L t={EXAM_INFO[exam!].short} /></a>
-          <a href={href(`/${exam}/mocks/`)} aria-current={page === 'mocks' ? 'page' : undefined}><L en="Tests" hi="टेस्ट" /></a>
-          <a href={href(`/${exam}/practice/`)} aria-current={page === 'practice' ? 'page' : undefined}><L en="Practice" hi="अभ्यास" /></a>
-        </>
-      ) : (
-        <>
-          <a href={href('/mppsc/')} aria-current={page === 'mppsc' ? 'page' : undefined}><L en="Prelims" hi="प्रारंभिक" /></a>
-          <a href={href('/mppsc/mains/')} aria-current={page === 'mains' ? 'page' : undefined}><L en="Mains" hi="मुख्य" /></a>
-          <a href={href('/mppsc/mocks/')} aria-current={page === 'mocks' ? 'page' : undefined}><L en="Tests" hi="टेस्ट" /></a>
-        </>
-      )}
+      <button class="menu-btn exam-pick" type="button" aria-expanded="false" aria-controls="exam-menu" data-exam-menu-btn>
+        {navExams.map((e) => <span data-x={e}><L t={EXAM_INFO[e].short} /></span>)}<span class="caret" aria-hidden="true"></span>
+      </button>
+      <a class="mppsc-only" href={href('/mppsc/')} aria-current={page === 'mppsc' ? 'page' : undefined}><L en="Prelims" hi="प्रारंभिक" /></a>
+      <a class="mppsc-only" href={href('/mppsc/mains/')} aria-current={page === 'mains' ? 'page' : undefined}><L en="Mains" hi="मुख्य" /></a>
+      <a class="mppsc-only" href={href('/mppsc/mocks/')} aria-current={exam === 'mppsc' && page === 'mocks' ? 'page' : undefined}><L en="Tests" hi="टेस्ट" /></a>
       <a class="progress-link" href={href('/progress/')} aria-current={page === 'progress' ? 'page' : undefined} data-progress-link hidden>
         <L en="Progress" hi="प्रगति" />
       </a>
@@ -66,6 +60,15 @@ const menuExams: Exam[] = page === 'home' ? ['mppsc'] : page === 'pricing' ? [..
       ) : (
         <a class="pricing-link" href={exam ? `${pricingUrl()}?exam=${exam}` : pricingUrl()}><L en="Packs" hi="पैक" /></a>
       )}
+    </div>
+    <div class="pack-menu" id="exam-menu" data-exam-menu hidden>
+      <div class="container">
+        <ul>
+          {navExams.map((e) => (
+            <li><a href={e === 'mppsc' ? href('/') : href(`/${e}/`)} data-x-link={e}><L t={EXAM_INFO[e].short} /></a></li>
+          ))}
+        </ul>
+      </div>
     </div>
     {menuExams.length > 0 && (
       <div class="pack-menu" id="pack-menu" data-pack-menu hidden>
@@ -89,6 +92,29 @@ const menuExams: Exam[] = page === 'home' ? ['mppsc'] : page === 'pricing' ? [..
   import { cachedUser } from '../scripts/api.ts';
   const link = document.querySelector<HTMLElement>('[data-progress-link]');
   if (link && (cachedUser() || link.getAttribute('aria-current') === 'page')) link.hidden = false;
+
+  // Exam switcher. The row shows one exam only: the page's own, or the one the student last opened.
+  const cur = document.documentElement.dataset.curExam || 'mppsc';
+  const xBtn = document.querySelector<HTMLButtonElement>('[data-exam-menu-btn]');
+  const xMenu = document.querySelector<HTMLElement>('[data-exam-menu]');
+  if (xBtn && xMenu) {
+    xMenu.querySelector(`[data-x-link="${cur}"]`)?.setAttribute('aria-current', 'true');
+    const packs = document.querySelector<HTMLAnchorElement>('a.pricing-link');
+    if (packs && !packs.search) packs.search = `?exam=${cur}`;
+    const setX = (open: boolean) => {
+      xMenu.hidden = !open;
+      xBtn.setAttribute('aria-expanded', String(open));
+    };
+    xBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.querySelector<HTMLElement>('[data-pack-menu]')?.setAttribute('hidden', '');
+      document.querySelector('[data-pack-menu-btn]')?.setAttribute('aria-expanded', 'false');
+      setX(xMenu.hasAttribute('hidden'));
+    });
+    document.addEventListener('keydown', (e) => e.key === 'Escape' && !xMenu.hasAttribute('hidden') && (setX(false), xBtn.focus()));
+    document.addEventListener('click', (e) => !xMenu.hasAttribute('hidden') && !(e.target as HTMLElement).closest('[data-exam-menu]') && setX(false));
+    document.querySelector('[data-pack-menu-btn]')?.addEventListener('click', () => setX(false));
+  }
 
   // Pack menu (home and packs pages). On the packs page it lists the exam picked there.
   const btn = document.querySelector<HTMLButtonElement>('[data-pack-menu-btn]');
@@ -218,8 +244,14 @@ const menuExams: Exam[] = page === 'home' ? ['mppsc'] : page === 'pricing' ? [..
     text-decoration: none;
     white-space: nowrap;
   }
-  .exam-row a:first-child {
+  .exam-pick {
     margin-left: -0.75rem;
+    color: var(--ink);
+    border: 0;
+  }
+  .pack-menu a[aria-current] {
+    color: var(--accent);
+    font-weight: 700;
   }
   .exam-row a:hover {
     color: var(--ink);

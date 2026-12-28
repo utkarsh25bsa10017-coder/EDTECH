@@ -2710,3 +2710,14 @@ main:has(.auth-card:not([hidden])) { view-transition-name: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   .shake { animation: none; }
 }
+
+/* Header: one exam at a time (components/Header.astro). MPPSC alone has stages, so only it gets extra links. */
+.exam-row .exam-pick [data-x], :root .site-header .exam-nav .exam-row .mppsc-only { display: none; }
+:root .site-header .exam-nav .pack-menu ul li + li { border: 0; }
+:root[data-cur-exam='bpsc-tre'] .exam-row .exam-pick [data-x='bpsc-tre'],
+:root[data-cur-exam='bpsc-cce'] .exam-row .exam-pick [data-x='bpsc-cce'],
+:root[data-cur-exam='mppsc'] .exam-row .exam-pick [data-x='mppsc'],
+:root[data-cur-exam='uptet'] .exam-row .exam-pick [data-x='uptet'],
+:root[data-cur-exam='ras'] .exam-row .exam-pick [data-x='ras'],
+:root[data-cur-exam='ctet'] .exam-row .exam-pick [data-x='ctet'] { display: inline; }
+:root[data-cur-exam='mppsc'] .site-header .exam-nav .exam-row .mppsc-only { display: inline-flex; }

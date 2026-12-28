@@ -88,7 +88,7 @@ const clientConfig = JSON.stringify({
     <meta property="og:type" content={ogType} />
     {canonical && <meta property="og:url" content={canonical} />}
     {site && <link rel="sitemap" href={href('/sitemap-index.xml')} />}
-    <script is:inline>
+    <script is:inline data-exam={exam ?? (page === 'mppsc' || page === 'mains' ? 'mppsc' : undefined)} data-exams={EXAMS.join(',')} data-home={page === 'home' ? '1' : undefined}>
       (function () {
         var d = document.documentElement;
         try {
@@ -98,6 +98,15 @@ const clientConfig = JSON.stringify({
           if (!u) u = (navigator.language || '').toLowerCase().indexOf('hi') === 0 ? 'hi' : 'en';
           if (u === 'hi') { d.dataset.ui = 'hi'; d.lang = 'hi'; }
         } catch (e) {}
+        // The header shows one exam: this page's, else the one in the link, else the last one opened.
+        var here = document.currentScript.dataset.exam, known = document.currentScript.dataset.exams.split(','), ex = here;
+        try {
+          var q = new URLSearchParams(location.search).get('exam');
+          if (!ex && known.indexOf(q) >= 0) ex = q;
+          if (ex) localStorage.setItem('pq-exam', ex);
+          else if (!document.currentScript.dataset.home) ex = localStorage.getItem('pq-exam');
+        } catch (e) {}
+        d.dataset.curExam = known.indexOf(ex) >= 0 ? ex : 'mppsc';
         // Slow phones get no motion or shadows (styles/global.css, [data-lite]).
         var c = navigator.connection;
         if (navigator.deviceMemory <= 2 || navigator.hardwareConcurrency <= 2 || (c && c.saveData)) d.dataset.lite = '1';
